@@ -239,12 +239,43 @@ const AWARDS=[
 /* ---------- BUDDIES ---------- */
 const BUDDIES=[{id:'fox',img:'fox'},{id:'penguin',img:'penguin'},{id:'cat',img:'cat'},{id:'rabbit',img:'rabbit'},{id:'unicorn',img:'b-unicorn'},{id:'panda',img:'b-panda'},{id:'koala',img:'b-koala'},{id:'dog',img:'dog'}];
 
+/* ---------- YOUR ART ----------
+   Pictures you've added to art/. When you upload a new one (for example
+   art/words/dog.png), add it here so it shows straight away. */
+const ART_FILES=["art/aidan-happy.png",
+ "art/aidan-sleep.png",
+ "art/aidan.png",
+ "art/buddy-cat.png",
+ "art/buddy-dog.png",
+ "art/buddy-fox.png",
+ "art/buddy-koala.png",
+ "art/buddy-panda.png",
+ "art/buddy-penguin.png",
+ "art/buddy-rabbit.png",
+ "art/buddy-unicorn.png",
+ "art/caoimhe-cheer.png",
+ "art/caoimhe.png",
+ "art/words/baby-brother.png",
+ "art/words/sister.png"];
+
+/* ---------- MUSIC (edit freely) ----------
+   Files in music/. They play quietly on shuffle, one after another, all
+   through the game. To add a song: upload music/my-song.mp3 and add
+   'my-song' to this list. Keep songs calm and under ~1 MB each. */
+const MUSIC=['track-01','track-02','track-03','track-04','track-05','track-06','track-07','track-08','track-09','track-10','track-11'];
+
+/* ---------- IRISH CLIPS ----------
+   Real Irish recordings in audio/ga/ (e.g. audio/ga/dog.mp3). List each
+   file name here (without .mp3) so the game knows to use it; anything
+   not listed uses the phone's voice with the spelled-for-sound hint. */
+const GA_CLIPS=[];
+
 /* ---------- CREDITS (edit freely) ---------- */
 const CREDITS=[
  'Made for Caoimhe’s 6th birthday by Samderverse',
  '3D pictures: Microsoft Fluent Emoji (MIT licence)',
  'Music: “Happy Background Music” by MrSnooze',
- 'Sound effects: from Tilt by Samderverse (sonidosKMD and others)',
+ 'Sound effects: made in code for this game',
  'Flags: flag-icons by Panayiotis Lipiridis (MIT licence)'
 ];
 

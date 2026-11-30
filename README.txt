@@ -7,10 +7,14 @@ art/            Characters and backgrounds (names in the Image Prompt Pack)
 art/words/      Word pictures, e.g. art/words/cat.png  (PNG, transparent, square)
 audio/ga/       Irish clips from abair.ie, e.g. audio/ga/madra... saved as audio/ga/dog.mp3
                 (file name = English name from the prompt pack table)
-music/          Looping MP3s. main.mp3 plays everywhere unless an area has its own:
-                learn.mp3, safari.mp3, market.mp3, bounce.mp3, cafe.mp3, stage.mp3,
-                games.mp3 (Word Builder + Memory), nursery.mp3, studio.mp3
-                Keep them quiet and under ~1 MB each. Add credits in data.js (CREDITS list).
+music/          Background songs. They play quietly on shuffle through the whole game.
+                To add one: upload music/my-song.mp3 and add 'my-song' to MUSIC in data.js.
+                Keep them calm and under ~1 MB each. Add credits in data.js (CREDITS list).
+art/words/      New word pictures: also add the file to ART_FILES in data.js so it shows
+                straight away (otherwise the game finds it on its own within a week).
+audio/ga/       New Irish clips: also add the name to GA_CLIPS in data.js.
 
-After adding files to GitHub, bump the version in sw.js (caoimhe-passport-v2 -> v3)
+Sound effects are made in code now – there is no sfx/ folder any more.
+
+After adding files to GitHub, bump the version in sw.js (caoimhe-passport-v5 -> v6)
 so phones pick up the changes.

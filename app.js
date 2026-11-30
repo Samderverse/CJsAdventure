@@ -16,16 +16,34 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const T=x=>typeof x==='string'?x:x.t;
 let session=0,cleanups=[],helpFn=null;
-function go(fn,...args){session++;cleanups.forEach(f=>{try{f()}catch(e){}});cleanups=[];helpFn=null;try{speechSynthesis.cancel()}catch(e){}stopClip();
+function go(fn,...args){session++;cleanups.forEach(f=>{try{f()}catch(e){}});cleanups=[];helpFn=null;stopSpeech();stopClip();
  stage.className='';stage.scrollTop=0;setBg(null);hideDock();document.querySelectorAll('.overlay').forEach(o=>{if(!o.classList.contains('keep'))o.remove()});fn(...args)}
 const later=(fn,ms)=>{const my=session;setTimeout(()=>{if(my===session)fn()},ms)};
 const isBirthday=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()===8};
 const strip=(w,l)=>l==='fr'?w.replace(/^(le |la |les |l')/,''):l==='es'?w.replace(/^(el |la |los |las )/,''):w;
 
-/* ============ PICTURES (Sam's art first, then 3D set) ============ */
+/* ============ PICTURES (Sam's art first, then the 3D set) ============
+   Every 3D picture is loaded once on the start screen, so games never
+   wait for a picture. Art in ART_FILES (data.js) is used straight away;
+   any other art/words/<id>.png Sam uploads is found quietly in the
+   background and swapped in. */
+const IMGS=["abc","ant","apple","b-koala","b-panda","b-unicorn","baby-brother","balloon","banana","bath","bear","bee","book","bottle","bread","bulb","butterfly","cake","cards","cartwheel","cat","cheese","chicken","clap","coffee","cow","crab","crocodile","croissant","cupcake","dad","dance","dinosaur","dog","dolphin","duck","eagle","elephant","fish","fox","frog","gift","giraffe","globe","goat","goodbye","grandad","grandma","heart","hello","horse","ice-cream","jump","ladybird","learn","lion","lizard","medal","microscope","milk","monkey","mouse","mum","music","no","octopus","owl","palette","parrot","passport","penguin","pig","please","rabbit","shark","sheep","sing","sister","sleep","snail","snake","sock","sparkles","spider","spin","star","swan","teddy","thank-you","theatre","tiger","trophy","tropical-fish","turtle","water","wave","whale","yes","zebra"];
+const ARTSET=new Set(typeof ART_FILES!=='undefined'?ART_FILES:[]);
+const PROBE=(()=>{try{const p=JSON.parse(localStorage.getItem('cp-art-probe')||'{}');return p.d===String(Math.floor(Date.now()/6048e5))?p:{d:String(Math.floor(Date.now()/6048e5)),r:{}}}catch(e){return{d:String(Math.floor(Date.now()/6048e5)),r:{}}}})();
+const artOK=a=>ARTSET.has(a)||PROBE.r[a]===1;
+const probeQ=[];let probing=false;
+function probeArt(a){if(PROBE.r[a]!==undefined||probeQ.includes(a))return;probeQ.push(a);if(!probing)setTimeout(probeRun,2500)}
+function probeRun(){const a=probeQ.shift();if(!a){probing=false;return}probing=true;
+ const im=new Image();const done=ok=>{PROBE.r[a]=ok?1:0;try{localStorage.setItem('cp-art-probe',JSON.stringify(PROBE))}catch(e){}
+  if(ok)document.querySelectorAll('img[data-art="'+a+'"]').forEach(el=>{el.src=a;el.removeAttribute('data-art')});setTimeout(probeRun,150)};
+ im.onload=()=>done(true);im.onerror=()=>done(false);im.src=a}
 const MISS=new Set();
-function fb(el){MISS.add(el.getAttribute('src'));const f=el.dataset.fb;if(f){el.removeAttribute('data-fb');el.src=f}else el.style.display='none'}
-function imgTag(a,b,cls=''){const src=MISS.has(a)?b:a;return `<img class="${cls}" src="${src}"${src===a&&b?` data-fb="${b}"`:''} alt="" draggable="false" onerror="fb(this)">`}
+function fb(el){const s=el.getAttribute('src')||'';
+ if(s.startsWith('img/')&&!el.dataset.retry){el.dataset.retry=1;setTimeout(()=>{el.src=s.split('?')[0]+'?r='+Date.now()},500);return}
+ MISS.add(s);const f=el.dataset.fb;if(f){el.removeAttribute('data-fb');el.src=f}else el.style.visibility='hidden'}
+function imgTag(a,b,cls=''){
+ if(b&&!artOK(a)){probeArt(a);return `<img class="${cls}" src="${b}" data-art="${a}" alt="" draggable="false" onerror="fb(this)">`}
+ const src=MISS.has(a)&&b?b:a;return `<img class="${cls}" src="${src}"${src===a&&b?` data-fb="${b}"`:''} alt="" draggable="false" onerror="fb(this)">`}
 function pic(item,cls='pic'){
  if(item.isNum)return `<span class="numpic ${cls}"><b>${item.n}</b>${numDots(item.n)}</span>`;
  if(item.hex)return `<span class="blob ${cls}" style="background:${item.hex}"></span>`;
@@ -33,72 +51,132 @@ function pic(item,cls='pic'){
 function numDots(n){if(n>20)return `<i class="tens">${'▮'.repeat(Math.floor(n/10))}${'•'.repeat(n%10)}</i>`;return `<i>${'•'.repeat(n)}</i>`}
 const buddyObj=()=>BUDDIES.find(b=>b.id===S.buddy)||BUDDIES[0];
 const buddyPic=(cls='')=>{const b=buddyObj();return imgTag(`art/buddy-${b.id}.png`,`img/${b.img}.webp`,cls)};
-const uiPic=(id,cls='')=>`<img class="${cls}" src="img/${id}.webp" alt="" draggable="false">`;
+const uiPic=(id,cls='')=>`<img class="${cls}" src="img/${id}.webp" alt="" draggable="false" onerror="fb(this)">`;
 function setBg(name){stage.style.backgroundImage=name?`linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.28)),url(art/bg-${name}.jpg)`:''}
 
-/* ============ SOUND ============ */
-let AC;
-function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
-function tone(f,d=.15,type='sine',v=.2,when=0,slide){const a=ac();if(!a||!S.sound)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
-function noise(d=.6,v=.15){const a=ac();if(!a||!S.sound)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(Math.random()<.08?1:.2)*(1-i/c.length);const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(a.destination);s.start()}
-/* recorded clips (from Tilt by Samderverse) – synth beeps are the fallback */
-const BUF={};let sfxLoaded=false;
-function loadSfx(){const a=ac();if(!a||sfxLoaded)return;sfxLoaded=true;['chime-a','chime-b','chime-c','ding','coin-ding','win-bell-short','win-bell','cheers','button-tick','button-click','coin-cascade'].forEach(n=>fetch(`sfx/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(d=>BUF[n]=d).catch(()=>{}))}
-function clip(name,gain=.5,rate=1){const a=ac();const b=BUF[name];if(!a||!b||!S.sound)return false;try{const src=a.createBufferSource(),g=a.createGain();src.buffer=b;src.playbackRate.value=rate;g.gain.value=gain;src.connect(g).connect(a.destination);src.start();return true}catch(e){return false}}
+/* ============ SOUND ============
+   One Web Audio graph: sfx -> sfxBus, music -> musicBus, both -> master.
+   Sound effects are made in code (no files), soft and short. */
+let AC,BUS=null;
+function ac(){
+ if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();
+  const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=3;comp.connect(AC.destination);
+  const sfxBus=AC.createGain();sfxBus.gain.value=.55;sfxBus.connect(comp);
+  const musicBus=AC.createGain();musicBus.gain.value=0;musicBus.connect(comp);
+  BUS={comp,sfx:sfxBus,music:musicBus}}catch(e){}}
+ if(AC&&AC.state!=='running'){try{AC.resume()}catch(e){}}
+ return AC}
+/* iPhone: let sound play even when the ring/silent switch is on silent */
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+/* a soft "pling": sine with a quick, click-free attack and smooth decay */
+function tone(f,d=.18,type='sine',v=.2,when=0,slide){const a=ac();if(!a||!BUS||!S.sound)return;
+ const t=a.currentTime+.01+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(BUS.sfx);o.start(t);o.stop(t+d+.05)}
+/* bell-ish note: fundamental + quiet overtone, like a small glockenspiel */
+const bell=(f,when=0,v=.16,d=.6)=>{tone(f,d,'sine',v,when);tone(f*2.01,d*.5,'sine',v*.28,when);tone(f*3.98,d*.25,'sine',v*.08,when)};
+function noiseBurst(when=0,d=.05,v=.08,hp=1800){const a=ac();if(!a||!BUS||!S.sound)return;const n=Math.ceil(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);
+ for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
+ f.type='bandpass';f.frequency.value=hp;f.Q.value=.8;s.buffer=b;g.gain.value=v;s.connect(f).connect(g).connect(BUS.sfx);s.start(a.currentTime+.01+when)}
 const sfx={
- ding:()=>{if(!clip(rnd(['chime-a','chime-b','chime-c']),.45)){tone(880,.15,'sine',.18);tone(1320,.3,'sine',.14,.1)}},
- coin:()=>{if(!clip('coin-ding',.35))tone(1320,.2,'sine',.12)},
- award:()=>{if(!clip('coin-cascade',.35))sfx.fanfare();clip('win-bell-short',.35)},
- bell:()=>{if(!clip('ding',.45))tone(1046,.4,'sine',.15)},
- pop:()=>tone(500,.12,'triangle',.25,0,1100),
- boing:()=>tone(180,.25,'sine',.12,0,420),
- oops:()=>tone(330,.25,'triangle',.15,0,220),
- tap:()=>{if(!clip('button-tick',.4))tone(520,.06,'sine',.1)},
- flip:()=>{if(!clip('button-click',.4))tone(700,.08,'triangle',.12,0,900)},
- fanfare:()=>{if(!clip('win-bell-short',.4))[523,659,784,1047].forEach((f,i)=>tone(f,.35,'triangle',.18,i*.12))},
- giggle:()=>[900,1100,950,1200].forEach((f,i)=>tone(f,.08,'sine',.12,i*.09)),
- applause:()=>{if(!clip('cheers',.55))noise(1.6,.18)},
- note:i=>tone([523,587,659,698,784,880][i%6],.3,'triangle',.18),
- lullaby:()=>{const C=262,G=392,A=440,F=349,E=330,D=294;[C,C,G,G,A,A,G,0,F,F,E,E,D,D,C].forEach((f,i)=>f&&tone(f,.5,'sine',.1,i*.42))}
+ ding:()=>{bell(1047,0,.15);bell(1568,.09,.13)},           // correct answer
+ coin:()=>bell(2093,0,.06,.35),                           // star added
+ award:()=>[784,988,1175,1568,1976].forEach((f,i)=>bell(f,i*.09,.12,.7)),
+ bell:()=>bell(1047,0,.14),
+ pop:()=>tone(420,.12,'sine',.2,0,900),
+ boing:()=>tone(200,.22,'sine',.09,0,380),
+ oops:()=>{tone(392,.16,'sine',.1);tone(330,.24,'sine',.1,.1)}, // gentle "uh-oh", never harsh
+ tap:()=>tone(1400,.035,'sine',.045),
+ flip:()=>tone(760,.08,'sine',.08,0,1100),
+ fanfare:()=>[523,659,784,1047].forEach((f,i)=>bell(f,i*.11,.13,.8)),
+ giggle:()=>[900,1100,950,1200].forEach((f,i)=>tone(f,.08,'sine',.08,i*.09)),
+ applause:()=>{for(let i=0;i<26;i++)noiseBurst(Math.random()*1.3,.04,.05+Math.random()*.05,1200+Math.random()*1600);bell(1568,.2,.06,.5)},
+ note:i=>bell([523,587,659,698,784,880][i%6],0,.15,.45),
+ lullaby:()=>{const C=262,G=392,A=440,F=349,E=330,D=294;[C,C,G,G,A,A,G,0,F,F,E,E,D,D,C].forEach((f,i)=>f&&bell(f*2,i*.46,.08,.9))}
 };
 
-/* ============ MUSIC (drop mp3s in music/) ============ */
-let music=null,musicArea=null;
-function playMusic(area){if(musicArea===area)return;musicArea=area;if(music){music.pause();music=null}if(!S.music)return;
- const tryPlay=(name,next)=>{const a=new Audio(`music/${name}.mp3`);a.loop=true;a.volume=.28;a.onerror=()=>{if(next)tryPlay(next)};a.play().then(()=>{if(musicArea===area)music=a;else a.pause()}).catch(()=>{});music=a};
- tryPlay(area,area!=='main'?'main':null)}
-const duck=on=>{if(music)music.volume=on?.07:.28};
+/* ============ MUSIC ============
+   One quiet playlist that keeps playing across every screen, shuffling
+   through the tracks listed in data.js (MUSIC) with a soft crossfade.
+   It runs through Web Audio so the volume works on iPhones too. */
+const MUSIC_VOL=.15,MUSIC_DUCK=.045,XFADE=3;
+const MP={on:false,order:[],idx:0,cur:null,pre:null,preName:null,loading:false,ducked:false,tick:null,fails:0};
+function musicGain(v,secs=.6){if(!BUS)return;const g=BUS.music.gain,t=AC.currentTime;try{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+secs)}catch(e){g.value=v}}
+const musicTarget=()=>!MP.on?0:MP.ducked?MUSIC_DUCK:MUSIC_VOL;
+function pickTrack(){if(MP.idx>=MP.order.length){let o=shuffle(MUSIC);if(MP.preName&&o[0]===MP.preName&&o.length>1)o.push(o.shift());MP.order=o;MP.idx=0}return MP.order[MP.idx++]}
+function loadTrack(name){return fetch(`music/${name}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no)))}
+function preload(){if(MP.pre||MP.loading||!MUSIC.length)return;MP.loading=true;const name=pickTrack();
+ loadTrack(name).then(b=>{MP.pre=b;MP.preName=name;MP.fails=0}).catch(()=>{MP.fails++}).finally(()=>{MP.loading=false})}
+function playNext(){if(!MP.on||!MP.pre)return;
+ const buf=MP.pre;MP.pre=null;const src=AC.createBufferSource(),g=AC.createGain();src.buffer=buf;src.connect(g).connect(BUS.music);
+ const t=AC.currentTime+.05;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+XFADE);src.start(t);
+ const old=MP.cur;MP.cur={src,g,end:t+buf.duration};
+ if(old){try{old.g.gain.cancelScheduledValues(t);old.g.gain.setValueAtTime(old.g.gain.value,t);old.g.gain.linearRampToValueAtTime(0,t+XFADE);old.src.stop(t+XFADE+.1)}catch(e){}}}
+function musicTick(){if(!MP.on||!AC)return;const left=MP.cur?MP.cur.end-AC.currentTime:0;
+ if(left<30&&!MP.pre&&MP.fails<MUSIC.length*2)preload();
+ if(left<XFADE+.3&&MP.pre)playNext()}
+function startMusic(){if(!S.music||MP.on||!MUSIC.length||!ac()||!BUS)return;MP.on=true;musicGain(musicTarget(),1.5);preload();clearInterval(MP.tick);MP.tick=setInterval(musicTick,500)}
+function stopMusic(){MP.on=false;clearInterval(MP.tick);musicGain(0,.6);const c=MP.cur;MP.cur=null;if(c)setTimeout(()=>{try{c.src.stop()}catch(e){}},700)}
+/* kept so every screen can still call it – the playlist just keeps going */
+function playMusic(){if(S.music&&!MP.on&&AC&&AC.state==='running')startMusic()}
+let duckN=0;
+const duck=on=>{duckN=Math.max(0,duckN+(on?1:-1));MP.ducked=duckN>0;musicGain(musicTarget(),on?.25:.9)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSpeech();stopClip();try{AC&&AC.suspend()}catch(e){}}else ac()});
+/* phones can quietly suspend audio: any tap wakes it back up */
+document.addEventListener('pointerdown',()=>{ac();if(S.music&&!MP.on)startMusic()},true);
 
-/* ============ SPEECH ============ */
+/* ============ SPEECH ============
+   A small queue in front of speechSynthesis: long text is split into
+   sentences (some phones cut off long speech), every utterance is kept
+   alive until it finishes, and a new line only interrupts on purpose. */
 let voices=[];
-function loadVoices(){try{voices=speechSynthesis.getVoices()||[]}catch(e){}}
+function loadVoices(){try{voices=(speechSynthesis.getVoices()||[]).filter(v=>!NOVELTY.test(v.name))}catch(e){}}
+const NOVELTY=/albert|bad news|bahh|bells|boing|bubbles|cellos|wobble|good news|jester|organ|superstar|trinoids|whisper|zarvox|deranged|hysterical|pipe organ|fred|junior|ralph|kathy|grandma|grandpa|rocko|shelley|flo|eddy|reed|sandy/i;
 if('speechSynthesis' in window){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}}
 const norm=l=>(l||'').replace('_','-').toLowerCase();
+const vScore=v=>(/premium|enhanced|neural|natural/i.test(v.name)?4:0)+(v.localService?2:0)+(/google/i.test(v.name)?1:0);
 function voiceFor(code){
+ if(!voices.length)loadVoices();
  const base=code==='ie'?'en':code;const v=voices.filter(x=>norm(x.lang).startsWith(base));
- const pref={fr:['fr-fr'],es:['es-es'],en:['en-gb'],ie:['en-ie','en-gb']}[code]||[];
- for(const p of pref){const m=v.filter(x=>norm(x.lang)===p);if(m.length)return m.find(x=>x.localService)||m[0]}
- return v[0]||null}
+ const pref={fr:['fr-fr','fr-ca'],es:['es-es','es-mx','es-us'],en:['en-gb','en-ie','en-au'],ie:['en-ie','en-gb']}[code]||[];
+ for(const p of pref){const m=v.filter(x=>norm(x.lang)===p).sort((a,b)=>vScore(b)-vScore(a));if(m.length)return m[0]}
+ return v.sort((a,b)=>vScore(b)-vScore(a))[0]||null}
+const SQ={q:[],cur:null,gen:0,keep:[]};
+function chunks(text){const parts=String(text).replace(/\s+/g,' ').trim().match(/[^.!?¡¿…]+[.!?…]*["”’)]*\s*|[¡¿][^.!?]+[.!?]*\s*/g)||[text];
+ const out=[];parts.forEach(p=>{p=p.trim();if(!p)return;if(out.length&&(out[out.length-1].length+p.length)<110)out[out.length-1]+=' '+p;else out.push(p)});return out}
+function sqNext(){
+ if(SQ.cur||!SQ.q.length)return;
+ const job=SQ.q.shift();if(job.gen!==SQ.gen){job.res();return sqNext()}
+ SQ.cur=job;duck(true);
+ let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(job.t);SQ.cur=null;duck(false);
+  setTimeout(()=>{SQ.keep=SQ.keep.filter(u=>u!==job.u)},1000);if(job.last)job.res();sqNext()};
+ try{const u=new SpeechSynthesisUtterance(job.text);const v=voiceFor(job.code);
+  if(v)u.voice=v;u.lang=v?v.lang:({fr:'fr-FR',es:'es-ES',en:'en-GB',ie:'en-IE'}[job.code]);
+  u.rate=Math.max(.45,Math.min(1.2,S.rate*(job.rate||1)));u.pitch=1.05;u.volume=1;
+  u.onend=fin;u.onerror=fin;job.u=u;SQ.keep.push(u);
+  job.t=setTimeout(fin,4000+job.text.length*160/(job.rate||1));
+  speechSynthesis.speak(u);
+  /* some phones go quiet after a pause: nudge them */
+  if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){fin()}}
+function stopSpeech(){SQ.gen++;const q=SQ.q;SQ.q=[];q.forEach(j=>j.last&&j.res());const c=SQ.cur;SQ.cur=null;
+ if(c){clearTimeout(c.t);duck(false);if(c.last)c.res()}
+ try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}}
 function speak(text,code='en',opts={}){
- if(!('speechSynthesis' in window))return Promise.resolve();
- if(code==='en'||code==='ie')text=text.split(NAME).join(NAME_SAY);
- return new Promise(res=>{try{
-  if(!opts.queue){speechSynthesis.cancel();stopClip()}
-  const u=new SpeechSynthesisUtterance(text);const v=voiceFor(code);
-  if(v)u.voice=v;u.lang=v?v.lang:({fr:'fr-FR',es:'es-ES',en:'en-GB',ie:'en-IE'}[code]);
-  u.rate=S.rate*(opts.rate||1);u.pitch=1.05;
-  let done=false;const fin=()=>{if(!done){done=true;duck(false);res()}};
-  u.onend=fin;u.onerror=fin;setTimeout(fin,3500+text.length*140/(opts.rate||1));duck(true);
-  if(opts.queue)speechSynthesis.speak(u);else setTimeout(()=>speechSynthesis.speak(u),60);
- }catch(e){res()}})}
+ if(!('speechSynthesis' in window)||!text)return Promise.resolve();
+ if(code==='en'||code==='ie')text=String(text).split(NAME).join(NAME_SAY);
+ if(!opts.queue){stopSpeech();stopClip()}
+ return new Promise(res=>{const parts=chunks(text),gen=SQ.gen;
+  parts.forEach((p,i)=>SQ.q.push({text:p,code,rate:opts.rate,gen,last:i===parts.length-1,res}));
+  /* after a cancel, give the engine a moment or it drops the next line */
+  if(!opts.queue)setTimeout(sqNext,90);else sqNext()})}
 /* Irish clips (audio/ga/<id>.mp3) */
 const CLIPMISS=new Set();let clipEl=null;
-function stopClip(){if(clipEl){try{clipEl.pause()}catch(e){}clipEl=null}}
-function playClip(id,rate=1){return new Promise(res=>{if(CLIPMISS.has(id))return res(false);const a=new Audio(`audio/ga/${id}.mp3`);a.playbackRate=rate;clipEl=a;duck(true);
- a.onended=()=>{duck(false);res(true)};a.onerror=()=>{CLIPMISS.add(id);duck(false);res(false)};a.play().catch(()=>{CLIPMISS.add(id);res(false)})})}
+function stopClip(){if(clipEl){try{clipEl.pause()}catch(e){}if(clipEl._r)clipEl._r(false);clipEl=null}}
+function playClip(id,rate=1){return new Promise(res=>{if(CLIPMISS.has(id)||!GA_CLIPS.includes(id))return res(false);const a=new Audio(`audio/ga/${id}.mp3`);a.playbackRate=rate;clipEl=a;duck(true);
+ let done=false;const fin=ok=>{if(done)return;done=true;duck(false);if(clipEl===a)clipEl=null;res(ok)};a._r=fin;
+ a.onended=()=>fin(true);a.onerror=()=>{CLIPMISS.add(id);fin(false)};a.play().catch(()=>{CLIPMISS.add(id);fin(false)})})}
 async function sayItem(item,lang,opts={}){
  if(lang==='ga'){
-  if(!opts.queue){try{speechSynthesis.cancel()}catch(e){}stopClip()}
+  if(!opts.queue){stopSpeech();stopClip()}
   const rate=opts.rate?Math.max(.6,opts.rate):1;
   if(item.gaParts&&item.gaParts.every(p=>!CLIPMISS.has(p))){const a=await playClip(item.gaParts[0],rate);if(a&&await playClip(item.gaParts[1],rate))return}
   else if(await playClip(item.id,rate))return;
@@ -161,7 +239,7 @@ function howTo(key,{title,img,steps,lang},then,force){
  const show=()=>{const o=overlay(`<div class="htimg">${uiPic(img)}</div><h2>${title}</h2><ol class="steps">${steps.map(s=>`<li>${s}</li>`).join('')}</ol>${lang&&lang!=='en'?`<div class="langnote">${LANGS[lang].flag} <b>${LANGS[lang].en}:</b> ${LANGS[lang].tip}</div>`:''}<div class="row"><button class="btn ghost small rd">🔊 Read it to me</button><button class="btn ok go">Let's go! ▶</button></div>`);
   const read=()=>speak(`${title}. ${steps.join('. ')}`.replace(/<[^>]+>/g,''),'en');
   o.querySelector('.rd').onclick=read;if(S.explain)read();
-  o.querySelector('.go').onclick=()=>{sfx.tap();try{speechSynthesis.cancel()}catch(e){}close(o);S.seen[key]=1;save();if(then)then()}};
+  o.querySelector('.go').onclick=()=>{sfx.tap();stopSpeech();close(o);S.seen[key]=1;save();if(then)then()}};
  helpFn=()=>show();
  if(!$('#helpB')){const b=document.createElement('button');b.className='ibtn';b.id='helpB';b.textContent='❓';b.setAttribute('aria-label','How to play');b.onclick=()=>{sfx.tap();helpFn()};$('#starB').before(b)}
  if(force||!S.seen[key])show();else if(then)then()}
@@ -235,7 +313,7 @@ function results({img,title,line,lang,again,extra,isNew,hints}){
  if(hints===0)give('nohint');
  setTop(title);
  stage.innerHTML=`<div class="results"><div class="bigE">${uiPic(img)}</div><h1>${title}</h1><p style="font-size:1.3rem">${line}</p>${isNew?'<div class="newstamp">📘 New passport stamp!</div>':''}<div class="row"><button class="btn again">🔁 Play again</button>${extra?`<button class="btn alt ex">${extra.label}</button>`:''}<button class="btn ghost home">🏠 Home</button></div></div>`;
- confetti();if(!clip('win-bell',.4))sfx.fanfare();speak(`Well done ${NAME}!`,'en').then(()=>{if(lang)later(()=>praise(lang,{queue:true}),100)});
+ confetti();sfx.fanfare();speak(`Well done ${NAME}!`,'en').then(()=>{if(lang)later(()=>praise(lang,{queue:true}),100)});
  stage.querySelector('.again').onclick=()=>{sfx.tap();again()};
  if(extra)stage.querySelector('.ex').onclick=()=>{sfx.tap();extra.fn()};
  stage.querySelector('.home').onclick=()=>{sfx.tap();go(hub)};
@@ -531,7 +609,7 @@ function nursery(lang){
   let c=0;stage.querySelectorAll('.sh').forEach(s=>s.onclick=()=>{if(s.classList.contains('jump'))return;s.classList.add('jump');c++;sfx.boing();const N=numItem(c);sayItem(N,lang);
    needEl.innerHTML=`<span class="word">${N[lang]}</span> 🐑`;
    if(c===5)later(()=>{bub.textContent='';setAid('sleep');const z=document.createElement('div');z.className='zz';z.textContent='💤';aidEl().appendChild(z);
-    room.classList.add('night');needEl.innerHTML=`🌙 <span class="word">${T(L.night)}</span>`;
+    room.classList.add('night');const shp=stage.querySelector('.sheep');if(shp)shp.classList.add('gone');needEl.innerHTML=`🌙 <span class="word">${T(L.night)}</span>`;
     sayPhrase(L.night,lang).then(()=>sfx.lullaby());addStar(lang,'nursery',room);
     later(()=>{S.counts.lullaby=(S.counts.lullaby||0)+1;save();const isNew=stamp('nursery');give('sister');if(S.counts.lullaby>=3)give('lullaby');
      results({img:'sleep',title:'Night night, Aidan!',line:`You're a super big sister, ${NAME}! 💛`,lang,isNew,again:()=>go(nursery,lang)})},7000)},900)})}
@@ -617,18 +695,46 @@ function grownups(){loadVoices();
   <p class="credit">${CREDITS.join('<br>')}</p><button class="btn" data-x>Done</button>`);
  o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const c=b.dataset.t;if(c==='fr')speak(`Bonjour ${NAME_SAY} ! Un, deux, trois !`,'fr');else if(c==='es')speak(`¡Hola ${NAME_SAY}! Uno, dos, tres.`,'es');else if(c==='en')speak(`Hello ${NAME}! One, two, three.`,'en');else sayItem(WORD.hello,'ga').then(()=>sayItem(numItem(1),'ga',{queue:true}))});
  o.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.rate=+b.dataset.r;save();o.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x===b));speak('This is how fast I talk.','en')});
- o.querySelectorAll('.tg[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S[k]=!S[k];save();b.textContent=S[k]?'On':'Off';if(k==='music'){musicArea=null;if(S.music)playMusic('main');else if(music){music.pause();music=null}}sfx.tap()});
+ o.querySelectorAll('.tg[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S[k]=!S[k];save();b.textContent=S[k]?'On':'Off';if(k==='music'){if(S.music)startMusic();else stopMusic()}sfx.tap()});
  o.querySelector('.rehelp').onclick=e=>{S.seen={};save();e.target.textContent='Done ✔'};
  o.querySelector('.bud').onclick=()=>{close(o);S.buddy=null;save();go(welcome)};
  const rst=o.querySelector('.rst');rst.onclick=()=>{if(rst.dataset.armed){try{localStorage.removeItem(STORE)}catch(e){}S=def();save();close(o);go(welcome)}else{rst.dataset.armed=1;rst.textContent='Tap again – this wipes all progress!'}};
  o.querySelector('[data-x]').onclick=()=>close(o)}
 
+/* ============ START SCREEN ============
+   Loads every picture first (with a progress bar), then waits for one
+   tap – phones only allow sound and speech after a tap. */
+function preloadAll(onProgress){
+ const b=buddyObj();
+ const list=[...IMGS.map(i=>`img/${i}.webp`),...['art/caoimhe.png','art/caoimhe-cheer.png','art/aidan.png','art/aidan-happy.png','art/aidan-sleep.png',`art/buddy-${b.id}.png`,'art/bg-world.jpg'].filter(x=>ARTSET.has(x)||x.endsWith('.jpg'))];
+ let n=0;const keep=[];
+ return Promise.all(list.map(u=>new Promise(res=>{const im=new Image();keep.push(im);let t;
+  const fin=()=>{clearTimeout(t);n++;onProgress(n/list.length);res()};
+  im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(fin)};im.onerror=fin;t=setTimeout(fin,15000);im.src=u})))
+  .then(()=>{window._keepImgs=keep})}
+function warmBackgrounds(){ /* fetch the big scenery quietly once the game is running */
+ const bgs=['ireland','france','spain','england','market','nursery','safari','farm','sky','sea','jungle','garden','bounce','stage','maths'];
+ let i=0;const step=()=>{if(i>=bgs.length)return;const im=new Image();im.onload=im.onerror=()=>setTimeout(step,300);im.src=`art/bg-${bgs[i++]}.jpg`};setTimeout(step,4000)}
+function startScreen(){
+ const sp=document.createElement('div');sp.id='splash';
+ sp.innerHTML=`<div class="spin">${uiPic('passport','sp-pass')}<h1>${NAME}'s<br>Passport</h1><p class="sp-sub">Packing your suitcase…</p><div class="sp-bar"><i></i></div><button class="btn ok sp-go" hidden>▶ Tap to start</button></div>`;
+ document.body.appendChild(sp);
+ const bar=sp.querySelector('.sp-bar i'),go2=sp.querySelector('.sp-go'),sub=sp.querySelector('.sp-sub');
+ const ready=()=>{bar.style.width='100%';sub.textContent=S.buddy?`Welcome back, ${NAME}!`:'Ready for an adventure?';go2.hidden=false;sp.querySelector('.sp-bar').classList.add('done')};
+ let shown=false;const show=()=>{if(!shown){shown=true;ready()}};
+ preloadAll(p=>{bar.style.width=Math.round(p*100)+'%'}).then(show);setTimeout(show,20000);
+ go2.onclick=()=>{
+  ac(); /* unlock sound */
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){} /* unlock speech */
+  startMusic();sfx.fanfare();sp.classList.add('out');setTimeout(()=>sp.remove(),450);
+  go(S.buddy?hub:welcome);warmBackgrounds()}}
+
 /* ============ BOOT ============ */
 (function boot(){
  const today=new Date().toISOString().slice(0,10);if(!S.days.includes(today)){S.days.push(today);if(S.days.length>60)S.days=S.days.slice(-60);save()}
  if(S.days.length>=3)give('days3');if(S.days.length>=10)give('days10');
- document.addEventListener('pointerdown',()=>{ac();loadSfx();if(S.music&&!music&&musicArea){const a=musicArea;musicArea=null;playMusic(a)}},{once:true});
- go(S.buddy?hub:welcome);
+ ['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{ac();if(S.music&&!MP.on&&$('#splash')===null)startMusic()},true));
+ startScreen();
  if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 })();
 
