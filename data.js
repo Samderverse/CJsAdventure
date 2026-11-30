@@ -1,0 +1,322 @@
+'use strict';
+/* =====================================================================
+   Caoimhe's Passport – word data
+   Each word: id (also the image + Irish audio file name), en, fr, es, ga,
+   gaSay (spelled-for-sound hint an English voice reads for Irish),
+   clue (English hint), fact (animals: fun fact), cls (animal group)
+   ===================================================================== */
+const NAME='Caoimhe', NAME_SAY='Keeva', BRO='Aidan';
+
+const LANGS={
+ en:{name:'English',en:'English',flag:'🇬🇧',bg:'england',
+   hello:'Hello!',praise:['Well done!','Brilliant!','Amazing!','Super!','Fantastic!'],
+   where:w=>`Where is the ${w}?`,find:w=>`Find ${w}`,draw:w=>`Draw a ${w}!`,night:'Goodnight, Aidan!',thanks:'Thank you!',
+   order:(o)=>`Can I have ${o}, please?`,
+   intro:`English is the language we speak at home and at school. Let's practise reading and spelling the words!`,
+   tip:`Look at the letters while you listen – it helps you read them.`},
+ fr:{name:'Français',en:'French',flag:'🇫🇷',bg:'france',
+   hello:'Bonjour !',praise:['Bravo !','Super !','Très bien !','Génial !','Magnifique !'],
+   where:w=>`Où est ${w} ?`,draw:w=>`Dessine ${w} !`,night:'Bonne nuit, Aidan !',thanks:'Merci !',
+   order:(o)=>`Je voudrais ${o}, s'il vous plaît.`,
+   intro:`In France, people speak French. Bonjour means hello!`,
+   tip:`French words often have a little helper word in front: le, la or l'. They all mean "the".`},
+ es:{name:'Español',en:'Spanish',flag:'🇪🇸',bg:'spain',
+   hello:'¡Hola!',praise:['¡Muy bien!','¡Genial!','¡Bravo!','¡Fantástico!','¡Estupendo!'],
+   where:w=>`¿Dónde está ${w}?`,draw:w=>`¡Dibuja ${w}!`,night:'¡Buenas noches, Aidan!',thanks:'¡Gracias!',
+   order:(o)=>`Quiero ${o}, por favor.`,
+   intro:`In Spain, people speak Spanish. Hola means hello!`,
+   tip:`Spanish words have helpers too: el and la both mean "the". Spanish questions start with an upside-down question mark: ¿`},
+ ga:{name:'Gaeilge',en:'Irish',flag:'🇮🇪',bg:'ireland',
+   hello:{t:'Dia duit!',s:'dee-uh gwitch!',id:'hello'},
+   praise:[{t:'Maith thú!',s:'mah hoo!',id:'p-well-done'},{t:'Iontach!',s:'unn-tokh!',id:'p-brilliant'},{t:'Ar fheabhas!',s:'er owss!',id:'p-excellent'},{t:'Maith an cailín!',s:'mah un call-yeen!',id:'p-good-girl'}],
+   night:{t:'Oíche mhaith, Aidan!',s:'eeha wah, Aidan!',id:'p-goodnight'},thanks:{t:'Go raibh maith agat!',s:'guh rev mah ugut!',id:'thank-you'},
+   intro:`In Ireland, lots of people speak Irish – it's also called Gaelic. Your name, Caoimhe, is an Irish name! It means gentle and beautiful.`,
+   tip:`Irish spelling looks tricky – "bh" can sound like a "v" and "mh" like a "w". Just listen and copy the sound!`}
+};
+const LANG_ORDER=['fr','es','ga','en'];
+
+const CLASSES={
+ mammal:{e:'🐾',t:'Mammals',d:'Mammals have fur or hair, breathe air and feed their babies milk. You are a mammal too!'},
+ bird:{e:'🪶',t:'Birds',d:'Birds have feathers and wings, and their babies hatch from eggs.'},
+ fish:{e:'🐟',t:'Fish',d:'Fish live in water, breathe with gills and swim with fins.'},
+ reptile:{e:'🦎',t:'Reptiles',d:'Reptiles have dry, scaly skin and most of them lay eggs.'},
+ amphibian:{e:'🐸',t:'Amphibians',d:'Amphibians start life in water, then can live on land too.'},
+ invertebrate:{e:'🐌',t:'No backbone',d:'These creatures have no backbone! Insects, spiders, snails, crabs and octopuses.'}
+};
+
+const W=[
+/* ---------- MAMMALS AT HOME ---------- */
+{id:'cat',t:'home',cls:'mammal',en:'cat',fr:'le chat',es:'el gato',ga:'cat',gaSay:'cot',clue:'It says miaow!',fact:'Cats can sleep for 12 to 16 hours a day!'},
+{id:'dog',t:'home',cls:'mammal',en:'dog',fr:'le chien',es:'el perro',ga:'madra',gaSay:'modra',clue:'It says woof!',fact:'Dogs have an amazing sense of smell – much, much better than ours!'},
+{id:'rabbit',t:'home',cls:'mammal',en:'rabbit',fr:'le lapin',es:'el conejo',ga:'coinín',gaSay:'cun-yeen',clue:'Long ears and a fluffy tail!',fact:"A rabbit's teeth never stop growing, so they chew lots!"},
+{id:'horse',t:'home',cls:'mammal',en:'horse',fr:'le cheval',es:'el caballo',ga:'capall',gaSay:'copple',clue:'It says neigh!',fact:'Horses can sleep standing up!'},
+{id:'cow',t:'home',cls:'mammal',en:'cow',fr:'la vache',es:'la vaca',ga:'bó',gaSay:'boe',clue:'It says moo!',fact:'A cow’s tummy has four parts!'},
+{id:'pig',t:'home',cls:'mammal',en:'pig',fr:'le cochon',es:'el cerdo',ga:'muc',gaSay:'muck',clue:'It says oink!',fact:'Pigs are very clever – some can learn tricks like dogs!'},
+{id:'sheep',t:'home',cls:'mammal',en:'sheep',fr:'le mouton',es:'la oveja',ga:'caora',gaSay:'keera',clue:'It says baa!',fact:'A sheep’s woolly coat keeps growing, so it gets a haircut every year!'},
+{id:'goat',t:'home',cls:'mammal',en:'goat',fr:'la chèvre',es:'la cabra',ga:'gabhar',gaSay:'gow-er',clue:'It says maa and loves to climb!',fact:'Goats have rectangle-shaped pupils in their eyes!'},
+{id:'mouse',t:'home',cls:'mammal',en:'mouse',fr:'la souris',es:'el ratón',ga:'luch',gaSay:'luck',clue:'Tiny and squeaky!',fact:'Mice can squeak so high that people cannot hear it!'},
+/* ---------- WILD MAMMALS ---------- */
+{id:'lion',t:'wild',cls:'mammal',en:'lion',fr:'le lion',es:'el león',ga:'leon',gaSay:'lyown',clue:'A big cat that ROARS!',fact:"A lion's roar can be heard miles and miles away!"},
+{id:'elephant',t:'wild',cls:'mammal',en:'elephant',fr:"l'éléphant",es:'el elefante',ga:'eilifint',gaSay:'ellifint',clue:'Big ears and a long trunk!',fact:'Elephants are the biggest animals that live on land!'},
+{id:'monkey',t:'wild',cls:'mammal',en:'monkey',fr:'le singe',es:'el mono',ga:'moncaí',gaSay:'monkee',clue:'Ooh ooh, aah aah!',fact:'Some monkeys can hold on to branches with their tails!'},
+{id:'giraffe',t:'wild',cls:'mammal',en:'giraffe',fr:'la girafe',es:'la jirafa',ga:'sioráf',gaSay:'shirr-awf',clue:'A very, very long neck!',fact:'Giraffes are the tallest animals in the world!'},
+{id:'bear',t:'wild',cls:'mammal',en:'bear',fr:"l'ours",es:'el oso',ga:'béar',gaSay:'bare',clue:'Big, furry and loves honey!',fact:'Some bears sleep through the whole winter!'},
+{id:'tiger',t:'wild',cls:'mammal',en:'tiger',fr:'le tigre',es:'el tigre',ga:'tíogar',gaSay:'teeger',clue:'Orange with black stripes!',fact:'Tigers love swimming – unlike most cats!'},
+{id:'zebra',t:'wild',cls:'mammal',en:'zebra',fr:'le zèbre',es:'la cebra',ga:'séabra',gaSay:'shay-bra',clue:'A stripy horse!',fact:'Every zebra has its very own stripe pattern!'},
+{id:'fox',t:'wild',cls:'mammal',en:'fox',fr:'le renard',es:'el zorro',ga:'sionnach',gaSay:'shun-ukh',clue:'Orange, with a big bushy tail!',fact:'Foxes curl their bushy tails around them like a blanket!'},
+{id:'whale',t:'wild',cls:'mammal',en:'whale',fr:'la baleine',es:'la ballena',ga:'míol mór',gaSay:'meel more',clue:'The biggest animal in the sea!',fact:'Whales are mammals, not fish – they breathe air through a blowhole!'},
+{id:'dolphin',t:'wild',cls:'mammal',en:'dolphin',fr:'le dauphin',es:'el delfín',ga:'deilf',gaSay:'jelf',clue:'A clever sea animal that whistles!',fact:'Dolphins are mammals and call each other with special whistles!'},
+/* ---------- BIRDS ---------- */
+{id:'duck',t:'birds',cls:'bird',en:'duck',fr:'le canard',es:'el pato',ga:'lacha',gaSay:'lokka',clue:'It says quack!',fact:"Ducks' feathers are waterproof, so they stay dry when they swim!"},
+{id:'chicken',t:'birds',cls:'bird',en:'chicken',fr:'la poule',es:'la gallina',ga:'cearc',gaSay:'kyark',clue:'It says cluck and lays eggs!',fact:'Chickens are distant cousins of the dinosaurs!'},
+{id:'owl',t:'birds',cls:'bird',en:'owl',fr:'le hibou',es:'el búho',ga:'ulchabhán',gaSay:'ul-ha-wawn',clue:'It says twit-twoo at night!',fact:'Owls can turn their heads nearly all the way round!'},
+{id:'penguin',t:'birds',cls:'bird',en:'penguin',fr:'le pingouin',es:'el pingüino',ga:'piongain',gaSay:'pyung-gin',clue:'A black and white bird that waddles!',fact:"Penguins are birds that can't fly – but they're brilliant swimmers!"},
+{id:'parrot',t:'birds',cls:'bird',en:'parrot',fr:'le perroquet',es:'el loro',ga:'pearóid',gaSay:'par-oj',clue:'A colourful bird that can talk!',fact:'Some parrots can copy the words people say!'},
+{id:'swan',t:'birds',cls:'bird',en:'swan',fr:'le cygne',es:'el cisne',ga:'eala',gaSay:'alla',clue:'A big white bird on the lake!',fact:'Baby swans are called cygnets!'},
+{id:'eagle',t:'birds',cls:'bird',en:'eagle',fr:"l'aigle",es:'el águila',ga:'iolar',gaSay:'ill-er',clue:'A big bird with super eyesight!',fact:'Eagles can spot a rabbit from far, far away!'},
+/* ---------- FISH ---------- */
+{id:'fish',t:'sea',cls:'fish',en:'fish',fr:'le poisson',es:'el pez',ga:'iasc',gaSay:'ee-usk',clue:'It swims and has fins!',fact:'Fish breathe underwater using gills!'},
+{id:'shark',t:'sea',cls:'fish',en:'shark',fr:'le requin',es:'el tiburón',ga:'siorc',gaSay:'shirk',clue:'Lots of sharp teeth!',fact:'Sharks were swimming in the sea before the dinosaurs!'},
+{id:'tropical-fish',t:'sea',cls:'fish',en:'tropical fish',fr:'le poisson tropical',es:'el pez tropical',ga:'iasc trópaiceach',gaSay:'ee-usk tro-pick-ukh',clue:'A stripy, colourful fish!',fact:'Lots of tropical fish live on coral reefs – like underwater cities!'},
+{id:'octopus',t:'sea',cls:'invertebrate',en:'octopus',fr:'la pieuvre',es:'el pulpo',ga:'ochtapas',gaSay:'ukh-ta-pus',clue:'Eight wiggly arms!',fact:'An octopus has eight arms and three hearts – and no bones!'},
+{id:'crab',t:'sea',cls:'invertebrate',en:'crab',fr:'le crabe',es:'el cangrejo',ga:'portán',gaSay:'pur-tawn',clue:'It walks sideways and has claws!',fact:'Crabs walk sideways!'},
+/* ---------- REPTILES & AMPHIBIANS ---------- */
+{id:'snake',t:'reptiles',cls:'reptile',en:'snake',fr:'le serpent',es:'la serpiente',ga:'nathair',gaSay:'nah-her',clue:'Long with no legs – hiss!',fact:'Snakes smell with their tongues!'},
+{id:'crocodile',t:'reptiles',cls:'reptile',en:'crocodile',fr:'le crocodile',es:'el cocodrilo',ga:'crogall',gaSay:'crug-ul',clue:'Snappy jaws in the river!',fact:'Crocodiles have been around since the time of the dinosaurs!'},
+{id:'turtle',t:'reptiles',cls:'reptile',en:'turtle',fr:'la tortue',es:'la tortuga',ga:'turtar',gaSay:'tur-ter',clue:'It has a shell on its back!',fact:'A turtle carries its home – its shell – everywhere it goes!'},
+{id:'lizard',t:'reptiles',cls:'reptile',en:'lizard',fr:'le lézard',es:'el lagarto',ga:'laghairt',gaSay:'lie-urt',clue:'Small and scaly, loves the sun!',fact:'Some lizards can drop their tail to escape – and grow a new one!'},
+{id:'dinosaur',t:'reptiles',cls:'reptile',en:'dinosaur',fr:'le dinosaure',es:'el dinosaurio',ga:'dineasár',gaSay:'din-ass-awr',clue:'A giant reptile from long ago!',fact:'Dinosaurs lived millions of years ago – birds are their great-great-grandchildren!'},
+{id:'frog',t:'reptiles',cls:'amphibian',en:'frog',fr:'la grenouille',es:'la rana',ga:'frog',gaSay:'frog',clue:'It says ribbit!',fact:'Frogs are amphibians – they start life as tadpoles in the water!'},
+/* ---------- MINIBEASTS ---------- */
+{id:'bee',t:'bugs',cls:'invertebrate',en:'bee',fr:"l'abeille",es:'la abeja',ga:'beach',gaSay:'bakh',clue:'It buzzes and makes honey!',fact:'Bees do a waggle dance to tell their friends where the flowers are!'},
+{id:'butterfly',t:'bugs',cls:'invertebrate',en:'butterfly',fr:'le papillon',es:'la mariposa',ga:'féileacán',gaSay:'fay-lyuh-cawn',clue:'Pretty wings – it used to be a caterpillar!',fact:'Butterflies taste with their feet!'},
+{id:'ladybird',t:'bugs',cls:'invertebrate',en:'ladybird',fr:'la coccinelle',es:'la mariquita',ga:'bóín Dé',gaSay:'boe-een jay',clue:'A little red beetle with black spots!',fact:'Ladybirds help gardeners by eating the bugs that hurt plants!'},
+{id:'snail',t:'bugs',cls:'invertebrate',en:'snail',fr:"l'escargot",es:'el caracol',ga:'seilide',gaSay:'shell-ih-jeh',clue:'Slow and slimy, with a shell!',fact:'Snails come out to play when it rains!'},
+{id:'spider',t:'bugs',cls:'invertebrate',en:'spider',fr:"l'araignée",es:'la araña',ga:'damhán alla',gaSay:'dow-awn alla',clue:'Eight legs and spins a web!',fact:"Spiders aren't insects – they have eight legs, not six!"},
+{id:'ant',t:'bugs',cls:'invertebrate',en:'ant',fr:'la fourmi',es:'la hormiga',ga:'seangán',gaSay:'shang-awn',clue:'Tiny, and lives in a big team!',fact:'Ants can carry things much heavier than themselves!'},
+/* ---------- COLOURS ---------- */
+{id:'red',t:'colours',hex:'#E53935',en:'red',fr:'rouge',es:'rojo',ga:'dearg',gaSay:'jarrug',clue:'Like a strawberry!'},
+{id:'blue',t:'colours',hex:'#1E88E5',en:'blue',fr:'bleu',es:'azul',ga:'gorm',gaSay:'gurrum',clue:'Like the sky!'},
+{id:'green',t:'colours',hex:'#43A047',en:'green',fr:'vert',es:'verde',ga:'glas',gaSay:'gloss',clue:'Like the grass!'},
+{id:'yellow',t:'colours',hex:'#FDD835',en:'yellow',fr:'jaune',es:'amarillo',ga:'buí',gaSay:'bwee',clue:'Like the sun!'},
+{id:'orange',t:'colours',hex:'#FB8C00',en:'orange',fr:'orange',es:'naranja',ga:'oráiste',gaSay:'or-awsh-teh',clue:'Like an orange!'},
+{id:'pink',t:'colours',hex:'#F48FB1',en:'pink',fr:'rose',es:'rosa',ga:'bándearg',gaSay:'bawn-jarrug',clue:'Like a flamingo!'},
+{id:'purple',t:'colours',hex:'#8E24AA',en:'purple',fr:'violet',es:'morado',ga:'corcra',gaSay:'curk-ra',clue:'Like grapes!'},
+{id:'black',t:'colours',hex:'#212121',en:'black',fr:'noir',es:'negro',ga:'dubh',gaSay:'duv',clue:'Like the night sky!'},
+{id:'white',t:'colours',hex:'#FFFFFF',en:'white',fr:'blanc',es:'blanco',ga:'bán',gaSay:'bawn',clue:'Like snow!'},
+{id:'brown',t:'colours',hex:'#795548',en:'brown',fr:'marron',es:'marrón',ga:'donn',gaSay:'dun',clue:'Like chocolate!'},
+/* ---------- FOOD ---------- */
+{id:'apple',t:'food',en:'apple',fr:'la pomme',es:'la manzana',ga:'úll',gaSay:'ool',clue:'A crunchy fruit, red or green!',ord:{en:'an apple',fr:'une pomme',es:'una manzana'}},
+{id:'banana',t:'food',en:'banana',fr:'la banane',es:'el plátano',ga:'banana',gaSay:'banana',clue:'Long and yellow – you peel it!',ord:{en:'a banana',fr:'une banane',es:'un plátano'}},
+{id:'bread',t:'food',en:'bread',fr:'le pain',es:'el pan',ga:'arán',gaSay:'a-rawn',clue:'You make toast with it!',ord:{en:'some bread',fr:'du pain',es:'pan'}},
+{id:'cheese',t:'food',en:'cheese',fr:'le fromage',es:'el queso',ga:'cáis',gaSay:'kawsh',clue:'Mice love it!',ord:{en:'some cheese',fr:'du fromage',es:'queso'}},
+{id:'milk',t:'food',en:'milk',fr:'le lait',es:'la leche',ga:'bainne',gaSay:'bon-yeh',clue:'A white drink that comes from cows!',ord:{en:'some milk',fr:'du lait',es:'leche'}},
+{id:'water',t:'food',en:'water',fr:"l'eau",es:'el agua',ga:'uisce',gaSay:'ish-keh',clue:'We drink it when we are thirsty!',ord:{en:'some water',fr:"de l'eau",es:'agua'}},
+{id:'cake',t:'food',en:'cake',fr:'le gâteau',es:'el pastel',ga:'cáca',gaSay:'kaw-ka',clue:'Yummy at birthday parties!',ord:{en:'some cake',fr:'un gâteau',es:'un pastel'}},
+{id:'ice-cream',t:'food',en:'ice cream',fr:'la glace',es:'el helado',ga:'uachtar reoite',gaSay:'ook-tar roe-tcheh',clue:'Cold and sweet – lick it fast!',ord:{en:'an ice cream',fr:'une glace',es:'un helado'}},
+{id:'croissant',t:'food',en:'croissant',fr:'le croissant',es:'el cruasán',ga:'croissant',gaSay:'kwa-son',clue:'A buttery pastry from France!',ord:{en:'a croissant',fr:'un croissant',es:'un cruasán'}},
+/* ---------- FAMILY ---------- */
+{id:'mum',t:'family',en:'mum',fr:'maman',es:'mamá',ga:'mamaí',gaSay:'mom-ee',clue:'She looks after you!'},
+{id:'dad',t:'family',en:'dad',fr:'papa',es:'papá',ga:'daidí',gaSay:'dad-ee',clue:'He looks after you!'},
+{id:'baby-brother',t:'family',en:'baby brother',fr:'le petit frère',es:'el hermanito',ga:'deartháir beag',gaSay:'dra-hore byug',clue:"That's Aidan!"},
+{id:'sister',t:'family',en:'sister',fr:'la sœur',es:'la hermana',ga:'deirfiúr',gaSay:'dreh-foor',clue:"That's you – Aidan's big sister!"},
+{id:'grandma',t:'family',en:'grandma',fr:'mamie',es:'la abuela',ga:'mamó',gaSay:'mam-oh',clue:"Mum or Dad's mum!"},
+{id:'grandad',t:'family',en:'grandad',fr:'papi',es:'el abuelo',ga:'daideo',gaSay:'dad-yo',clue:"Mum or Dad's dad!"},
+/* ---------- HELLO & MANNERS ---------- */
+{id:'hello',t:'hello',en:'hello',fr:'bonjour',es:'hola',ga:'Dia duit',gaSay:'dee-uh gwitch',clue:'What you say when you meet someone!'},
+{id:'goodbye',t:'hello',en:'goodbye',fr:'au revoir',es:'adiós',ga:'slán',gaSay:'slawn',clue:'What you say when you leave!'},
+{id:'please',t:'hello',en:'please',fr:"s'il vous plaît",es:'por favor',ga:'le do thoil',gaSay:'leh duh hull',clue:'The magic word when you ask for something!'},
+{id:'thank-you',t:'hello',en:'thank you',fr:'merci',es:'gracias',ga:'go raibh maith agat',gaSay:'guh rev mah ugut',clue:'What you say when someone helps you!'},
+{id:'yes',t:'hello',en:'yes',fr:'oui',es:'sí',ga:'sea',gaSay:'sha',clue:'Nod your head!',fact:'Irish has no single word for yes – "sea" works for lots of answers!'},
+{id:'no',t:'hello',en:'no',fr:'non',es:'no',ga:'ní hea',gaSay:'nee ha',clue:'Shake your head!'},
+/* ---------- STAGE ACTIONS ---------- */
+{id:'clap',t:'actions',en:'clap',fr:'tape des mains',es:'aplaude',ga:'buail bos',gaSay:'bwil buss',clue:'Clap your hands!'},
+{id:'jump',t:'actions',en:'jump',fr:'saute',es:'salta',ga:'léim',gaSay:'laym',clue:'Jump up high!'},
+{id:'spin',t:'actions',en:'spin',fr:'tourne',es:'gira',ga:'cas thart',gaSay:'koss hart',clue:'Turn around!'},
+{id:'sing',t:'actions',en:'sing',fr:'chante',es:'canta',ga:'can',gaSay:'kawn',clue:'La la la!'},
+{id:'wave',t:'actions',en:'wave',fr:'fais coucou',es:'saluda',ga:'croith do lámh',gaSay:'kroh duh lawv',clue:'Wave hello!'},
+{id:'dance',t:'actions',en:'dance',fr:'danse',es:'baila',ga:'damhsaigh',gaSay:'dow-see',clue:'Boogie!'},
+/* ---------- NURSERY ---------- */
+{id:'bottle',t:'nursery',en:'bottle',fr:'le biberon',es:'el biberón',ga:'buidéal',gaSay:'bwid-yale',clue:'Milk for babies!'},
+{id:'teddy',t:'nursery',en:'teddy',fr:'le nounours',es:'el osito',ga:'teidí',gaSay:'teddy',clue:'A cuddly toy!'},
+{id:'bath',t:'nursery',en:'bath',fr:'le bain',es:'el baño',ga:'folcadh',gaSay:'full-ka',clue:'Splish splash!'},
+{id:'sock',t:'nursery',en:'sock',fr:'la chaussette',es:'el calcetín',ga:'stoca',gaSay:'stucka',clue:'It goes on your foot!'}
+];
+const WORD={};W.forEach(w=>WORD[w.id]=w);
+
+/* ---------- NUMBERS 1–50 ---------- */
+const NUM={
+ en:['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],
+ enT:{20:'twenty',30:'thirty',40:'forty',50:'fifty'},
+ fr:['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'],
+ frT:{20:'vingt',30:'trente',40:'quarante',50:'cinquante'},
+ es:['','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'],
+ esT:{30:'treinta',40:'cuarenta',50:'cincuenta'},
+ ga:['','a haon','a dó','a trí','a ceathair','a cúig','a sé','a seacht','a hocht','a naoi','a deich'],
+ gaS:['','uh hane','uh doe','uh tree','uh kya-her','uh koo-ig','uh shay','uh shakht','uh hukt','uh nee','uh jeh'],
+ gaT:{20:['fiche','fih-ha'],30:['tríocha','tree-uh-ha'],40:['daichead','dah-hed'],50:['caoga','kway-ga']}
+};
+function numItem(n){
+ const it={id:'num-'+n,n,isNum:true};
+ const t=Math.floor(n/10)*10,u=n%10;
+ // English
+ it.en=n<20?NUM.en[n]:NUM.enT[t]+(u?'-'+NUM.en[u]:'');
+ // French
+ it.fr=n<20?NUM.fr[n]:NUM.frT[t]+(u===1?' et un':u?'-'+NUM.fr[u]:'');
+ // Spanish
+ it.es=n<30?NUM.es[n]:NUM.esT[t]+(u?' y '+NUM.es[u]:'');
+ // Irish
+ if(n<=10){it.ga=NUM.ga[n];it.gaSay=NUM.gaS[n]}
+ else if(n<20){const dh=(u===2)?'dhéag':'déag';it.ga=NUM.ga[u]+' '+dh;it.gaSay=NUM.gaS[u]+' '+(u===2?'yayg':'jayg')}
+ else{it.ga=NUM.gaT[t][0]+(u?' '+NUM.ga[u]:'');it.gaSay=NUM.gaT[t][1]+(u?' '+NUM.gaS[u]:'');if(u)it.gaParts=['num-'+t,'num-'+u]}
+ it.clue=`It's the number ${n}!`;
+ return it}
+
+/* ---------- TOPICS (lessons) ---------- */
+const TOPICS=[
+ {id:'hello',t:'Hello & manners',e:'hello',intro:"Let's learn how to say hello and goodbye, and the magic words please and thank you!"},
+ {id:'colours',t:'Colours',e:'palette',intro:"Let's learn the colours of the rainbow and more!"},
+ {id:'num1',t:'Numbers 1–10',e:'num',nums:[1,10],intro:"Let's count from one to ten!"},
+ {id:'num2',t:'Numbers 11–20',e:'num',nums:[11,20],intro:"Now the bigger numbers, from eleven to twenty!"},
+ {id:'num3',t:'Numbers 21–50',e:'num',nums:[21,50],intro:"Big numbers! Twenty, thirty, forty, fifty – and the numbers in between. They're made by joining two number words together!"},
+ {id:'family',t:'My family',e:'baby-brother',intro:"Let's learn the words for your family – including your baby brother Aidan!"},
+ {id:'food',t:'Food & drink',e:'croissant',intro:"Let's learn some yummy food words – you'll need them in the Café!"},
+ {id:'home',t:'Mammals at home',e:'cat',intro:"These mammals live on farms and in our homes. Mammals have fur or hair and feed their babies milk."},
+ {id:'wild',t:'Wild mammals',e:'lion',intro:"These mammals live in the wild – in jungles, on the savanna and even in the sea!"},
+ {id:'birds',t:'Birds',e:'owl',intro:"Birds have feathers and wings, and they hatch from eggs. Not all birds can fly!"},
+ {id:'sea',t:'Under the sea',e:'tropical-fish',intro:"Fish live in water and breathe with gills. Some other sea creatures, like the octopus and crab, aren't fish at all!"},
+ {id:'reptiles',t:'Reptiles & amphibians',e:'turtle',intro:"Reptiles have dry, scaly skin. Amphibians, like frogs, start life in water!"},
+ {id:'bugs',t:'Minibeasts',e:'butterfly',intro:"Minibeasts are tiny creatures with no backbone, like bees, snails and spiders!"},
+ {id:'actions',t:'Stage moves',e:'dance',intro:"Action words for the Big Stage – clap, jump, spin, sing, wave and dance!"}
+];
+const TOPIC={};TOPICS.forEach(t=>TOPIC[t.id]=t);
+const ANIMAL_TOPICS=['home','wild','birds','sea','reptiles','bugs'];
+function topicItems(tid){const t=TOPIC[tid];if(t.nums){const out=[];if(tid==='num3'){[20,21,22,25,30,33,40,44,50].forEach(n=>out.push(numItem(n)))}else for(let n=t.nums[0];n<=t.nums[1];n++)out.push(numItem(n));return out}return W.filter(w=>w.t===tid)}
+
+/* ---------- AWARDS ---------- */
+const AWARDS=[
+ {id:'first',e:'🌟',t:'First Star',d:'Your very first star'},
+ {id:'s25',e:'⭐',t:'Star Collector',d:'25 stars'},
+ {id:'s100',e:'💫',t:'Super Star',d:'100 stars'},
+ {id:'s250',e:'🌠',t:'Shooting Star',d:'250 stars'},
+ {id:'s500',e:'🏆',t:'Superstar Traveller',d:'500 stars'},
+ {id:'lesson1',e:'🎒',t:'First Lesson',d:'Finished your first lesson'},
+ {id:'w25',e:'📗',t:'Word Collector',d:'Learned 25 words'},
+ {id:'w75',e:'📚',t:'Word Wizard',d:'Learned 75 words'},
+ {id:'w150',e:'🧙',t:'Word Champion',d:'Learned 150 words'},
+ {id:'fr10',e:'🇫🇷',t:'French Superstar',d:'10 French answers'},
+ {id:'es10',e:'🇪🇸',t:'Spanish Superstar',d:'10 Spanish answers'},
+ {id:'ga10',e:'🇮🇪',t:'Irish Superstar',d:'10 Irish answers'},
+ {id:'en10',e:'🇬🇧',t:'Reading Star',d:'10 English answers'},
+ {id:'world',e:'🌍',t:'World Traveller',d:'Played in French, Spanish and Irish'},
+ {id:'animal',e:'🦁',t:'Animal Expert',d:'Finished a safari in every animal group'},
+ {id:'scientist',e:'🔬',t:'Little Scientist',d:'Sorted animals into their groups'},
+ {id:'rainbow',e:'🌈',t:'Rainbow Brain',d:'20 colours right'},
+ {id:'count',e:'🔢',t:'Counting Champion',d:'20 number answers right'},
+ {id:'fifty',e:'5️⃣',t:'Fifty Hero',d:'Bounce Park with numbers up to 50'},
+ {id:'speller',e:'🔤',t:'Super Speller',d:'Finished a Word Builder round'},
+ {id:'memory',e:'🃏',t:'Memory Master',d:'Finished a Memory Match'},
+ {id:'cafe',e:'☕',t:'Café Star',d:'Served every customer in the Café'},
+ {id:'stage',e:'🎭',t:'Showstopper',d:'Finished a show on the Big Stage'},
+ {id:'artist',e:'🎨',t:'Little Artist',d:'Saved your first drawing'},
+ {id:'gallery',e:'🖼️',t:'Gallery Star',d:'Saved 5 drawings'},
+ {id:'sister',e:'💛',t:'Super Big Sister',d:'Looked after Aidan'},
+ {id:'lullaby',e:'🌙',t:'Lullaby Hero',d:'Put Aidan to bed 3 times'},
+ {id:'bounce',e:'🤸',t:'Bounce Boss',d:'Finished a Bounce Park round'},
+ {id:'perfect',e:'🎯',t:'Bouncing Brilliant',d:'Bounce Park with no misses'},
+ {id:'maths',e:'🧮',t:'Maths Whizz',d:'Finished a maths test'},
+ {id:'mathsfull',e:'💯',t:'Full Marks!',d:'10 out of 10 in a maths test'},
+ {id:'mathsall',e:'🎓',t:'Maths Champion',d:'7 or more in every maths test'},
+ {id:'flags',e:'🏳️',t:'Flag Spotter',d:'Finished a flag quiz'},
+ {id:'flagexpert',e:'🚩',t:'Flag Expert',d:'8 or more on the Hard flag quiz'},
+ {id:'explorer',e:'🧭',t:'World Explorer',d:'Played a flag quiz for every continent'},
+ {id:'nohint',e:'🦸',t:'No Hints Needed',d:'A whole game without a hint'},
+ {id:'days3',e:'📅',t:'Keep It Up!',d:'Played on 3 different days'},
+ {id:'days10',e:'🗓️',t:'Super Learner',d:'Played on 10 different days'},
+ {id:'birthday',e:'🎂',t:'Birthday Girl',d:'Played on your 6th birthday!'}
+];
+
+/* ---------- BUDDIES ---------- */
+const BUDDIES=[{id:'fox',img:'fox'},{id:'penguin',img:'penguin'},{id:'cat',img:'cat'},{id:'rabbit',img:'rabbit'},{id:'unicorn',img:'b-unicorn'},{id:'panda',img:'b-panda'},{id:'koala',img:'b-koala'},{id:'dog',img:'dog'}];
+
+/* ---------- CREDITS (edit freely) ---------- */
+const CREDITS=[
+ 'Made for Caoimhe’s 6th birthday by Samderverse',
+ '3D pictures: Microsoft Fluent Emoji (MIT licence)',
+ 'Music: “Happy Background Music” by MrSnooze',
+ 'Sound effects: from Tilt by Samderverse (sonidosKMD and others)',
+ 'Flags: flag-icons by Panayiotis Lipiridis (MIT licence)'
+];
+
+/* ---------- FLAG QUIZ ---------- t: 1 easy, 2 medium, 3 hard · lang: a language she's learning */
+const CONTINENTS={europe:{t:'Europe',e:'🏰'},americas:{t:'The Americas',e:'🗽'},asia:{t:'Asia',e:'🏯'},africa:{t:'Africa',e:'🦒'},oceania:{t:'Oceania',e:'🦘'}};
+const COUNTRIES=[
+ {c:'gb',n:'United Kingdom',cap:'London',ct:'europe',t:1,lang:'en'},
+ {c:'gb-eng',n:'England',cap:'London',ct:'europe',t:1,lang:'en',fact:'England is where you live – it has a red cross on a white flag!'},
+ {c:'gb-sct',n:'Scotland',cap:'Edinburgh',ct:'europe',t:2,lang:'en'},
+ {c:'gb-wls',n:'Wales',cap:'Cardiff',ct:'europe',t:1,lang:'en',fact:'The Welsh flag has a red dragon on it!'},
+ {c:'ie',n:'Ireland',cap:'Dublin',ct:'europe',t:1,lang:'ga',fact:'People in Ireland speak English and Irish – like your name, Caoimhe!'},
+ {c:'fr',n:'France',cap:'Paris',ct:'europe',t:1,lang:'fr',fact:'France is home to the Eiffel Tower!'},
+ {c:'es',n:'Spain',cap:'Madrid',ct:'europe',t:1,lang:'es'},
+ {c:'it',n:'Italy',cap:'Rome',ct:'europe',t:1,fact:'Pizza and pasta come from Italy!'},
+ {c:'de',n:'Germany',cap:'Berlin',ct:'europe',t:1},
+ {c:'pt',n:'Portugal',cap:'Lisbon',ct:'europe',t:2},
+ {c:'nl',n:'Netherlands',cap:'Amsterdam',ct:'europe',t:2,fact:'The Netherlands has lots of windmills and bikes!'},
+ {c:'be',n:'Belgium',cap:'Brussels',ct:'europe',t:2,lang:'fr'},
+ {c:'ch',n:'Switzerland',cap:'Bern',ct:'europe',t:2,lang:'fr',fact:'Switzerland has a square flag!'},
+ {c:'gr',n:'Greece',cap:'Athens',ct:'europe',t:2},
+ {c:'se',n:'Sweden',cap:'Stockholm',ct:'europe',t:2},
+ {c:'no',n:'Norway',cap:'Oslo',ct:'europe',t:2},
+ {c:'dk',n:'Denmark',cap:'Copenhagen',ct:'europe',t:2,fact:'Lego was invented in Denmark!'},
+ {c:'pl',n:'Poland',cap:'Warsaw',ct:'europe',t:2},
+ {c:'ua',n:'Ukraine',cap:'Kyiv',ct:'europe',t:2},
+ {c:'at',n:'Austria',cap:'Vienna',ct:'europe',t:3},
+ {c:'fi',n:'Finland',cap:'Helsinki',ct:'europe',t:3},
+ {c:'is',n:'Iceland',cap:'Reykjavík',ct:'europe',t:3},
+ {c:'ro',n:'Romania',cap:'Bucharest',ct:'europe',t:3},
+ {c:'hr',n:'Croatia',cap:'Zagreb',ct:'europe',t:3},
+ {c:'lu',n:'Luxembourg',cap:'Luxembourg',ct:'europe',t:3,lang:'fr'},
+ {c:'mc',n:'Monaco',cap:'Monaco',ct:'europe',t:3,lang:'fr'},
+ {c:'cz',n:'Czechia',cap:'Prague',ct:'europe',t:3},
+ {c:'hu',n:'Hungary',cap:'Budapest',ct:'europe',t:3},
+ {c:'us',n:'United States',cap:'Washington, D.C.',ct:'americas',t:1,lang:'en',fact:'The USA flag has 50 stars – one for each state!'},
+ {c:'ca',n:'Canada',cap:'Ottawa',ct:'americas',t:1,lang:'fr',fact:'Canada has a maple leaf on its flag, and people there speak English and French!'},
+ {c:'mx',n:'Mexico',cap:'Mexico City',ct:'americas',t:1,lang:'es'},
+ {c:'br',n:'Brazil',cap:'Brasília',ct:'americas',t:1,fact:'Brazil has the biggest rainforest in the world – the Amazon!'},
+ {c:'ar',n:'Argentina',cap:'Buenos Aires',ct:'americas',t:2,lang:'es'},
+ {c:'pe',n:'Peru',cap:'Lima',ct:'americas',t:2,lang:'es'},
+ {c:'jm',n:'Jamaica',cap:'Kingston',ct:'americas',t:2,lang:'en'},
+ {c:'cl',n:'Chile',cap:'Santiago',ct:'americas',t:3,lang:'es'},
+ {c:'co',n:'Colombia',cap:'Bogotá',ct:'americas',t:3,lang:'es'},
+ {c:'cu',n:'Cuba',cap:'Havana',ct:'americas',t:3,lang:'es'},
+ {c:'jp',n:'Japan',cap:'Tokyo',ct:'asia',t:1,fact:'Japan’s flag is a red sun!'},
+ {c:'cn',n:'China',cap:'Beijing',ct:'asia',t:1,fact:'China has the Great Wall – it’s super long!'},
+ {c:'in',n:'India',cap:'New Delhi',ct:'asia',t:1},
+ {c:'kr',n:'South Korea',cap:'Seoul',ct:'asia',t:2,fact:'K-pop comes from South Korea!'},
+ {c:'th',n:'Thailand',cap:'Bangkok',ct:'asia',t:2},
+ {c:'tr',n:'Türkiye',cap:'Ankara',ct:'asia',t:2},
+ {c:'vn',n:'Vietnam',cap:'Hanoi',ct:'asia',t:3},
+ {c:'id',n:'Indonesia',cap:'Jakarta',ct:'asia',t:3},
+ {c:'ph',n:'Philippines',cap:'Manila',ct:'asia',t:3},
+ {c:'pk',n:'Pakistan',cap:'Islamabad',ct:'asia',t:3},
+ {c:'np',n:'Nepal',cap:'Kathmandu',ct:'asia',t:3,fact:'Nepal’s flag isn’t a rectangle – it’s two triangles!'},
+ {c:'sa',n:'Saudi Arabia',cap:'Riyadh',ct:'asia',t:3},
+ {c:'eg',n:'Egypt',cap:'Cairo',ct:'africa',t:2,fact:'Egypt has the ancient pyramids!'},
+ {c:'za',n:'South Africa',cap:'Pretoria',ct:'africa',t:2,fact:'South Africa has three capital cities!'},
+ {c:'ng',n:'Nigeria',cap:'Abuja',ct:'africa',t:2,lang:'en'},
+ {c:'ke',n:'Kenya',cap:'Nairobi',ct:'africa',t:2,fact:'You can see lions, zebras and giraffes in Kenya!'},
+ {c:'ma',n:'Morocco',cap:'Rabat',ct:'africa',t:3},
+ {c:'gh',n:'Ghana',cap:'Accra',ct:'africa',t:3,lang:'en'},
+ {c:'et',n:'Ethiopia',cap:'Addis Ababa',ct:'africa',t:3},
+ {c:'sn',n:'Senegal',cap:'Dakar',ct:'africa',t:3,lang:'fr'},
+ {c:'ci',n:'Ivory Coast',cap:'Yamoussoukro',ct:'africa',t:3,lang:'fr'},
+ {c:'td',n:'Chad',cap:'N’Djamena',ct:'africa',t:3,lang:'fr'},
+ {c:'cm',n:'Cameroon',cap:'Yaoundé',ct:'africa',t:3,lang:'fr'},
+ {c:'tz',n:'Tanzania',cap:'Dodoma',ct:'africa',t:3},
+ {c:'au',n:'Australia',cap:'Canberra',ct:'oceania',t:1,lang:'en',fact:'Kangaroos and koalas live in Australia!'},
+ {c:'nz',n:'New Zealand',cap:'Wellington',ct:'oceania',t:2,lang:'en'},
+ {c:'fj',n:'Fiji',cap:'Suva',ct:'oceania',t:3},
+ {c:'pg',n:'Papua New Guinea',cap:'Port Moresby',ct:'oceania',t:3}
+];
+/* flags that look alike – used as tricky wrong answers on Hard */
+const LOOKALIKE=[['td','ro'],['id','mc','pl'],['nl','lu','hr'],['ie','ci','it'],['au','nz'],['no','is','dk','se','fi'],['gb','gb-eng'],['co','ro','ua']];
