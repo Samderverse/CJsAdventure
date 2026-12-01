@@ -313,8 +313,9 @@ function showChallenge(C,q,total,done){
  hb.onclick=()=>{hl++;sfx.tap();if(hl===1){const w=btns.filter((b,i)=>i!==ci&&!b.disabled);if(w.length>1){const x=rnd(w);x.classList.add('faded');x.disabled=true}else{btns[ci].classList.add('glow');hb.disabled=true}}else{btns[ci].classList.add('glow');hb.disabled=true}};
  btns.forEach((b,i)=>b.onclick=()=>{if(lock||b.disabled)return;
   if(i===ci){lock=true;b.classList.add('right');sfx.ding();record(C.sk,C.key,miss+hl===0);stop.miss+=Math.min(2,miss+hl);if(C.word)stop.words.push(C.word);
-   fbEl.innerHTML=C.after?`✓ ${C.after}`:'✓';if(C.afterSay)autoSay(C.afterSay);
-   later(done,C.after?2300:1100)}
+   if(C.after){fbEl.innerHTML=`<span class="fbt">✓ ${C.after}</span><button class="btn ok nextB">Next ➜</button>`;fbEl.classList.add('show');const nb=fbEl.querySelector('.nextB');nb.onclick=()=>{nb.disabled=true;sfx.tap();done()}}
+   else{fbEl.innerHTML='<span class="fbt">✓</span>';fbEl.classList.add('show');later(done,1100)}
+   if(C.afterSay)autoSay(C.afterSay)}
   else{miss++;b.disabled=true;b.classList.add('wrong','faded');sfx.oops();if(miss===2)hb.classList.add('pulse')}})}
 const stripTags=h=>String(h).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 

@@ -522,6 +522,11 @@ html,body{font-family:'Andika','Baloo 2',ui-rounded,system-ui,sans-serif}
 .note.c{text-align:center}
 .ask .hint{position:static;flex:none;width:50px;height:50px;border-radius:16px;font-size:1.5rem;box-shadow:0 4px 0 rgba(0,0,0,.12);margin-left:auto}
 .ask{padding-right:8px}.ask .qt{flex:1}
+.fb:not(:empty):not(.show){background:rgba(255,255,255,.95);border-radius:16px;padding:4px 14px;color:#1b5e20}
+.fb.show{display:flex;flex-direction:column;align-items:center;gap:10px}
+.fb .fbt{background:rgba(255,255,255,.95);border-radius:16px;padding:6px 14px;box-shadow:0 3px 0 rgba(0,0,0,.08);color:#1b5e20;text-wrap:balance}
+.fb .nextB{font-size:1.3rem;padding:12px 34px;animation:nextIn .35s ease-out .4s both}
+@keyframes nextIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
