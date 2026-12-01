@@ -234,8 +234,7 @@ const AWARDS=[
  {id:'explorer',e:'🧭',t:'World Explorer',d:'Played a flag quiz for every continent'},
  {id:'nohint',e:'🦸',t:'No Hints Needed',d:'A whole game without a hint'},
  {id:'days3',e:'📅',t:'Keep It Up!',d:'Played on 3 different days'},
- {id:'days10',e:'🗓️',t:'Super Learner',d:'Played on 10 different days'},
- {id:'birthday',e:'🎂',t:'Birthday Girl',d:'Played on your 6th birthday!'}
+ {id:'days10',e:'🗓️',t:'Super Learner',d:'Played on 10 different days'}
 ];
 
 /* ---------- BUDDIES ---------- */
@@ -274,7 +273,7 @@ const GA_CLIPS=[];
 
 /* ---------- CREDITS (edit freely) ---------- */
 const CREDITS=[
- 'Made for Caoimhe’s 6th birthday by Samderverse',
+ 'Made for Caoimhe by Samderverse',
  '3D pictures: Microsoft Fluent Emoji (MIT licence)',
  'Music: “Happy Background Music” by MrSnooze',
  'Sound effects: made in code for this game',
@@ -353,3 +352,58 @@ const COUNTRIES=[
 ];
 /* flags that look alike – used as tricky wrong answers on Hard */
 const LOOKALIKE=[['td','ro'],['id','mc','pl'],['nl','lu','hr'],['ie','ci','it'],['au','nz'],['no','is','dk','se','fi'],['gb','gb-eng'],['co','ro','ua']];
+
+/* =====================================================================
+   ADVENTURE (v2) DATA – English first, UK Year 1
+   ===================================================================== */
+/* phonics words – every one has a picture in img/<word>.webp */
+const PHON={
+ cvc:['cat','dog','pig','hen','fox','bus','sun','bed','hat','map','pin','van','web','box','bat','bug','log','pen','rat','leg','hut','net','cup','mug','bin','fan'],
+ dig:['ship','shell','fish','chick','chips','moon','book','boat','rain','train','star','car','corn','fork','tree','bee','sheep','spoon','ring','rock','sock','duck','light','owl','cow','coin','tent','frog','drum','crab','nest','hand','milk','lamp','bell','key'],
+ split:['cake','snake','kite','bone']
+};
+const GRAPHEMES=['igh','sh','ch','th','ck','ee','oo','ai','oa','ar','or','ow','oi','ng','ll','ss','a-e','i-e','o-e'];
+const RHYMES=[['cat','hat','bat','rat'],['dog','log','frog'],['bug','mug'],['moon','spoon'],['car','star'],['cake','snake'],['goat','boat'],['sock','rock','clock'],['house','mouse'],['bee','tree','key'],['fox','box'],['hen','pen'],['fan','van'],['pin','bin'],['train','rain'],['bell','shell'],['light','kite']];
+/* Year 1 common exception ("tricky") words */
+const TRICKY=['the','said','was','you','they','are','my','she','he','we','me','be','go','no','so','do','to','of','here','there','where','come','some','one','love','your','says','were','push','pull','put','full','school','friend','house','our'];
+/* read the sentence, find the picture */
+const SENTENCES=[
+ {s:'I can see a big red bus.',a:'bus'},{s:'My friend has a kite.',a:'kite'},{s:'We go on a train.',a:'train'},
+ {s:'She said hello to the owl.',a:'owl'},{s:'Here is a pink pig.',a:'pig'},{s:'They were in a boat.',a:'boat'},
+ {s:'Do you like my hat?',a:'hat'},{s:'There is a fish in the sea.',a:'fish'},{s:'Come and look at the moon.',a:'moon'},
+ {s:'I love my teddy.',a:'teddy'},{s:'The sheep was in the field.',a:'sheep'},{s:'Push the big drum.',a:'drum'},
+ {s:'Look at the star!',a:'star'},{s:'Put the cup on the table.',a:'cup'},{s:'One frog can jump.',a:'frog'},
+ {s:'The dog has a bone.',a:'bone'},{s:'Where is the key?',a:'key'},{s:'Some rain is coming.',a:'rain'}
+];
+/* what animals eat (Year 1 science) */
+const DIET={cat:'meat',lion:'meat',tiger:'meat',shark:'meat',owl:'meat',eagle:'meat',crocodile:'meat',snake:'meat',frog:'meat',penguin:'meat',dolphin:'meat',
+ rabbit:'plants',horse:'plants',cow:'plants',sheep:'plants',goat:'plants',elephant:'plants',giraffe:'plants',zebra:'plants',
+ dog:'both',pig:'both',mouse:'both',monkey:'both',bear:'both',fox:'both',duck:'both',chicken:'both'};
+const DIETS={meat:{t:'Meat',e:'🍖',d:'Carnivores eat meat.'},plants:{t:'Plants',e:'🌿',d:'Herbivores eat plants.'},both:{t:'Both',e:'🍖🌿',d:'Omnivores eat meat and plants.'}};
+/* UK coins */
+const COINS=[{v:1,l:'1p',k:'cu',s:.78},{v:2,l:'2p',k:'cu',s:1},{v:5,l:'5p',k:'ag',s:.72},{v:10,l:'10p',k:'ag',s:.98},{v:20,l:'20p',k:'ag',s:.86,h:1},{v:50,l:'50p',k:'ag',s:1.04,h:1},{v:100,l:'£1',k:'au',s:.95},{v:200,l:'£2',k:'bi',s:1.08}];
+const SHOP=['apple','banana','cake','milk','bread','cheese','ice-cream','croissant','teddy','ball'];
+const UK=[{c:'gb-eng',n:'England',cap:'London'},{c:'gb-sct',n:'Scotland',cap:'Edinburgh'},{c:'gb-wls',n:'Wales',cap:'Cardiff'},{c:null,n:'Northern Ireland',cap:'Belfast'},{c:'ie',n:'Ireland',cap:'Dublin'}];
+/* buddies unlock as she earns stars */
+const BUDDY_STARS={fox:0,cat:0,penguin:6,rabbit:12,panda:20,koala:30,dog:42,unicorn:56};
+const BADGES=[
+ {id:'first',e:'🌟',t:'First Stop',d:'Finished your first stop'},
+ {id:'perfect',e:'⭐',t:'Three Stars',d:'Got 3 stars on a stop'},
+ {id:'s20',e:'💫',t:'Star Collector',d:'20 stars'},
+ {id:'s40',e:'🌠',t:'Super Star',d:'40 stars'},
+ {id:'s72',e:'🏆',t:'All the Stars!',d:'Every single star'},
+ {id:'p-home',e:'💛',t:'Super Big Sister',d:"All of Aidan's House"},
+ {id:'p-farm',e:'🔤',t:'Phonics Champion',d:'All of Phonics Farm'},
+ {id:'p-market',e:'🪙',t:'Money Whizz',d:'All of Money Market'},
+ {id:'p-bounce',e:'🤸',t:'Bounce Boss',d:'All of the Trampoline Park'},
+ {id:'p-safari',e:'🔬',t:'Little Scientist',d:'All of the Safari'},
+ {id:'p-stage',e:'🎭',t:'Showstopper',d:'All of the Theatre'},
+ {id:'p-harbour',e:'🧭',t:'World Explorer',d:'All of the Harbour'},
+ {id:'p-treasure',e:'👑',t:'Treasure Finder',d:'All of Treasure Island'},
+ {id:'artist',e:'🎨',t:'Little Artist',d:'Saved a drawing'},
+ {id:'words10',e:'📗',t:'Word Collector',d:'Collected 10 bonus words'},
+ {id:'days3',e:'📅',t:'Keep It Up!',d:'Played on 3 different days'}
+];
+
+/* every picture in img/ (loaded on the start screen) */
+const IMG_FILES=["abc", "ant", "apple", "b-koala", "b-panda", "b-unicorn", "baby-brother", "ball", "balloon", "banana", "bat", "bath", "bear", "bed", "bee", "bell", "bin", "boat", "bone", "book", "bottle", "box", "bread", "bug", "bulb", "bus", "butterfly", "cake", "car", "cards", "cartwheel", "cat", "cheese", "chick", "chicken", "chips", "clap", "clock", "coffee", "coin", "corn", "cow", "crab", "crocodile", "croissant", "cup", "cupcake", "dad", "dance", "dinosaur", "dog", "dolphin", "drum", "duck", "eagle", "egg", "elephant", "fan", "fish", "food", "fork", "fox", "frog", "gift", "giraffe", "globe", "goat", "goodbye", "grandad", "grandma", "hand", "hat", "heart", "hello", "hen", "horse", "house", "hut", "ice-cream", "jump", "key", "kite", "ladybird", "lamp", "learn", "leg", "light", "lion", "lizard", "log", "map", "medal", "microscope", "milk", "monkey", "moon", "mouse", "mug", "mum", "music", "nest", "net", "no", "octopus", "owl", "palette", "parrot", "passport", "pen", "penguin", "pig", "pin", "please", "rabbit", "rain", "rat", "ring", "rock", "shark", "sheep", "shell", "ship", "sing", "sister", "sleep", "snail", "snake", "sock", "sparkles", "spider", "spin", "spoon", "star", "sun", "swan", "teddy", "tent", "thank-you", "theatre", "tiger", "train", "tree", "trophy", "tropical-fish", "turtle", "van", "water", "wave", "web", "whale", "yes", "zebra"];
