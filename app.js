@@ -305,9 +305,9 @@ function topFor(q,total){const P=PLACE[stop.pid];setTop(`${P.t} · ${stop.lvl+1}
 function showChallenge(C,q,total,done){
  topFor(q,total);let miss=0,hl=0,lock=false;
  if(C.type==='build')return buildChallenge(C,q,total,done);
- stage.innerHTML=`<div class="ch"><div class="ask"><button class="ibtn say" aria-label="Hear it">🔊</button><div class="qt">${C.text}</div></div>${C.vis?`<div class="vis">${C.vis}</div>`:''}
+ stage.innerHTML=`<div class="ch"><div class="ask"><button class="ibtn say" aria-label="Hear it">🔊</button><div class="qt">${C.text}</div><button class="hint" aria-label="Hint">💡</button></div>${C.vis?`<div class="vis">${C.vis}</div>`:''}
   <div class="opts c${C.cols||Math.min(C.opts.length,C.wide?2:4)} ${C.wide?'wide':''}">${C.opts.map((o,i)=>`<button class="opt ${o.cls||''}" data-i="${i}">${o.h}</button>`).join('')}</div>
-  <div class="fb"></div><button class="hint" aria-label="Hint">💡</button></div>`;
+  <div class="fb"></div></div>`;
  const s=()=>say(C.say||stripTags(C.text));stage.querySelector('.say').onclick=s;if(C.auto!==false&&S.voice!==false)s();
  const btns=[...stage.querySelectorAll('.opt')],fbEl=stage.querySelector('.fb'),hb=stage.querySelector('.hint'),ci=C.opts.findIndex(o=>o.ok);
  hb.onclick=()=>{hl++;sfx.tap();if(hl===1){const w=btns.filter((b,i)=>i!==ci&&!b.disabled);if(w.length>1){const x=rnd(w);x.classList.add('faded');x.disabled=true}else{btns[ci].classList.add('glow');hb.disabled=true}}else{btns[ci].classList.add('glow');hb.disabled=true}};
@@ -323,8 +323,8 @@ function graphemes(w){const out=[];let i=0;while(i<w.length){const g=GRAPHEMES.f
 function buildChallenge(C,q,total,done){
  const parts=graphemes(C.word),extra=rnd(['s','t','a','m','sh','ee','o','p'].filter(x=>!parts.includes(x)));
  const tiles=shuffle([...parts.map((g,i)=>({g,i})),{g:extra,i:-1}]);let pos=0,miss=0,hl=0;
- stage.innerHTML=`<div class="ch"><div class="ask"><button class="ibtn say">🔊</button><div class="qt">Build the word</div></div><div class="vis">${wpic(C.word,'bpic')}</div>
-  <div class="slots">${parts.map(()=>'<span class="slot"></span>').join('')}</div><div class="tiles">${tiles.map((t,k)=>`<button class="tile2" data-k="${k}">${t.g}</button>`).join('')}</div><div class="fb"></div><button class="hint">💡</button></div>`;
+ stage.innerHTML=`<div class="ch"><div class="ask"><button class="ibtn say">🔊</button><div class="qt">Build the word</div><button class="hint" aria-label="Hint">💡</button></div><div class="vis">${wpic(C.word,'bpic')}</div>
+  <div class="slots">${parts.map(()=>'<span class="slot"></span>').join('')}</div><div class="tiles">${tiles.map((t,k)=>`<button class="tile2" data-k="${k}">${t.g}</button>`).join('')}</div><div class="fb"></div></div>`;
  const s=()=>say(C.word);stage.querySelector('.say').onclick=s;autoSay(`Build the word: ${C.word}`);
  const slots=[...stage.querySelectorAll('.slot')],tb=[...stage.querySelectorAll('.tile2')],fbEl=stage.querySelector('.fb');
  const nextBtn=()=>tb.find(b=>!b.disabled&&tiles[+b.dataset.k].g===parts[pos]);
@@ -693,7 +693,7 @@ function progressScreen(){
 /* ============ START SCREEN ============ */
 function preloadAll(onProgress){
  const b=buddyObj();
- const list=[...IMG_FILES.map(i=>`img/${i}.webp`),'art/caoimhe.png','art/aidan.png','art/aidan-happy.png','art/aidan-sleep.png',`art/buddy-${b.id}.png`,...PLACES.map(p=>`art/bg-${p.bg}.jpg`)];
+ const list=[...IMG_FILES.map(i=>`img/${i}.webp`),'art/caoimhe.png','art/aidan.png','art/aidan-happy.png','art/aidan-sleep.png',`art/buddy-${b.id}.png`,...PLACES.map(p=>`art/bg-${p.bg}.jpg`),...FLAG_FILES.map(f=>`flags/${f}.svg`)];
  let n=0;const keep=[];
  return Promise.all(list.map(u=>new Promise(res=>{const im=new Image();keep.push(im);let t;
   const fin=()=>{clearTimeout(t);n++;onProgress(n/list.length);res()};
