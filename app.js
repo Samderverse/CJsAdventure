@@ -7,7 +7,7 @@
    ===================================================================== */
 /* ============ STATE ============ */
 const STORE='caoimhe-adventure-v1';
-const def=()=>({buddy:null,prog:{},stickers:[],badges:[],words:{},drawings:[],sound:true,music:true,rate:.85,days:[],bonus:'off',unlockAll:false});
+const def=()=>({voice:true,buddy:null,prog:{},stickers:[],badges:[],words:{},drawings:[],sound:true,music:true,rate:.85,days:[],bonus:'off',unlockAll:false});
 let S=(()=>{try{const s=JSON.parse(localStorage.getItem(STORE));if(s)return Object.assign(def(),s)}catch(e){}
  const d=def();try{const old=JSON.parse(localStorage.getItem('caoimhe-passport-v1'));if(old&&old.drawings)d.drawings=old.drawings}catch(e){}return d})();
 function save(){try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){if(S.drawings.length>1){S.drawings.shift();save()}}}
@@ -63,9 +63,13 @@ function ac(){
   const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=3;comp.connect(AC.destination);
   const sfxBus=AC.createGain();sfxBus.gain.value=.55;sfxBus.connect(comp);
   const musicBus=AC.createGain();musicBus.gain.value=0;musicBus.connect(comp);
-  BUS={comp,sfx:sfxBus,music:musicBus}}catch(e){}}
+  BUS={comp,sfx:sfxBus,music:musicBus};
+  /* iPhone pauses Web Audio whenever the voice speaks: keep waking it up */
+  AC.onstatechange=()=>{if(AC.state!=='running'&&!document.hidden)setTimeout(keepAlive,150)}}catch(e){}}
  if(AC&&AC.state!=='running'){try{AC.resume()}catch(e){}}
  return AC}
+function keepAlive(){if(!AC||document.hidden)return;if(AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(e){}}}
+setInterval(keepAlive,400);
 /* iPhone: let sound play even when the ring/silent switch is on silent */
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 /* a soft "pling": sine with a quick, click-free attack and smooth decay */
@@ -147,7 +151,7 @@ function sqNext(){
  if(SQ.cur||!SQ.q.length)return;
  const job=SQ.q.shift();if(job.gen!==SQ.gen){job.res();return sqNext()}
  SQ.cur=job;duck(true);
- let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(job.t);SQ.cur=null;duck(false);
+ let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(job.t);SQ.cur=null;duck(false);keepAlive();setTimeout(keepAlive,120);setTimeout(keepAlive,600);
   setTimeout(()=>{SQ.keep=SQ.keep.filter(u=>u!==job.u)},1000);if(job.last)job.res();sqNext()};
  try{const u=new SpeechSynthesisUtterance(job.text);const v=voiceFor(job.code);
   if(v)u.voice=v;u.lang=v?v.lang:({fr:'fr-FR',es:'es-ES',en:'en-GB',ie:'en-IE'}[job.code]);
@@ -194,6 +198,7 @@ const close=o=>o&&o.remove();
 const dots=(q,t)=>`<div class="dots">${Array.from({length:t},(_,i)=>`<i class="${i<q?'on':i===q?'cur':''}"></i>`).join('')}</div>`;
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const say=(t,o)=>speak(t,'en',o);
+const autoSay=(t,o)=>S.voice===false?Promise.resolve():say(t,o);
 function deck(items){let d=[],last=null;return()=>{if(!d.length){d=shuffle(items);if(d[0]===last&&d.length>1)d.push(d.shift())}last=d.shift();return last}}
 const wpic=(w,cls='pic')=>WORD[w]?pic(WORD[w],cls):`<img class="${cls}" src="img/${w}.webp" alt="" draggable="false" onerror="fb(this)">`;
 
@@ -230,7 +235,7 @@ function setTop(title,{map=false,dots:d=''}={}){
 function chooseBuddy(){setTop('Choose your buddy',{map:false});$('#mapB').style.visibility=S.buddy?'visible':'hidden';
  stage.innerHTML=`<div class="welcome">${imgTag('art/caoimhe.png','','me-big')}<h1>Hi ${NAME}!</h1><p class="lead">Choose a buddy to come on your adventure.</p>
   <div class="buddies">${BUDDIES.map(b=>{const open=buddyOpen(b.id);return `<button data-b="${b.id}" class="${open?'':'locked'}">${imgTag(`art/buddy-${b.id}.png`,`img/${b.img}.webp`)}${open?'':`<span class="lk">🔒 ⭐${BUDDY_STARS[b.id]}</span>`}</button>`}).join('')}</div></div>`;
- if(!S.buddy)say(`Hi ${NAME}! Choose a buddy.`);
+ if(!S.buddy)autoSay(`Hi ${NAME}! Choose a buddy.`);
  stage.querySelectorAll('.buddies button').forEach(b=>b.onclick=()=>{if(b.classList.contains('locked')){sfx.oops();b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');return}
   S.buddy=b.dataset.b;save();sfx.fanfare();go(mapScreen)})}
 
@@ -277,12 +282,12 @@ function showChallenge(C,q,total,done){
  stage.innerHTML=`<div class="ch"><div class="ask"><button class="ibtn say" aria-label="Hear it">🔊</button><div class="qt">${C.text}</div></div>${C.vis?`<div class="vis">${C.vis}</div>`:''}
   <div class="opts c${C.cols||Math.min(C.opts.length,C.wide?2:4)} ${C.wide?'wide':''}">${C.opts.map((o,i)=>`<button class="opt ${o.cls||''}" data-i="${i}">${o.h}</button>`).join('')}</div>
   <div class="fb"></div><button class="hint" aria-label="Hint">💡</button></div>`;
- const s=()=>say(C.say||stripTags(C.text));stage.querySelector('.say').onclick=s;if(C.auto!==false)s();
+ const s=()=>say(C.say||stripTags(C.text));stage.querySelector('.say').onclick=s;if(C.auto!==false&&S.voice!==false)s();
  const btns=[...stage.querySelectorAll('.opt')],fbEl=stage.querySelector('.fb'),hb=stage.querySelector('.hint'),ci=C.opts.findIndex(o=>o.ok);
  hb.onclick=()=>{hl++;sfx.tap();if(hl===1){const w=btns.filter((b,i)=>i!==ci&&!b.disabled);if(w.length>1){const x=rnd(w);x.classList.add('faded');x.disabled=true}else{btns[ci].classList.add('glow');hb.disabled=true}}else{btns[ci].classList.add('glow');hb.disabled=true}};
  btns.forEach((b,i)=>b.onclick=()=>{if(lock||b.disabled)return;
   if(i===ci){lock=true;b.classList.add('right');sfx.ding();stop.miss+=Math.min(2,miss+hl);if(C.word)stop.words.push(C.word);
-   fbEl.innerHTML=C.after?`✓ ${C.after}`:'✓';if(C.afterSay)say(C.afterSay);
+   fbEl.innerHTML=C.after?`✓ ${C.after}`:'✓';if(C.afterSay)autoSay(C.afterSay);
    later(done,C.after?2300:1100)}
   else{miss++;b.disabled=true;b.classList.add('wrong','faded');sfx.oops();if(miss===2)hb.classList.add('pulse')}})}
 const stripTags=h=>String(h).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
@@ -294,7 +299,7 @@ function buildChallenge(C,q,total,done){
  const tiles=shuffle([...parts.map((g,i)=>({g,i})),{g:extra,i:-1}]);let pos=0,miss=0,hl=0;
  stage.innerHTML=`<div class="ch"><div class="ask"><button class="ibtn say">🔊</button><div class="qt">Build the word</div></div><div class="vis">${wpic(C.word,'bpic')}</div>
   <div class="slots">${parts.map(()=>'<span class="slot"></span>').join('')}</div><div class="tiles">${tiles.map((t,k)=>`<button class="tile2" data-k="${k}">${t.g}</button>`).join('')}</div><div class="fb"></div><button class="hint">💡</button></div>`;
- const s=()=>say(C.word);stage.querySelector('.say').onclick=s;say(`Build the word: ${C.word}`);
+ const s=()=>say(C.word);stage.querySelector('.say').onclick=s;autoSay(`Build the word: ${C.word}`);
  const slots=[...stage.querySelectorAll('.slot')],tb=[...stage.querySelectorAll('.tile2')],fbEl=stage.querySelector('.fb');
  const nextBtn=()=>tb.find(b=>!b.disabled&&tiles[+b.dataset.k].g===parts[pos]);
  const place=b=>{b.disabled=true;b.classList.add('used');slots[pos].textContent=parts[pos];slots[pos].classList.add('fill');pos++;sfx.pop();
@@ -402,7 +407,7 @@ function homeGame(lvl){
  const wiggle=c=>{const b=stage.querySelector('.aidan .baby');b.classList.remove('happy','no');void b.offsetWidth;b.classList.add(c)};
  function hearts(){for(let i=0;i<5;i++){const h=document.createElement('div');h.className='heart';h.textContent=rnd(['💛','💖','💜','⭐']);h.style.left=(30+Math.random()*40)+'%';h.style.top=(30+Math.random()*30)+'%';h.style.animationDelay=i*.12+'s';room.appendChild(h);setTimeout(()=>h.remove(),1800)}}
  let sayNeed=()=>{};stage.querySelector('.say').onclick=()=>sayNeed();
- function showNeed(){lock=false;missHere=0;head();const n=needs[k];bub.textContent=lvl===0?n.bub:'';setAid('');needEl.textContent=n.txt;fbEl.textContent='';sayNeed=()=>say(n.txt+' What does he need?');if(lvl===0)sayNeed()}
+ function showNeed(){lock=false;missHere=0;head();const n=needs[k];bub.textContent=lvl===0?n.bub:'';setAid('');needEl.textContent=n.txt;fbEl.textContent='';sayNeed=()=>say(n.txt+' What does he need?');if(lvl===0&&S.voice!==false)sayNeed()}
  stage.querySelectorAll('.item').forEach(b=>b.onclick=()=>{if(lock||!needs[k])return;const id=b.dataset.id;
   if(id===needs[k].item){lock=true;setAid('happy');wiggle('happy');bub.textContent='😄';sfx.giggle();hearts();stop.miss+=Math.min(2,missHere);stop.words.push(id);fbEl.textContent='✓';
    later(()=>{k++;if(k<needs.length)showNeed();else if(lvl===2)clockQ();else sleepy()},1700)}
@@ -410,7 +415,7 @@ function homeGame(lvl){
  function clockQ(){head();const right=ri(6,8);const opts=shuffle([[right,0],[right,30],[ri(1,4),0]]);bub.textContent='🥱';needEl.innerHTML=`Bedtime is <b>${right} o'clock</b>. Which clock says ${right} o'clock?`;sayNeed=()=>say(`Bedtime is ${right} o'clock. Which clock says ${right} o'clock?`);
   stage.querySelector('.tray').innerHTML=opts.map(([h,m],i)=>`<button class="item clk" data-i="${i}">${clockSvg(h,m)}</button>`).join('');missHere=0;
   stage.querySelectorAll('.clk').forEach(b=>b.onclick=()=>{const [h,m]=opts[+b.dataset.i];if(h===right&&!m){sfx.ding();stop.miss+=Math.min(2,missHere);fbEl.textContent=`✓ ${right} o'clock!`;k++;later(sleepy,1400)}else{missHere++;sfx.oops();b.disabled=true;b.classList.add('faded');fbEl.textContent=`That says ${timeName(h,m)}.`}})}
- function sleepy(){head();bub.textContent='🥱';needEl.textContent='Aidan is sleepy. Count the sheep!';sayNeed=()=>say('Aidan is sleepy. Count the sheep!');sayNeed();
+ function sleepy(){head();bub.textContent='🥱';needEl.textContent='Aidan is sleepy. Count the sheep!';sayNeed=()=>say('Aidan is sleepy. Count the sheep!');if(S.voice!==false)sayNeed();
   stage.querySelector('.tray').outerHTML=`<div class="sheep">${`<button class="sh">${uiPic('sheep')}</button>`.repeat(sheepN)}</div>`;
   let c=0;stage.querySelectorAll('.sh').forEach(s=>s.onclick=()=>{if(s.classList.contains('jump'))return;s.classList.add('jump');c++;sfx.boing();say(String(c));fbEl.innerHTML=`<b class="big">${c}</b>`;
    if(c===sheepN)later(()=>{bub.textContent='';setAid('sleep');const z=document.createElement('div');z.className='zz';z.textContent='💤';stage.querySelector('.aidan').appendChild(z);
@@ -491,7 +496,7 @@ function finishStop(){
   <h1>${stars===3?'Amazing!':stars===2?'Well done!':'Good try!'}</h1><p class="lead">${P.t} · Level ${lvl+1}</p>
   <div class="chips">${chips.join('')}</div>${bonus}
   <div class="row"><button class="btn ghost again">🔁 Again</button><button class="btn ok mapb">🗺️ Map</button></div></div>`;
- confetti(stars*15);sfx.fanfare();say(`${stars===3?'Amazing':'Well done'}, ${NAME}!`);
+ confetti(stars*15);sfx.fanfare();autoSay(`${stars===3?'Amazing':'Well done'}, ${NAME}!`);
  stage.querySelector('.again').onclick=()=>{sfx.tap();go(playStop,pid,lvl)};
  stage.querySelector('.mapb').onclick=()=>{sfx.tap();go(mapScreen)};
  stage.querySelectorAll('.bw').forEach(b=>b.onclick=()=>{const it=b._it||(b._it=bonusItem(b.dataset.id));sayItem(it,S.bonus)})}
@@ -572,6 +577,7 @@ function grownups(){loadVoices();
  const seg=(k,opts)=>`<div class="seg">${opts.map(([v,n])=>`<button data-k="${k}" data-v="${v}" class="${String(S[k])===String(v)?'on':''}">${n}</button>`).join('')}</div>`;
  const o=overlay(`<h2>Grown-ups' corner</h2>
   <div class="set"><b>Bonus words</b><p class="note">Adds a few words in another language at the end of each stop. The game itself stays in English.</p>${seg('bonus',[['off','Off'],['fr','🇫🇷 French'],['es','🇪🇸 Spanish'],['ga','🇮🇪 Irish']])}<p class="note">Irish uses an English voice reading sound-it-out spellings, so it's only approximate.</p></div>
+  <div class="set"><b>Read questions aloud</b><p class="note">Off = quieter. She can still tap 🔊 to hear any question.</p>${seg('voice',[[true,'On'],[false,'Off']])}</div>
   <div class="set"><b>Speaking speed</b>${seg('rate',[[.75,'Slow'],[.85,'Steady'],[1,'Normal']])}</div>
   <div class="set"><b>Sound effects</b>${seg('sound',[[true,'On'],[false,'Off']])}</div>
   <div class="set"><b>Music</b>${seg('music',[[true,'On'],[false,'Off']])}</div>
