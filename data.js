@@ -373,8 +373,22 @@ const SENTENCES=[
  {s:'Do you like my hat?',a:'hat'},{s:'There is a fish in the sea.',a:'fish'},{s:'Come and look at the moon.',a:'moon'},
  {s:'I love my teddy.',a:'teddy'},{s:'The sheep was in the field.',a:'sheep'},{s:'Push the big drum.',a:'drum'},
  {s:'Look at the star!',a:'star'},{s:'Put the cup on the table.',a:'cup'},{s:'One frog can jump.',a:'frog'},
- {s:'The dog has a bone.',a:'bone'},{s:'Where is the key?',a:'key'},{s:'Some rain is coming.',a:'rain'}
+ {s:'The dog has a bone.',a:'bone'},{s:'Where is the key?',a:'key'},{s:'Some rain is coming.',a:'rain'},
+ {s:'The cat sat on the mat.',a:'cat'},{s:'A duck is on the pond.',a:'duck'},{s:'The bee is on a flower.',a:'bee'},
+ {s:'The snail is very slow.',a:'snail'},{s:'Look at my new sock!',a:'sock'},{s:'Dad can kick the ball.',a:'ball'},
+ {s:'The cow said moo.',a:'cow'},{s:'We slept in a tent.',a:'tent'},{s:'A crab is on the sand.',a:'crab'},
+ {s:'I have a red apple.',a:'apple'},{s:'The baby is in his bed.',a:'bed'},{s:'I found a shell at the beach.',a:'shell'},
+ {s:'Ring the bell!',a:'bell'},{s:'There is a nest in the tree.',a:'nest'},{s:'Can you see the lamp?',a:'lamp'}
 ];
+/* made-up "alien" words, like the Year 1 phonics check */
+const ALIENS={
+ easy:['vap','tob','zid','jom','fup','kib','yeb','dax','gub','vog','muz','hig','rop','nep','wib','jad','lom','sut'],
+ hard:['shom','chab','thip','steb','blorn','zarn','quob','feep','voosh','choop','grint','plok','sharn','theck','koid','yoat','vaip','starp','jigh','droop']
+};
+/* how many legs (Year 1 science) */
+const LEGS={cat:4,dog:4,rabbit:4,horse:4,cow:4,pig:4,sheep:4,goat:4,mouse:4,lion:4,elephant:4,giraffe:4,bear:4,tiger:4,zebra:4,fox:4,
+ duck:2,chicken:2,owl:2,penguin:2,parrot:2,swan:2,eagle:2,fish:0,shark:0,snake:0,crocodile:4,turtle:4,lizard:4,frog:4,
+ bee:6,butterfly:6,ladybird:6,ant:6,spider:8,snail:0,whale:0,dolphin:0};
 /* what animals eat (Year 1 science) */
 const DIET={cat:'meat',lion:'meat',tiger:'meat',shark:'meat',owl:'meat',eagle:'meat',crocodile:'meat',snake:'meat',frog:'meat',penguin:'meat',dolphin:'meat',
  rabbit:'plants',horse:'plants',cow:'plants',sheep:'plants',goat:'plants',elephant:'plants',giraffe:'plants',zebra:'plants',
