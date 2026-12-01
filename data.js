@@ -113,7 +113,7 @@ const W=[
 {id:'cheese',t:'food',en:'cheese',fr:'le fromage',es:'el queso',ga:'cáis',gaSay:'kawsh',clue:'Mice love it!',ord:{en:'some cheese',fr:'du fromage',es:'queso'}},
 {id:'milk',t:'food',en:'milk',fr:'le lait',es:'la leche',ga:'bainne',gaSay:'bon-yeh',clue:'A white drink that comes from cows!',ord:{en:'some milk',fr:'du lait',es:'leche'}},
 {id:'water',t:'food',en:'water',fr:"l'eau",es:'el agua',ga:'uisce',gaSay:'ish-keh',clue:'We drink it when we are thirsty!',ord:{en:'some water',fr:"de l'eau",es:'agua'}},
-{id:'cake',t:'food',en:'cake',fr:'le gâteau',es:'el pastel',ga:'cáca',gaSay:'kaw-ka',clue:'Yummy at birthday parties!',ord:{en:'some cake',fr:'un gâteau',es:'un pastel'}},
+{id:'cake',t:'food',en:'cake',fr:'le gâteau',es:'el pastel',ga:'cáca',gaSay:'kaw-ka',clue:'Yummy at birthday parties!',ord:{en:'a cake',fr:'un gâteau',es:'un pastel'}},
 {id:'ice-cream',t:'food',en:'ice cream',fr:'la glace',es:'el helado',ga:'uachtar reoite',gaSay:'ook-tar roe-tcheh',clue:'Cold and sweet – lick it fast!',ord:{en:'an ice cream',fr:'une glace',es:'un helado'}},
 {id:'croissant',t:'food',en:'croissant',fr:'le croissant',es:'el cruasán',ga:'croissant',gaSay:'kwa-son',clue:'A buttery pastry from France!',ord:{en:'a croissant',fr:'un croissant',es:'un cruasán'}},
 /* ---------- FAMILY ---------- */
@@ -413,6 +413,8 @@ const BADGES=[
  {id:'p-safari',e:'🔬',t:'Little Scientist',d:'All of the Safari'},
  {id:'p-stage',e:'🎭',t:'Showstopper',d:'All of the Theatre'},
  {id:'p-harbour',e:'🧭',t:'World Explorer',d:'All of the Harbour'},
+ {id:'p-cafe',e:'☕',t:'Café Star',d:'All of the World Café'},
+ {id:'cafe3',e:'🛂',t:'Three Languages',d:'Served customers in French, Spanish and Irish'},
  {id:'p-treasure',e:'👑',t:'Treasure Finder',d:'All of Treasure Island'},
  {id:'artist',e:'🎨',t:'Little Artist',d:'Saved a drawing'},
  {id:'words10',e:'📗',t:'Word Collector',d:'Collected 10 bonus words'},

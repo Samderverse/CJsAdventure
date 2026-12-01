@@ -20,7 +20,8 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const T=x=>typeof x==='string'?x:x.t;
 let session=0,cleanups=[];
 let popSkip=false;
-function go(fn,...args){
+let inPlay=false;
+function go(fn,...args){inPlay=fn===playStop;
  try{const st=history.state||{};if(fn===mapScreen||fn===chooseBuddy){if(st.sub){popSkip=true;history.back()}}else if(!st.sub)history.pushState({sub:1},'')}catch(e){}
  session++;cleanups.forEach(f=>{try{f()}catch(e){}});cleanups=[];stopSpeech();stopClip();
  stage.className='';stage.scrollTop=0;setBg(null);document.querySelectorAll('.overlay').forEach(o=>o.remove());fn(...args)}
@@ -227,13 +228,19 @@ const PLACES=[
  {id:'safari',t:'Safari',bg:'safari',icon:'lion',bonus:['wild','birds','sea','reptiles','bugs'],stickers:['lion','elephant','giraffe'],about:'Animal science'},
  {id:'stage',t:'The Theatre',bg:'stage',icon:'theatre',mini:true,bonus:['actions'],stickers:['theatre','sing','dance'],about:'Watch and copy'},
  {id:'harbour',t:'The Harbour',bg:'sea',icon:'boat',bonus:['hello'],stickers:['globe','boat','whale'],about:'Flags and places'},
+ {id:'cafe',t:'World Café',bg:'world',icon:'ice-cream',bonus:null,stickers:['ice-cream','cake','cheese'],about:'French, Spanish and Irish'},
  {id:'treasure',t:'Treasure Island',bg:'jungle',icon:'gift',bonus:null,stickers:['trophy','gift','sparkles'],about:'A bit of everything'}
 ];
 const PLACE={};PLACES.forEach(p=>PLACE[p.id]=p);
-const prog=id=>S.prog[id]||[0,0,0];
+const CAFE_LANGS=['fr','es','ga'];
+const cafeProg=L=>S.prog['cafe-'+L]||[0,0,0];
+/* the café map pips show her best result in any language */
+const prog=id=>id==='cafe'?[0,1,2].map(l=>Math.max(...CAFE_LANGS.map(L=>cafeProg(L)[l]))):S.prog[id]||[0,0,0];
 const placeOpen=i=>S.unlockAll||i===0||prog(PLACES[i-1].id)[0]>0;
 const levelOpen=(id,l)=>S.unlockAll||l===0||prog(id)[l-1]>0;
-const totalStars=()=>PLACES.reduce((a,p)=>a+prog(p.id).reduce((x,y)=>x+y,0),0);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const totalStars=()=>PLACES.reduce((a,p)=>a+(p.id==='cafe'?sum(CAFE_LANGS.map(L=>sum(cafeProg(L)))):sum(prog(p.id))),0);
+const MAX_STARS=(PLACES.length-1)*9+CAFE_LANGS.length*9;
 const buddyOpen=id=>totalStars()>=(BUDDY_STARS[id]||0)||S.unlockAll;
 const dayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const GIFT_SKIP=['abc','b-koala','b-panda','b-unicorn','baby-brother','dad','mum','grandad','grandma','sister','hello','goodbye','please','thank-you','yes','no','learn','passport','palette','cards','gift','food','sleep','wave'];
@@ -245,10 +252,17 @@ function setTop(title,{map=false,dots:d=''}={}){
  $('#top').innerHTML=map
   ?`<button class="ibtn bud" id="budB" aria-label="Buddy">${buddyPic()}</button><div class="t">${title}</div><button class="pill" id="bookB">📒</button><button class="pill" id="starB">⭐ ${totalStars()}</button>`
   :`<button class="ibtn" id="mapB" aria-label="Map">🗺️</button><div class="t">${title}${d}</div><button class="pill" id="starB">⭐ ${totalStars()}</button>`;
- const m=$('#mapB');if(m)m.onclick=()=>{sfx.tap();go(mapScreen)};
+ const m=$('#mapB');if(m){if(inPlay)holdToLeave(m);else m.onclick=()=>{sfx.tap();go(mapScreen)}}
  const bk=$('#bookB');if(bk)bk.onclick=()=>{sfx.tap();go(book)};
  const bb=$('#budB');if(bb)bb.onclick=()=>{sfx.giggle();go(book,'buddies')};
  $('#starB').onclick=()=>{sfx.tap();go(book)}}
+
+/* during a stop the map button needs a press-and-hold, so a stray tap doesn't lose her round */
+function holdToLeave(m){let t,tip;m.classList.add('holdme');
+ const stopHold=()=>{clearTimeout(t);m.classList.remove('holding')};
+ m.onpointerdown=e=>{e.preventDefault();m.classList.add('holding');t=setTimeout(()=>{stopHold();sfx.tap();go(mapScreen)},900)};
+ m.onpointerup=()=>{if(m.classList.contains('holding')){stopHold();clearTimeout(tip);m.classList.add('tip');tip=setTimeout(()=>m.classList.remove('tip'),1800)}};
+ m.onpointerleave=m.onpointercancel=stopHold;m.oncontextmenu=e=>e.preventDefault()}
 
 /* ============ CHOOSE BUDDY (first time) ============ */
 function chooseBuddy(){setTop('Choose your buddy',{map:false});$('#mapB').style.visibility=S.buddy?'visible':'hidden';
@@ -274,12 +288,13 @@ function mapScreen(){
    ${i===next?`<div class="me">${buddyPic()}</div>`:''}</div>`}).join('')}
   <div class="node art" style="left:50%;top:${top+n*gap}px"><button class="thumb artroom">${uiPic('palette','nic')}</button><b>Art Room</b></div>
   ${S.prog.home?'':`<div class="startHere" style="left:${pos[0].x}%;top:${pos[0].y-78}px">Start here! ⬇</div>`}
- </div>${S.buddy&&S.gift!==dayKey()&&giftPool().length?`<button class="giftB" id="giftB" aria-label="Surprise">${uiPic('gift','gimg')}</button>`:''}<div class="hubfoot"><button class="gear" id="gear">⚙️ Grown-ups: press and hold</button></div>`;
- const playPlace=(i,l)=>{const p=PLACES[i];if(!placeOpen(i)){sfx.oops();const nd=stage.querySelector(`.node[data-i="${i}"]`);nd.classList.remove('wrong');void nd.offsetWidth;nd.classList.add('wrong');return}
+ </div>${S.buddy&&S.gift!==dayKey()&&giftPool().length?`<button class="giftB" id="giftB" aria-label="Surprise">${uiPic('gift','gimg')}</button>`:''}<button class="playB" id="playB">▶ Play<small>${PLACES[next].t}</small></button><div class="hubfoot"><button class="gear" id="gear">⚙️ Grown-ups: press and hold</button></div>`;
+ const playPlace=(i,l)=>{const p=PLACES[i];if(p.id==='cafe'&&placeOpen(i)){sfx.tap();return go(cafeDoor)}if(!placeOpen(i)){sfx.oops();const nd=stage.querySelector(`.node[data-i="${i}"]`);nd.classList.remove('wrong');void nd.offsetWidth;nd.classList.add('wrong');return}
   if(l==null){const pr=prog(p.id);l=pr.findIndex(s=>!s);if(l<0)l=pr.indexOf(Math.min(...pr));}
   if(!levelOpen(p.id,l)){sfx.oops();return}
   sfx.tap();go(playStop,p.id,l)};
  stage.querySelectorAll('.node[data-i]').forEach(nd=>{const i=+nd.dataset.i;nd.querySelector('.thumb').onclick=()=>playPlace(i);nd.querySelectorAll('.pip').forEach(pp=>pp.onclick=e=>{e.stopPropagation();playPlace(i,+pp.dataset.l)})});
+ $('#playB').onclick=()=>playPlace(next);
  stage.querySelector('.artroom').onclick=()=>{sfx.tap();go(studio)};
  stage.querySelectorAll('.langbar button').forEach(b=>b.onclick=()=>{S.bonus=b.dataset.lang;save();sfx.tap();stage.querySelectorAll('.langbar button').forEach(x=>x.classList.toggle('on',x===b));
   const L=LANGS[S.bonus];if(L)sayPhrase(L.hello,S.bonus)});
@@ -293,13 +308,13 @@ function mapScreen(){
 
 /* ============ A STOP: 6 challenges or a mini-game ============ */
 let stop=null;
-function playStop(pid,lvl){
- const P=PLACE[pid];stop={pid,lvl,miss:0,words:[]};setBg(P.bg);
+function playStop(pid,lvl,lang){
+ const P=PLACE[pid];stop={pid,lvl,miss:0,words:[],lang:lang||S.cafeLang||'fr'};setBg(pid==='cafe'?LANGS[stop.lang].bg:P.bg);
  if(P.mini)return ({home:homeGame,bounce:bounceGame,stage:stageGame})[pid](lvl);
  const total=6;let q=0;const G=GEN[pid](lvl);
  function next(){if(q>=total)return finishStop();const C=G(q);C.sk=C.sk||LT;showChallenge(C,q,total,()=>{q++;next()})}
  next()}
-function topFor(q,total){const P=PLACE[stop.pid];setTop(`${P.t} · ${stop.lvl+1}`,{dots:dots(q,total)})}
+function topFor(q,total){const P=PLACE[stop.pid];setTop(`${stop.pid==='cafe'?LANGS[stop.lang].flag+' ':''}${P.t} · ${stop.lvl+1}`,{dots:dots(q,total)})}
 
 /* the one screen every question uses */
 function showChallenge(C,q,total,done){
@@ -308,15 +323,19 @@ function showChallenge(C,q,total,done){
  stage.innerHTML=`<div class="ch"><div class="ask"><button class="ibtn say" aria-label="Hear it">🔊</button><div class="qt">${C.text}</div><button class="hint" aria-label="Hint">💡</button></div>${C.vis?`<div class="vis">${C.vis}</div>`:''}
   <div class="opts c${C.cols||Math.min(C.opts.length,C.wide?2:4)} ${C.wide?'wide':''}">${C.opts.map((o,i)=>`<button class="opt ${o.cls||''}" data-i="${i}">${o.h}</button>`).join('')}</div>
   <div class="fb"></div></div>`;
- const s=()=>say(C.say||stripTags(C.text));stage.querySelector('.say').onclick=s;if(C.auto!==false&&S.voice!==false)s();
+ const s=()=>C.sayFn?C.sayFn():say(C.say||stripTags(C.text));stage.querySelector('.say').onclick=s;if(C.auto!==false&&S.voice!==false)s();
+ const pk=stage.querySelector('.peek');if(pk)pk.onclick=e=>{e.stopPropagation();sfx.tap();pk.remove();stage.querySelector('.oen').classList.remove('hide')};
+ const helper=document.createElement('div');helper.className='helper';helper.innerHTML=buddyPic('hb');stage.appendChild(helper);
+ const mood=c=>{helper.classList.remove('yay','hmm','point');void helper.offsetWidth;helper.classList.add(c)};
+ let idle=setTimeout(()=>{if(!lock){mood('point');stage.querySelector('.hint').classList.add('pulse')}},14000);cleanups.push(()=>clearTimeout(idle));
  const btns=[...stage.querySelectorAll('.opt')],fbEl=stage.querySelector('.fb'),hb=stage.querySelector('.hint'),ci=C.opts.findIndex(o=>o.ok);
  hb.onclick=()=>{hl++;sfx.tap();if(hl===1){const w=btns.filter((b,i)=>i!==ci&&!b.disabled);if(w.length>1){const x=rnd(w);x.classList.add('faded');x.disabled=true}else{btns[ci].classList.add('glow');hb.disabled=true}}else{btns[ci].classList.add('glow');hb.disabled=true}};
  btns.forEach((b,i)=>b.onclick=()=>{if(lock||b.disabled)return;
-  if(i===ci){lock=true;b.classList.add('right');sfx.ding();record(C.sk,C.key,miss+hl===0);stop.miss+=Math.min(2,miss+hl);if(C.word)stop.words.push(C.word);
+  if(i===ci){lock=true;clearTimeout(idle);mood('yay');b.classList.add('right');sfx.ding();if(C.onRight)C.onRight();record(C.sk,C.key,miss+hl===0);stop.miss+=Math.min(2,miss+hl);if(C.word)stop.words.push(C.word);
    if(C.after){fbEl.innerHTML=`<span class="fbt">✓ ${C.after}</span><button class="btn ok nextB">Next ➜</button>`;fbEl.classList.add('show');const nb=fbEl.querySelector('.nextB');nb.onclick=()=>{nb.disabled=true;sfx.tap();done()}}
    else{fbEl.innerHTML='<span class="fbt">✓</span>';fbEl.classList.add('show');later(done,1100)}
-   if(C.afterSay)autoSay(C.afterSay)}
-  else{miss++;b.disabled=true;b.classList.add('wrong','faded');sfx.oops();if(miss===2)hb.classList.add('pulse')}})}
+   if(C.afterFn)C.afterFn();else if(C.afterSay)autoSay(C.afterSay)}
+  else{miss++;mood('hmm');b.disabled=true;b.classList.add('wrong','faded');sfx.oops();if(miss===2)hb.classList.add('pulse')}})}
 const stripTags=h=>String(h).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 
 /* build a word from sound tiles */
@@ -523,29 +542,81 @@ function stageGame(lvl){
  nextRound()}
 
 /* ============ END OF A STOP ============ */
-function finishStop(){
+function finishStop(){inPlay=false;
  const {pid,lvl,miss}=stop,P=PLACE[pid],before=totalStars(),stars=miss<=1?3:miss<=3?2:1;
- const pr=prog(pid).slice(),firstTime=!pr[lvl],nextIdx=PLACES.indexOf(P)+1,wasOpen=nextIdx<PLACES.length&&placeOpen(nextIdx);
- pr[lvl]=Math.max(pr[lvl],stars);S.prog[pid]=pr;
+ const key=pid==='cafe'?'cafe-'+stop.lang:pid,pr=(S.prog[key]||[0,0,0]).slice(),firstTime=!pr[lvl],nextIdx=PLACES.indexOf(P)+1,wasOpen=nextIdx<PLACES.length&&placeOpen(nextIdx);
+ pr[lvl]=Math.max(pr[lvl],stars);S.prog[key]=pr;
  const stick=`${pid}-${lvl}`,newSticker=!S.stickers.includes(stick);if(newSticker)S.stickers.push(stick);save();
  const after=totalStars(),chips=[];
  if(newSticker)chips.push(`<span class="chip">${uiPic(P.stickers[lvl])}New sticker!</span>`);
  if(nextIdx<PLACES.length&&!wasOpen&&placeOpen(nextIdx))chips.push(`<span class="chip">🔓 ${PLACES[nextIdx].t} is open!</span>`);
  if(lvl<2&&firstTime)chips.push(`<span class="chip">🔓 Level ${lvl+2} is open!</span>`);
+ if(pid==='cafe'&&firstTime)chips.push(`<span class="chip stamp">${langFlag(stop.lang)} Passport stamp!</span>`);
  BUDDIES.forEach(b=>{const need=BUDDY_STARS[b.id];if(before<need&&after>=need)chips.push(`<span class="chip">${imgTag(`art/buddy-${b.id}.png`,`img/${b.img}.webp`)}New buddy!</span>`)});
  const nb=[];const g=id=>{if(give(id))nb.push(BADGES.find(b=>b.id===id))};
- g('first');if(stars===3)g('perfect');if(after>=20)g('s20');if(after>=40)g('s40');if(after>=72)g('s72');if(pr.every(s=>s))g('p-'+pid);
+ g('first');if(stars===3)g('perfect');if(pid==='cafe'&&CAFE_LANGS.every(L=>cafeProg(L)[0]))g('cafe3');if(after>=20)g('s20');if(after>=40)g('s40');if(after>=MAX_STARS)g('s72');if(pr.every(s=>s))g('p-'+pid);
  nb.forEach(b=>chips.push(`<span class="chip badge">${b.e} ${b.t}</span>`));
- const bonus=bonusWords(P);
+ const bonus=pid==='cafe'?'':bonusWords(P);
  setTop(P.t);stage.className='';setBg(P.bg);
  stage.innerHTML=`<div class="results"><div class="bigstars">${[1,2,3].map(i=>`<span class="${i<=stars?'on':''}" style="animation-delay:${i*.25}s">★</span>`).join('')}</div>
-  <h1>${stars===3?'Amazing!':stars===2?'Well done!':'Good try!'}</h1><p class="lead">${P.t} · Level ${lvl+1}</p>
+  <h1>${stars===3?'Amazing!':stars===2?'Well done!':'Good try!'}</h1><p class="lead">${P.t}${pid==='cafe'?' · '+LANGS[stop.lang].en:''} · Level ${lvl+1}</p>
   <div class="chips">${chips.join('')}</div>${bonus}
   <div class="row"><button class="btn ghost again">🔁 Again</button><button class="btn ok mapb">🗺️ Map</button></div></div>`;
  confetti(stars*15);sfx.fanfare();autoSay(`${stars===3?'Amazing':'Well done'}, ${NAME}!`);
- stage.querySelector('.again').onclick=()=>{sfx.tap();go(playStop,pid,lvl)};
+ stage.querySelector('.again').onclick=()=>{sfx.tap();go(playStop,pid,lvl,stop.lang)};
  stage.querySelector('.mapb').onclick=()=>{sfx.tap();go(mapScreen)};
  stage.querySelectorAll('.bw').forEach(b=>b.onclick=()=>{const it=b._it||(b._it=bonusItem(b.dataset.id));sayItem(it,S.bonus)})}
+
+/* ============ WORLD CAFÉ (French / Spanish / Irish) ============ */
+const langFlag=L=>`<img class="fl" src="flags/${L==='ga'?'ie':L}.svg" alt="">`;
+const CAFE_PL={apple:{en:'apples',fr:'pommes',es:'manzanas'},banana:{en:'bananas',fr:'bananes',es:'plátanos'},croissant:{en:'croissants',fr:'croissants',es:'cruasanes'},cake:{en:'cakes',fr:'gâteaux',es:'pasteles'},'ice-cream':{en:'ice creams',fr:'glaces',es:'helados'}};
+const PLEASE={fr:["s'il vous plaît !"],es:['por favor.'],ga:['le do thoil!','leh duh hull!'],en:['please!']};
+const AND={fr:['et'],es:['y'],ga:['agus','ogus'],en:['and']};
+const LEVEL_NAMES=['The menu','Numbers','Big orders'];
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+/* one thing on the order: {t: written, sp: what the voice says, en: English, id} */
+function cafeOne(w,L){const t=L==='ga'?w.ga:w.ord[L];return{t,sp:L==='ga'?w.gaSay:t,en:w.ord.en,id:w.id}}
+function cafeMany(w,n,L){const N=numItem(n);if(L==='ga')return{t:`${w.ga}: ${N.ga}`,sp:`${w.gaSay}: ${N.gaSay}`,en:`${N.en} ${CAFE_PL[w.id].en}`,id:w.id,n};
+ return{t:`${N[L]} ${CAFE_PL[w.id][L]}`,sp:`${N[L]} ${CAFE_PL[w.id][L]}`,en:`${N.en} ${CAFE_PL[w.id].en}`,id:w.id,n}}
+function cafeOrder(parts,L){const j=k=>parts.map(p=>p[k]);const sep=i=>` ${AND[L][i]||AND[L][0]} `;
+ return{t:cap(j('t').join(sep(0)))+', '+PLEASE[L][0],sp:cap(j('sp').join(sep(1)))+', '+(PLEASE[L][1]||PLEASE[L][0]),en:cap(j('en').join(' and '))+', please!'}}
+const cafeSay=(text,L)=>speak(text,L==='ga'?'ie':L);
+function plate(items){return `<div class="plate">${items.map(([id,n])=>Array.from({length:n},()=>wpic(id,'pf')).join('')).join('<i class="pl-plus"></i>')}</div>`}
+GEN.cafe=lvl=>{const L=stop.lang,food=topicItems('food'),countable=food.filter(w=>CAFE_PL[w.id]);
+ const cust=deck(ANIMALS.filter(a=>['fox','cat','rabbit','pig','owl','penguin','dog','cow','sheep','mouse','panda','koala','lion','elephant','giraffe','duck','bear','frog','hedgehog','tiger','monkey','horse'].includes(a.id)));
+ const dF=deck(lvl===1?countable:food);
+ return q=>{const who=cust(),c=who.en;LT='cafe-'+L;let order,opts,learn=[];
+  if(lvl===0){const w=dF();order=cafeOrder([cafeOne(w,L)],L);learn=[w.id];
+   opts=shuffle([w,...others(food,w,2)]).map(x=>({h:`${wpic(x.id,'cfood')}<b class="lbl">${x[L]}</b>`,ok:x===w,cls:'food'}))}
+  else if(lvl===1){const w=dF(),n=ri(2,4);order=cafeOrder([cafeMany(w,n,L)],L);learn=[w.id,'num-'+n];
+   const o=rnd(countable.filter(x=>x!==w));const m=n===4?3:n+1;
+   opts=shuffle([[w,n,true],[w,m,false],[o,n,false]]).map(([x,k,ok])=>({h:plate([[x.id,k]]),ok,cls:'food'}))}
+  else{const a=dF();let b=dF();if(b===a)b=dF();const c2=rnd(food.filter(x=>x!==a&&x!==b));order=cafeOrder([cafeOne(a,L),cafeOne(b,L)],L);learn=[a.id,b.id];
+   opts=shuffle([[[a,b],true],[[a,c2],false],[[c2,b],false]]).map(([pr,ok])=>({h:plate(pr.map(x=>[x.id,1])),ok,cls:'food'}))}
+  const th=LANGS[L].thanks;
+  return{key:null,word:null,
+   text:`<div class="order"><span class="otext">${order.t}</span>${lvl<2?`<small class="oen">${order.en}</small>`:`<button class="peek">👀 English</button><small class="oen hide">${order.en}</small>`}</div>`,
+   sayFn:()=>cafeSay(order.sp,L),
+   vis:`<div class="customer">${pic(who,'cust')}<span class="cname">${cap(c)}</span></div>`,
+   opts,cols:3,
+   after:`<b>${th.t}</b> <small>(${th.en})</small>`,
+   onRight:()=>{S.words[L]=[...new Set([...(S.words[L]||[]),...learn])];save()},
+   afterFn:()=>{if(S.voice!==false)(L==='ga'?sayPhrase(th,'ga'):cafeSay(th.t,L))}}}};
+
+/* the café door: pick a language */
+function cafeDoor(){
+ setTop('World Café');stage.className='';setBg('world');
+ stage.innerHTML=`<div class="cafe"><h2 class="c">Which café today?</h2><div class="doors">${CAFE_LANGS.map(L=>{const pr=cafeProg(L),nxt=pr.findIndex(x=>!x);
+  return `<div class="door" data-l="${L}"><button class="dmain">${langFlag(L)}<b>${LANGS[L].en}</b><small>${T(LANGS[L].hello)}</small></button>
+   <div class="pips">${[0,1,2].map(l=>`<button class="pip ${pr[l]?'done':''} ${l===0||pr[l-1]?'':'off'}" data-lv="${l}">${pr[l]?'★'.repeat(pr[l]):l+1}</button>`).join('')}</div>
+   <small class="lvn">${nxt<0?'All done! Play again?':LEVEL_NAMES[nxt]}</small></div>`}).join('')}</div>
+  <p class="note c">Customers order in French, Spanish or Irish. Tap 🔊 to hear them again.</p></div>`;
+ const start=(L,l)=>{const pr=cafeProg(L);if(l==null){l=pr.findIndex(x=>!x);if(l<0)l=pr.indexOf(Math.min(...pr))}
+  if(l>0&&!pr[l-1]){sfx.oops();return}S.cafeLang=L;save();sfx.tap();go(playStop,'cafe',l,L)};
+ stage.querySelectorAll('.door').forEach(d=>{const L=d.dataset.l;
+  d.querySelector('.dmain').onclick=()=>start(L);
+  d.querySelectorAll('.pip').forEach(p=>p.onclick=()=>start(L,+p.dataset.lv))});
+ autoSay('Which café today?')}
 
 /* ============ BONUS WORDS (optional French / Spanish / Irish) ============ */
 function bonusItem(id){return WORD[id]||numItem(+id.replace('num-',''))}
@@ -562,9 +633,10 @@ function bonusWords(P){
 /* ============ STICKER BOOK ============ */
 function book(tab='stickers'){
  setTop('📒 My Sticker Book');
- const tabs=[['stickers','Stickers'],['badges','Badges'],['buddies','Buddies'],['words','Words'],['art','Drawings']];
+ const tabs=[['stickers','Stickers'],['passport','Passport'],['badges','Badges'],['buddies','Buddies'],['words','Words'],['art','Drawings']];
  let body='';
  if(tab==='stickers')body=`<h3 class="bh">${uiPic('gift','bi')} Surprise stickers <small class="cnt">${(S.gifts||[]).length}</small></h3><div class="stk">${(S.gifts||[]).length?S.gifts.map(id=>`<div class="sticker">${uiPic(id)}</div>`).join(''):''}<div class="sticker off"><span class="qm">🎁</span><small>One a day!</small></div></div>`+PLACES.map(p=>`<h3 class="bh">${uiPic(p.icon,'bi')} ${p.t}</h3><div class="stk">${p.stickers.map((s,l)=>{const got=S.stickers.includes(`${p.id}-${l}`);return `<div class="sticker ${got?'':'off'}">${uiPic(s)}<small>Level ${l+1}</small></div>`}).join('')}</div>`).join('');
+ if(tab==='passport')body=`<p class="lead c">Serve customers in the World Café to collect stamps!</p>`+CAFE_LANGS.map(L=>`<h3 class="bh">${langFlag(L)} ${LANGS[L].en}</h3><div class="stk">${[0,1,2].map(l=>{const st=cafeProg(L)[l];return `<div class="sticker pstamp ${st?'':'off'}"><span class="ps">${st?'★'.repeat(st):'?'}</span><small>${['Menu','Numbers','Big orders'][l]}</small></div>`}).join('')}</div>`).join('');
  if(tab==='badges')body=`<div class="grid">${BADGES.map(b=>`<div class="award ${S.badges.includes(b.id)?'':'off'}"><div class="se">${b.e}</div>${b.t}<small>${b.d}</small></div>`).join('')}</div>`;
  if(tab==='buddies')body=`<p class="lead c">Earn stars to unlock more buddies. Tap one to take it on your adventure!</p><div class="buddies">${BUDDIES.map(b=>{const open=buddyOpen(b.id);return `<button data-b="${b.id}" class="${open?'':'locked'} ${S.buddy===b.id?'sel':''}">${imgTag(`art/buddy-${b.id}.png`,`img/${b.img}.webp`)}${open?'':`<span class="lk">🔒 ⭐${BUDDY_STARS[b.id]}</span>`}</button>`}).join('')}</div>`;
  if(tab==='words'){const langs=Object.keys(S.words).filter(l=>S.words[l]&&S.words[l].length);
@@ -634,7 +706,7 @@ function grownups(){loadVoices();
   <div class="set"><b>Music</b>${seg('music',[[true,'On'],[false,'Off']])}</div>
   <div class="set"><b>Unlock every place</b><p class="note">For trying the game out. Turn off again for ${NAME}.</p>${seg('unlockAll',[[false,'Off'],[true,'On']])}</div>
   <div class="set"><b>Voices on this phone</b><p class="note">English: ${voiceFor('en')?voiceFor('en').name:'not found'}${S.bonus==='fr'?` · French: ${voiceFor('fr')?voiceFor('fr').name:'not found'}`:''}${S.bonus==='es'?` · Spanish: ${voiceFor('es')?voiceFor('es').name:'not found'}`:''}</p></div>
-  <div class="set"><b>Progress</b> ⭐ ${totalStars()} of 72 · ${S.stickers.length} stickers<div class="row" style="justify-content:flex-start"><button class="btn small danger rst">Start again from the beginning</button></div></div>
+  <div class="set"><b>Progress</b> ⭐ ${totalStars()} of ${MAX_STARS} · ${S.stickers.length} stickers<div class="row" style="justify-content:flex-start"><button class="btn small danger rst">Start again from the beginning</button></div></div>
   <p class="credit">${CREDITS.join('<br>')}</p><button class="btn" data-x>Done</button>`);
  o.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;let v=b.dataset.v;v=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;S[k]=v;save();
   o.querySelectorAll(`.seg button[data-k="${k}"]`).forEach(x=>x.classList.toggle('on',x===b));sfx.tap();
@@ -647,7 +719,7 @@ function grownups(){loadVoices();
  o.querySelector('.rsB').onclick=()=>{sfx.tap();box.innerHTML=`<textarea rows="3" placeholder="Paste the save code here"></textarea><div class="row" style="justify-content:flex-start"><button class="btn small ok useB">Restore</button></div><p class="note rmsg"></p>`;
   const ub=box.querySelector('.useB'),msg=box.querySelector('.rmsg');ub.onclick=async()=>{const d=await readCode(box.querySelector('textarea').value);
    if(!d){msg.textContent="That code didn't work. Check it was copied in full.";return}
-   if(!ub.dataset.armed){ub.dataset.armed=1;ub.textContent=`Tap again: replace with ⭐ ${starsIn(d)} of 72`;return}
+   if(!ub.dataset.armed){ub.dataset.armed=1;ub.textContent=`Tap again: replace with ⭐ ${starsIn(d)} of ${MAX_STARS}`;return}
    const keep=S.drawings;S=Object.assign(def(),d);S.drawings=keep;save();close(o);go(S.buddy?mapScreen:chooseBuddy)}};
  const rst=o.querySelector('.rst');rst.onclick=()=>{if(rst.dataset.armed){const keep=S.drawings;try{localStorage.removeItem(STORE)}catch(e){}S=def();S.drawings=keep;save();close(o);go(chooseBuddy)}else{rst.dataset.armed=1;rst.textContent='Tap again – this wipes all stars and stickers'}};
  o.querySelector('[data-x]').onclick=()=>{close(o);go(mapScreen)}}
@@ -669,7 +741,8 @@ const SKILLS={
  'Maths':{count:'Counting objects',more:'More, fewer and bigger numbers',after:'Numbers before and after',add:'Adding',bnum:'Numbers to 20 (Trampoline Park)',badd:'Adding (Trampoline Park)',bonds:'Number bonds to 10',take:'Taking away',double:'Doubling',half:'Halving',coin:'Knowing coins',howmuch:'Counting money',shop:'Adding prices',change:'Working out change',shape:'Shapes',skip:'Counting in 2s, 5s and 10s',time:'Telling the time',clock:"Telling the time (Aidan's bedtime)",day:'Days of the week'},
  'Animals and science':{find:'Reading animal names',group3:'Mammals, birds and fish',group:'Animal groups',odd:'Odd one out',diet:'What animals eat',legs:'Counting legs'},
  'Places and flags':{ukflag:'UK and Ireland flags',capital:'Capital cities',capcountry:'Matching capitals to countries',flag:'World flags',name:'Naming countries',continent:'Continents'},
- 'Memory':{memory:'Copying dance moves (Theatre)'}};
+ 'Memory':{memory:'Copying dance moves (Theatre)'},
+ 'Languages (World Café)':{'cafe-fr':'French orders','cafe-es':'Spanish orders','cafe-ga':'Irish orders'}};
 function progressScreen(){
  setTop(`How ${NAME} is doing`);stage.className='';setBg(null);
  const st=S.stats||{},it=S.items||{};
@@ -682,7 +755,7 @@ function progressScreen(){
  const known=words.filter(([w,a])=>a[0]>=2&&a[0]/a[1]>=.8).map(([w])=>w);
  const total=Object.values(st).reduce((a,x)=>a+x[1],0),first=S.days&&S.days[0];
  stage.innerHTML=`<div class="prog">
-  <div class="pcard sum"><div><b>⭐ ${totalStars()}</b><small>of 72 stars</small></div><div><b>📅 ${(S.days||[]).length}</b><small>days played</small></div><div><b>✏️ ${total}</b><small>questions</small></div></div>
+  <div class="pcard sum"><div><b>⭐ ${totalStars()}</b><small>of ${MAX_STARS} stars</small></div><div><b>📅 ${(S.days||[]).length}</b><small>days played</small></div><div><b>✏️ ${total}</b><small>questions</small></div></div>
   ${total?'':`<p class="empty">Nothing yet. This fills in as ${NAME} plays.</p>`}
   ${tricky.length?`<h3 class="bh">Words to practise</h3><p class="note">Words ${NAME} has found hard more than once. Great ones to read together.</p><div class="wchips">${tricky.map(([w])=>`<span>${w}</span>`).join('')}</div>`:''}
   ${known.length?`<h3 class="bh">Words ${NAME} knows</h3><div class="wchips good">${known.slice(0,40).map(w=>`<span>${w}</span>`).join('')}</div>`:''}
