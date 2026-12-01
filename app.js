@@ -68,7 +68,9 @@ function ac(){
   AC.onstatechange=()=>{if(AC.state!=='running'&&!document.hidden)setTimeout(keepAlive,150)}}catch(e){}}
  if(AC&&AC.state!=='running'){try{AC.resume()}catch(e){}}
  return AC}
-function keepAlive(){if(!AC||document.hidden)return;if(AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(e){}}}
+/* never wake the sound while the voice is talking (iPhone would cut the voice off); wake it once the voice has finished */
+function speaking(){try{return !!(SQ.cur||SQ.q.length||speechSynthesis.speaking||speechSynthesis.pending)}catch(e){return false}}
+function keepAlive(){if(!AC||document.hidden||speaking())return;if(AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(e){}}}
 setInterval(keepAlive,400);
 /* iPhone: let sound play even when the ring/silent switch is on silent */
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
@@ -102,7 +104,7 @@ const sfx={
    One quiet playlist that keeps playing across every screen, shuffling
    through the tracks listed in data.js (MUSIC) with a soft crossfade.
    It runs through Web Audio so the volume works on iPhones too. */
-const MUSIC_VOL=.15,MUSIC_DUCK=.045,XFADE=3;
+const MUSIC_VOL=.15,MUSIC_DUCK=0,XFADE=3;
 const MP={on:false,order:[],idx:0,cur:null,pre:null,preName:null,loading:false,ducked:false,tick:null,fails:0};
 function musicGain(v,secs=.6){if(!BUS)return;const g=BUS.music.gain,t=AC.currentTime;try{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+secs)}catch(e){g.value=v}}
 const musicTarget=()=>!MP.on?0:MP.ducked?MUSIC_DUCK:MUSIC_VOL;
@@ -126,7 +128,7 @@ let duckN=0;
 const duck=on=>{duckN=Math.max(0,duckN+(on?1:-1));MP.ducked=duckN>0;musicGain(musicTarget(),on?.25:.9)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSpeech();stopClip();try{AC&&AC.suspend()}catch(e){}}else ac()});
 /* phones can quietly suspend audio: any tap wakes it back up */
-document.addEventListener('pointerdown',()=>{ac();if(S.music&&!MP.on)startMusic()},true);
+document.addEventListener('pointerdown',()=>{if(!speaking())ac();if(S.music&&!MP.on)startMusic()},true);
 
 /* ============ SPEECH ============
    A small queue in front of speechSynthesis: long text is split into
@@ -151,7 +153,7 @@ function sqNext(){
  if(SQ.cur||!SQ.q.length)return;
  const job=SQ.q.shift();if(job.gen!==SQ.gen){job.res();return sqNext()}
  SQ.cur=job;duck(true);
- let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(job.t);SQ.cur=null;duck(false);keepAlive();setTimeout(keepAlive,120);setTimeout(keepAlive,600);
+ let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(job.t);SQ.cur=null;duck(false);setTimeout(keepAlive,350);setTimeout(keepAlive,900);
   setTimeout(()=>{SQ.keep=SQ.keep.filter(u=>u!==job.u)},1000);if(job.last)job.res();sqNext()};
  try{const u=new SpeechSynthesisUtterance(job.text);const v=voiceFor(job.code);
   if(v)u.voice=v;u.lang=v?v.lang:({fr:'fr-FR',es:'es-ES',en:'en-GB',ie:'en-IE'}[job.code]);
@@ -246,7 +248,8 @@ function mapScreen(){
  const pos=PLACES.map((p,i)=>({x:i%2?70:30,y:top+i*gap}));
  let next=PLACES.findIndex((p,i)=>placeOpen(i)&&prog(p.id).some(s=>!s));if(next<0)next=n-1;
  let path=`M ${pos[0].x} ${pos[0].y}`;for(let i=1;i<n;i++){const a=pos[i-1],b=pos[i];path+=` C ${a.x} ${a.y+gap*.55}, ${b.x} ${b.y-gap*.55}, ${b.x} ${b.y}`}
- stage.innerHTML=`<div class="map" style="height:${H}px">
+ const langBar=`<div class="langbar"><span>🌍 Bonus words</span>${[['off','Off'],['fr','🇫🇷'],['es','🇪🇸'],['ga','🇮🇪']].map(([v,t])=>`<button data-lang="${v}" class="${(S.bonus||'off')===v?'on':''}">${t}</button>`).join('')}</div>`;
+ stage.innerHTML=langBar+`<div class="map" style="height:${H}px">
   <svg class="trail" viewBox="0 0 100 ${H}" preserveAspectRatio="none"><path d="${path}" vector-effect="non-scaling-stroke"/></svg>
   ${PLACES.map((p,i)=>{const open=placeOpen(i),pr=prog(p.id);return `<div class="node ${open?'':'locked'} ${i===next?'next':''}" style="left:${pos[i].x}%;top:${pos[i].y}px" data-i="${i}">
    <button class="thumb" style="background-image:url(art/bg-${p.bg}.jpg)">${uiPic(p.icon,'nic')}${open?'':'<span class="lock">🔒</span>'}</button>
@@ -261,6 +264,8 @@ function mapScreen(){
   sfx.tap();go(playStop,p.id,l)};
  stage.querySelectorAll('.node[data-i]').forEach(nd=>{const i=+nd.dataset.i;nd.querySelector('.thumb').onclick=()=>playPlace(i);nd.querySelectorAll('.pip').forEach(pp=>pp.onclick=e=>{e.stopPropagation();playPlace(i,+pp.dataset.l)})});
  stage.querySelector('.artroom').onclick=()=>{sfx.tap();go(studio)};
+ stage.querySelectorAll('.langbar button').forEach(b=>b.onclick=()=>{S.bonus=b.dataset.lang;save();sfx.tap();stage.querySelectorAll('.langbar button').forEach(x=>x.classList.toggle('on',x===b));
+  const L=LANGS[S.bonus];if(L)sayPhrase(L.hello,S.bonus)});
  const g=$('#gear');let ht;g.onpointerdown=()=>{g.classList.add('holding');ht=setTimeout(()=>{g.classList.remove('holding');grownups()},1500)};
  g.onpointerup=g.onpointerleave=g.onpointercancel=()=>{clearTimeout(ht);g.classList.remove('holding')};
  requestAnimationFrame(()=>{const nd=stage.querySelector('.node.next');if(nd)stage.scrollTop=Math.max(0,nd.offsetTop-stage.clientHeight/2+40)})}
@@ -614,7 +619,7 @@ function startScreen(){
 (function boot(){
  const today=new Date().toISOString().slice(0,10);if(!S.days.includes(today)){S.days.push(today);if(S.days.length>60)S.days=S.days.slice(-60);save()}
  if(S.days.length>=3)give('days3');
- ['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{ac();if(S.music&&!MP.on&&$('#splash')===null)startMusic()},true));
+ ['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{if(!speaking())ac();if(S.music&&!MP.on&&$('#splash')===null)startMusic()},true));
  startScreen();
  if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 })();
