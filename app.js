@@ -15,9 +15,10 @@ const stage=$('#stage');
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const T=x=>typeof x==='string'?x:x.t;
+const EN=x=>typeof x==='string'?'':(x.en||'');
 let session=0,cleanups=[],helpFn=null;
 function go(fn,...args){session++;cleanups.forEach(f=>{try{f()}catch(e){}});cleanups=[];helpFn=null;stopSpeech();stopClip();
- stage.className='';stage.scrollTop=0;setBg(null);hideDock();document.querySelectorAll('.overlay').forEach(o=>{if(!o.classList.contains('keep'))o.remove()});fn(...args)}
+ stage.className='';stage.scrollTop=0;setBg(null);hideDock();eng(null);document.querySelectorAll('.overlay').forEach(o=>{if(!o.classList.contains('keep'))o.remove()});fn(...args)}
 const later=(fn,ms)=>{const my=session;setTimeout(()=>{if(my===session)fn()},ms)};
 const isBirthday=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()===8};
 const strip=(w,l)=>l==='fr'?w.replace(/^(le |la |les |l')/,''):l==='es'?w.replace(/^(el |la |los |las )/,''):w;
@@ -27,7 +28,7 @@ const strip=(w,l)=>l==='fr'?w.replace(/^(le |la |les |l')/,''):l==='es'?w.replac
    wait for a picture. Art in ART_FILES (data.js) is used straight away;
    any other art/words/<id>.png Sam uploads is found quietly in the
    background and swapped in. */
-const IMGS=["abc","ant","apple","b-koala","b-panda","b-unicorn","baby-brother","balloon","banana","bath","bear","bee","book","bottle","bread","bulb","butterfly","cake","cards","cartwheel","cat","cheese","chicken","clap","coffee","cow","crab","crocodile","croissant","cupcake","dad","dance","dinosaur","dog","dolphin","duck","eagle","elephant","fish","fox","frog","gift","giraffe","globe","goat","goodbye","grandad","grandma","heart","hello","horse","ice-cream","jump","ladybird","learn","lion","lizard","medal","microscope","milk","monkey","mouse","mum","music","no","octopus","owl","palette","parrot","passport","penguin","pig","please","rabbit","shark","sheep","sing","sister","sleep","snail","snake","sock","sparkles","spider","spin","star","swan","teddy","thank-you","theatre","tiger","trophy","tropical-fish","turtle","water","wave","whale","yes","zebra"];
+const IMGS=["food","abc","ant","apple","b-koala","b-panda","b-unicorn","baby-brother","balloon","banana","bath","bear","bee","book","bottle","bread","bulb","butterfly","cake","cards","cartwheel","cat","cheese","chicken","clap","coffee","cow","crab","crocodile","croissant","cupcake","dad","dance","dinosaur","dog","dolphin","duck","eagle","elephant","fish","fox","frog","gift","giraffe","globe","goat","goodbye","grandad","grandma","heart","hello","horse","ice-cream","jump","ladybird","learn","lion","lizard","medal","microscope","milk","monkey","mouse","mum","music","no","octopus","owl","palette","parrot","passport","penguin","pig","please","rabbit","shark","sheep","sing","sister","sleep","snail","snake","sock","sparkles","spider","spin","star","swan","teddy","thank-you","theatre","tiger","trophy","tropical-fish","turtle","water","wave","whale","yes","zebra"];
 const ARTSET=new Set(typeof ART_FILES!=='undefined'?ART_FILES:[]);
 const PROBE=(()=>{try{const p=JSON.parse(localStorage.getItem('cp-art-probe')||'{}');return p.d===String(Math.floor(Date.now()/6048e5))?p:{d:String(Math.floor(Date.now()/6048e5)),r:{}}}catch(e){return{d:String(Math.floor(Date.now()/6048e5)),r:{}}}})();
 const artOK=a=>ARTSET.has(a)||PROBE.r[a]===1;
@@ -191,7 +192,11 @@ const narrate=(text,opts={})=>S.explain||opts.force?speak(text,'en',opts):Promis
 function confetti(n=50){const cols=['#ff6fa8','#ffd54f','#4fc3f7','#81c784','#ba68c8','#ff8a65'];for(let i=0;i<n;i++){const c=document.createElement('div');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=rnd(cols);c.style.animationDuration=(1.6+Math.random()*1.4)+'s';c.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}}
 function floatPlus(el){const r=el?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0};const d=document.createElement('div');d.className='plus';d.textContent='+1 ⭐';d.style.left=(r.left+r.width/2-34)+'px';d.style.top=r.top+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
 function bubble(text){const d=document.createElement('div');d.className='praise';d.textContent=text;document.body.appendChild(d);setTimeout(()=>d.remove(),1300)}
-function praise(lang,opts={}){const p=rnd(LANGS[lang].praise);bubble(T(p));return sayPhrase(p,lang,opts)}
+/* English helper bar for foreign-language games */
+function eng(html){let e=$('#eng');if(!e){e=document.createElement('div');e.id='eng';document.body.appendChild(e)}if(!html){e.classList.remove('show');document.body.classList.remove('hasEng');return}document.body.classList.add('hasEng');e.innerHTML=`<span class="ef">🇬🇧 In English</span><span class="e1">${html}</span><span class="e2"></span>`;e.classList.add('show')}
+function engPraise(html){const e=$('#eng');if(e&&e.classList.contains('show'))e.querySelector('.e2').innerHTML=html}
+const engPair=(f,e)=>`<b>${f}</b> = ${e}`;
+function praise(lang,opts={}){const p=rnd(LANGS[lang].praise);bubble(T(p)+(EN(p)?` (${EN(p)})`:''));if(EN(p)&&lang!=='en')engPraise(engPair(T(p),EN(p)));return sayPhrase(p,lang,opts)}
 function overlay(html,cls=''){const o=document.createElement('div');o.className='overlay';o.innerHTML=`<div class="sheet ${cls}">${html}</div>`;document.body.appendChild(o);return o}
 const close=o=>o&&o.remove();
 const dots=(q,t)=>`<div class="dots">${Array.from({length:t},(_,i)=>`<i class="${i<q?'on':i===q?'cur':''}"></i>`).join('')}</div>`;
@@ -248,7 +253,7 @@ function howTo(key,{title,img,steps,lang},then,force){
 function pickLang(title,cb,{en=true}={}){if(typeof cb!=='function')return;
  const langs=LANG_ORDER.filter(l=>en||l!=='en');
  const o=overlay(`<h2>${title}</h2><p style="margin:0">Which language?</p><div class="langs">${langs.map(l=>`<button class="lang" data-l="${l}"><span>${LANGS[l].flag}</span><b>${LANGS[l].name}</b><small>${LANGS[l].en}</small></button>`).join('')}</div><button class="btn ghost small" data-x>Back</button>`);
- o.querySelectorAll('.lang').forEach(b=>b.onclick=()=>{const l=b.dataset.l;S.lastLang=l;save();close(o);sfx.tap();bubble(T(LANGS[l].hello));sayPhrase(LANGS[l].hello,l);cb(l)});
+ o.querySelectorAll('.lang').forEach(b=>b.onclick=()=>{const l=b.dataset.l;S.lastLang=l;save();close(o);sfx.tap();const hh=LANGS[l].hello;bubble(T(hh)+(EN(hh)&&l!=='en'?` (${EN(hh)})`:''));sayPhrase(hh,l);cb(l)});
  o.querySelector('[data-x]').onclick=()=>close(o)}
 function topicStars(lang,tid){const it=topicItems(tid);const s=it.reduce((a,w)=>a+mOf(lang,w.id),0)/it.length;return s}
 const starStr=v=>'★'.repeat(Math.round(v))+'☆'.repeat(3-Math.round(v));
@@ -333,7 +338,11 @@ let game={hints:0};
 const newGame=()=>{game={hints:0}};
 
 /* ============ QUIZ ENGINE (pick the right picture) ============ */
-function pickN(pool,n,lang){const p=shuffle(pool).map(w=>({w,k:mOf(lang,w.id)+Math.random()*1.6})).sort((a,b)=>a.k-b.k).map(x=>x.w);const out=[];while(out.length<n)out.push(...p.slice(0,n-out.length));return out}
+const RECENT=[];const seen=ids=>{ids.forEach(i=>{RECENT.push(i)});while(RECENT.length>40)RECENT.shift()};
+function pickN(pool,n,lang){const p=shuffle(pool).map(w=>({w,k:mOf(lang,w.id)+Math.random()*1.6+(RECENT.includes(w.id)?2.5:0)})).sort((a,b)=>a.k-b.k).map(x=>x.w);
+ const out=[];while(out.length<n){const add=p.slice(0,n-out.length).filter(w=>out[out.length-1]!==w);if(!add.length)break;out.push(...add)}seen(out.map(w=>w.id));return out}
+/* a shuffled deck: never the same item twice in a row, and every item used before any repeats */
+function deck(items){let d=[],last=null;return()=>{if(!d.length){d=shuffle(items);if(d[0]===last&&d.length>1)d.push(d.shift())}last=d.shift();return last}}
 function quiz(o){ // {lang,pool,total,promptHtml(item),sayPrompt(item),choice(item),kind,fact:bool,onDone,learnLine}
  const {lang}=o;let q=0,first=0;const order=pickN(o.pool,o.total,lang);
  function ask(){
@@ -341,11 +350,13 @@ function quiz(o){ // {lang,pool,total,promptHtml(item),sayPrompt(item),choice(it
   const a=order[q],n=Math.min(o.pool.length,q<2?3:4),opts=shuffle([a,...shuffle(o.pool.filter(x=>x.id!==a.id)).slice(0,n-1)]);let miss=0,lock=false;
   stage.innerHTML=`${dots(q,o.total)}<div class="prompt"><button class="ibtn say">🔊</button><div class="pt">${o.promptHtml(a)}</div><button class="ibtn hintB" aria-label="Hint">💡</button></div><div class="choices n${n}">${opts.map((x,i)=>`<button class="choice" data-i="${i}">${o.choice(x)}<small></small></button>`).join('')}</div><div class="learn"></div><div class="factbox"></div>`;
   const sp=()=>o.sayPrompt(a);stage.querySelector('.say').onclick=sp;sp();
+  if(lang!=='en'){if(o.engBefore)eng(o.engBefore(a));else eng(null)}
   const btns=[...stage.querySelectorAll('.choice')],learnEl=stage.querySelector('.learn');
   const H=makeHint(stage.querySelector('.hintB'),{item:a,lang,buttons:btns,correct:()=>btns[opts.indexOf(a)],learnEl});
   btns.forEach(b=>b.onclick=()=>{if(lock)return;const x=opts[+b.dataset.i];b.querySelector('small').textContent=x[lang];
    if(x===a){lock=true;b.classList.add('right');const clean=!miss&&!H.used;if(clean)first++;learnWord(lang,a.id,clean);addStar(lang,o.kind,b);
     learnEl.innerHTML=o.learnLine?o.learnLine(a):(lang==='en'?`<span class="word">${a.en}</span> ✔`:`<span class="word">${a[lang]}</span> = ${a.en}`);
+    if(lang!=='en')eng(o.engAfter?o.engAfter(a):engPair(a[lang],a.en));
     const p=sayItem(a,lang).then(()=>praise(lang,{queue:true}));
     if(o.fact&&a.fact){const fbx=stage.querySelector('.factbox');fbx.innerHTML=`<div class="fact"><b>🧠 Did you know?</b> ${a.fact}<div class="row"><button class="btn small ghost rf">🔊 Read it</button><button class="btn small nx">Next ▶</button></div></div>`;
      fbx.querySelector('.rf').onclick=()=>speak(a.fact,'en');p.then(()=>later(()=>narrate(a.fact,{queue:true}),400));fbx.querySelector('.nx').onclick=()=>{sfx.tap();q++;ask()}}
@@ -370,18 +381,17 @@ function lesson(lang,tid){
  const L=LANGS[lang];setTop(`${L.flag} ${TOPIC[tid].t}`);setBg(L.bg);newGame();
  let items=topicItems(tid);if(items.length>6&&!TOPIC[tid].nums)items=pickN(items,6,lang);
  let i=0;
- const rec=window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia;
  function card(){
   const w=items[i];
   stage.innerHTML=`${dots(i,items.length)}<div class="lcard">${pic(w,'lpic')}<div class="lword">${w[lang]}</div>${lang!=='en'?`<div class="lmean">= ${w.en}</div>`:`<div class="lmean spellout">${[...w.en].map(c=>`<span>${c===' '?'&nbsp;':c}</span>`).join('')}</div>`}
-   <div class="row lbtns"><button class="btn hear">🔊 Hear it</button><button class="btn ghost slow">🐢 Slowly</button>${lang==='en'?'<button class="btn ghost spl">🔤 Spell it</button>':''}${w.fact?'<button class="btn ghost fct">🧠 Fun fact</button>':''}${rec?'<button class="btn alt mic">🎤 Say it!</button>':''}</div>
+   <div class="row lbtns"><button class="btn hear">🔊 Hear it</button><button class="btn ghost slow">🐢 Slowly</button>${lang==='en'?'<button class="btn ghost spl">🔤 Spell it</button>':''}${w.fact?'<button class="btn ghost fct">🧠 Fun fact</button>':''}</div>
    <div class="factbox"></div><p class="sayit">Now you say it: <b>${w[lang]}</b> 🗣️</p></div>
    <div class="row nav"><button class="btn ghost small prev" ${i?'':'disabled'}>◀ Back</button><button class="btn ok nxt">${i<items.length-1?'Next ▶':'Quiz time! ▶'}</button></div>`;
+  if(lang!=='en')eng(engPair(w[lang],w.en));
   const hear=()=>sayItem(w,lang);hear().then(()=>{if(lang!=='en'&&S.explain)later(()=>speak(`That means ${w.en}.`,'en',{queue:true}),200)});
   stage.querySelector('.hear').onclick=hear;stage.querySelector('.slow').onclick=()=>sayItem(w,lang,{rate:.55});
   const spl=stage.querySelector('.spl');if(spl)spl.onclick=()=>{const sp=[...stage.querySelectorAll('.spellout span')];speak([...w.en].filter(c=>c!==' ').join(', '),'en',{rate:.8});sp.forEach((s,k)=>setTimeout(()=>s.classList.add('lit'),k*500))};
   const fct=stage.querySelector('.fct');if(fct)fct.onclick=()=>{stage.querySelector('.factbox').innerHTML=`<div class="fact"><b>🧠 Did you know?</b> ${w.fact}</div>`;speak(w.fact,'en')};
-  const mic=stage.querySelector('.mic');if(mic)mic.onclick=()=>recordBack(mic);
   stage.querySelector('.prev').onclick=()=>{i--;card()};
   stage.querySelector('.nxt').onclick=()=>{sfx.tap();learnWord(lang,w.id,false);if(i<items.length-1){i++;card()}else check()}}
  function check(){
@@ -393,11 +403,6 @@ function lesson(lang,tid){
     results({img:'learn',title:'Lesson complete!',line:`You learned ${items.length} ${LANGS[lang].en} words! You got ${first} of ${total} first time.`,lang,isNew,hints:game.hints,
      again:()=>go(lesson,lang,tid),extra:{label:'📚 Another topic',fn:()=>pickTopic(lang,`${L.flag} What next?`,TOPICS.map(t=>t.id),t=>go(lessonIntro,lang,t))}})}})}
  card()}
-async function recordBack(btn){
- try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const r=new MediaRecorder(st);const ch=[];r.ondataavailable=e=>ch.push(e.data);
-  r.onstop=()=>{st.getTracks().forEach(t=>t.stop());const a=new Audio(URL.createObjectURL(new Blob(ch)));btn.textContent='🎤 Say it!';a.play().catch(()=>{});bubble('That was you! 🎉')};
-  btn.textContent='🔴 Listening…';r.start();setTimeout(()=>r.stop(),2500)}
- catch(e){btn.remove();dock("Recording doesn't work here – just say it out loud!",{speakIt:false})}}
 
 /* ============ ANIMAL SAFARI ============ */
 function safari(lang,tid){
@@ -407,6 +412,8 @@ function safari(lang,tid){
    promptHtml:a=>lang==='en'?`Where is the <span class="word">${a.en}</span>?`:lang==='ga'?`Find: <span class="word">${a.ga}</span>`:`<span class="word">${L.where(a[lang])}</span>`,
    sayPrompt:a=>lang==='en'?speak(L.where(a.en),'en'):lang==='ga'?sayItem(a,'ga'):speak(L.where(a[lang]),lang),
    choice:a=>pic(a),
+   engBefore:a=>lang==='ga'?null:engPair(L.whereT,L.whereEn),
+   engAfter:a=>lang==='ga'?engPair(a.ga,a.en):`${engPair(L.where(a[lang]),`Where is the ${a.en}?`)}<br>${engPair(a[lang],a.en)}`,
    onDone:({first,total})=>{const isNew=stamp('safari-'+lang);S.safariDone[tid]=1;save();if(ANIMAL_TOPICS.every(t=>S.safariDone[t]))give('animal');
     results({img:WORD[TOPIC[tid].e].id,title:'Safari complete!',line:`You found ${total} animals${first===total?' – all first try! 🌟':'!'}`,lang,isNew,hints:game.hints,again:()=>go(safari,lang,tid),
      extra:{label:'🔬 Sort it!',fn:()=>go(sortGame)}})}})})}
@@ -432,20 +439,20 @@ function sortGame(){
 function market(lang){
  const L=LANGS[lang];setTop(`${L.flag} Rainbow Market`);setBg('market');playMusic('market');newGame();
  howTo('market',{title:'Rainbow Market',img:'apple',lang,steps:['Find the colour or food you hear','For apples: tap them to put the right number in the basket, then tap Done','Tap an apple in the basket to take it out','Stuck? Tap the 💡']},()=>{
-  const total=9;let q=0,first=0;const cols=W.filter(w=>w.t==='colours'),food=W.filter(w=>w.t==='food');
+  const total=9;let q=0,first=0;const cols=W.filter(w=>w.t==='colours'),food=W.filter(w=>w.t==='food');const dC=deck(cols),dF=deck(food),dN1=deck([1,2,3,4,5]),dN2=deck([3,4,5,6,7,8,9,10]);
   const qs=shuffle([...Array(3).fill('c'),...Array(3).fill('n'),...Array(3).fill('f')]);
   function next(){if(q>=total)return done();qs[q]==='n'?countQ():pickQ(qs[q]==='c'?cols:food,qs[q]==='c'?'colours':'food')}
   function pickQ(pool,kind){
-   const a=rnd(pool),opts=shuffle([a,...shuffle(pool.filter(x=>x!==a)).slice(0,3)]);let lock=false,miss=0;
+   const a=(pool===cols?dC:dF)(),opts=shuffle([a,...shuffle(pool.filter(x=>x!==a)).slice(0,3)]);let lock=false,miss=0;
    stage.innerHTML=`${dots(q,total)}<div class="prompt"><button class="ibtn say">🔊</button><div>Find <span class="word">${a[lang]}</span></div><button class="ibtn hintB">💡</button></div><div class="choices n4">${opts.map((c,i)=>`<button class="choice pot" data-i="${i}">${pic(c)}<small></small></button>`).join('')}</div><div class="learn"></div>`;
    const s=()=>sayItem(a,lang);stage.querySelector('.say').onclick=s;s();
    const btns=[...stage.querySelectorAll('.choice')],learnEl=stage.querySelector('.learn');
    const H=makeHint(stage.querySelector('.hintB'),{item:a,lang,buttons:btns,correct:()=>btns[opts.indexOf(a)],learnEl});
    btns.forEach(b=>b.onclick=()=>{if(lock)return;const c=opts[+b.dataset.i];b.querySelector('small').textContent=c[lang];
-    if(c===a){lock=true;b.classList.add('right');const clean=!miss&&!H.used;if(clean)first++;learnWord(lang,a.id,clean);addStar(lang,kind,b);learnEl.innerHTML=lang==='en'?`<span class="word">${a.en}</span> ✔`:`<span class="word">${a[lang]}</span> = ${a.en}`;sayItem(a,lang).then(()=>praise(lang,{queue:true}));later(()=>{q++;next()},2300)}
+    if(c===a){lock=true;b.classList.add('right');const clean=!miss&&!H.used;if(clean)first++;learnWord(lang,a.id,clean);addStar(lang,kind,b);if(lang!=='en')eng(engPair(a[lang],a.en));learnEl.innerHTML=lang==='en'?`<span class="word">${a.en}</span> ✔`:`<span class="word">${a[lang]}</span> = ${a.en}`;sayItem(a,lang).then(()=>praise(lang,{queue:true}));later(()=>{q++;next()},2300)}
     else{miss++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');sfx.oops();sayItem(c,lang);if(miss===2)H.offer()}})}
   function countQ(){
-   const n=1+Math.floor(Math.random()*(q<4?5:10)),N=numItem(n);let count=0,lock=false,hints=0;
+   const n=(q<4?dN1:dN2)(),N=numItem(n);let count=0,lock=false,hints=0;
    stage.innerHTML=`${dots(q,total)}<div class="prompt"><button class="ibtn say">🔊</button><div>Put <span class="word">${N[lang]}</span> ${uiPic('apple','ic')} in the basket</div><button class="ibtn hintB">💡</button></div>
     <div class="tree">${Array.from({length:10},(_,i)=>`<button class="apple" data-i="${i}">${uiPic('apple')}</button>`).join('')}</div>
     <div class="basket"><div class="inbasket"></div><div class="bk">🧺 <span class="cnt">0</span></div></div>
@@ -458,7 +465,7 @@ function market(lang){
     const sp=document.createElement('span');sp.innerHTML=uiPic('apple');sp.onclick=()=>{if(lock)return;sp.remove();a.style.visibility='';count--;sfx.tap();upd()};inb.appendChild(sp);msg.textContent='';upd()});
    stage.querySelector('.reset').onclick=()=>{if(lock)return;count=0;inb.innerHTML='';stage.querySelectorAll('.apple').forEach(a=>a.style.visibility='');cnt.textContent=0;msg.textContent='';sfx.tap()};
    stage.querySelector('.done').onclick=e=>{if(lock)return;
-    if(count===n){lock=true;if(!hints)first++;learnWord(lang,N.id,!hints);addStar(lang,'numbers',e.currentTarget);msg.innerHTML=`<span class="word">${N[lang]}</span> = ${n} ✔`;sayItem(N,lang).then(()=>praise(lang,{queue:true}));later(()=>{q++;next()},2300)}
+    if(count===n){lock=true;if(!hints)first++;learnWord(lang,N.id,!hints);addStar(lang,'numbers',e.currentTarget);if(lang!=='en')eng(engPair(N[lang],`${n} (${N.en})`));msg.innerHTML=`<span class="word">${N[lang]}</span> = ${n} ✔`;sayItem(N,lang).then(()=>praise(lang,{queue:true}));later(()=>{q++;next()},2300)}
     else if(count===0){msg.textContent='Tap the apples to put them in the basket!';sfx.oops()}
     else{sfx.oops();msg.innerHTML=`You have <span class="word">${numItem(count)[lang]}</span>. We need <span class="word">${N[lang]}</span>!`;sayItem(numItem(count),lang).then(()=>sayItem(N,lang,{queue:true}))}}}
   function done(){const isNew=stamp('market-'+lang);results({img:'apple',title:'Shopping done!',line:'Your basket is full of colours, food and numbers!',lang,isNew,hints:game.hints,again:()=>go(market,lang)})}
@@ -469,7 +476,7 @@ function bounce(lang,lvl){
  const L=LANGS[lang];setTop(`${L.flag} Bounce Park`);stage.className='full';setBg('bounce');playMusic('bounce');newGame();
  const range={'1-10':[1,10],'11-20':[11,20],'21-50':[21,50]}[lvl];
  const total=10;let correct=0,misses=0,lane=1,t=0,last=performance.now(),checked=false,target=null,balls=[],raf,busy=true,hl=0;
- const LX=['16.67%','50%','83.33%'],BALCOL=['#ef5350','#ab47bc','#42a5f5','#26a69a','#ff7043','#ec407a'];
+ let tDeck=null;const LX=['16.67%','50%','83.33%'],BALCOL=['#ef5350','#ab47bc','#42a5f5','#26a69a','#ff7043','#ec407a'];
  stage.innerHTML=`<div class="arena"><div class="lane l0"></div><div class="lane l1"></div><div class="lane l2"></div>
   <div class="prompt"><button class="ibtn say">🔊</button><div class="tw"></div><span class="score">0/${total}</span><button class="ibtn hintB">💡</button></div>
   <div class="tramp" style="left:${LX[0]}"></div><div class="tramp" style="left:${LX[1]}"></div><div class="tramp" style="left:${LX[2]}"></div>
@@ -482,14 +489,16 @@ function bounce(lang,lvl){
   else{const b=balls.find(x=>x.v===target.v);if(b)b.el.classList.add('glow');dock("It's the glowing balloon!",{speakIt:false})}};
  function newRound(){
   balls.forEach(b=>b.el.remove());balls=[];hl=0;
-  if(range){const all=[];for(let n=range[0];n<=range[1];n++)all.push(n);const vals=shuffle(all).slice(0,3),v=rnd(vals);target={v,item:numItem(v)};
+  const lanes=shuffle([0,1,2].filter(i=>i!==lane));const tl=lanes[0];/* the answer is never right above the buddy */
+  if(range){const all=[];for(let n=range[0];n<=range[1];n++)all.push(n);if(!tDeck)tDeck=deck(all);const v=tDeck();const others=shuffle(all.filter(x=>x!==v)).slice(0,2);
+   const vals=[];vals[tl]=v;[0,1,2].filter(i=>i!==tl).forEach((i,k)=>vals[i]=others[k]);target={v,item:numItem(v)};
    const cs=shuffle(BALCOL);vals.forEach((x,i)=>balls.push({v:x,bg:cs[i],label:x}))}
-  else{const cs=shuffle(W.filter(w=>w.t==='colours')).slice(0,3),c=rnd(cs);target={v:c.id,item:c};cs.forEach(x=>balls.push({v:x.id,bg:x.hex,label:''}))}
+  else{const allc=W.filter(w=>w.t==='colours');if(!tDeck)tDeck=deck(allc);const c=tDeck();const others=shuffle(allc.filter(x=>x!==c)).slice(0,2);const cs=[];cs[tl]=c;[0,1,2].filter(i=>i!==tl).forEach((i,k)=>cs[i]=others[k]);target={v:c.id,item:c};cs.forEach(x=>balls.push({v:x.id,bg:x.hex,label:''}))}
   tw.innerHTML=`Pop <span class="word">${target.item[lang]}</span>`;
   balls.forEach((b,i)=>{const el=document.createElement('div');el.className='bal';el.style.left=LX[i];el.style.background=b.bg;el.textContent=b.label;ar.appendChild(el);b.el=el});
   sayT();busy=false}
  function hit(){if(busy)return;const b=balls[lane];if(!b||b.done)return;
-  if(b.v===target.v){busy=true;b.done=true;b.el.classList.add('pop');sfx.pop();correct++;sc.textContent=`${correct}/${total}`;learnWord(lang,target.item.id,!hl);addStar(lang,range?'numbers':'colours',b.el);
+  if(b.v===target.v){busy=true;b.done=true;b.el.classList.add('pop');sfx.pop();correct++;sc.textContent=`${correct}/${total}`;learnWord(lang,target.item.id,!hl);addStar(lang,range?'numbers':'colours',b.el);if(lang!=='en')eng(engPair(target.item[lang],range?`${target.v} (${target.item.en})`:target.item.en));
    sayItem(target.item,lang).then(()=>praise(lang,{queue:true}));
    if(correct>=total)later(finish,1500);else later(newRound,1600)}
   else if(!b.wrong){b.wrong=true;misses++;b.el.classList.add('no');sfx.oops();
@@ -519,12 +528,12 @@ function cafe(lang){
   function ask(){if(q>=total)return done();const a=order[q],c=custs[q%custs.length],opts=shuffle([a,...shuffle(food.filter(x=>x!==a)).slice(0,3)]);let lock=false,miss=0;
    stage.innerHTML=`${dots(q,total)}<div class="counter"><div class="cust">${pic(c,'cpic')}<div class="speech"><button class="ibtn say">🔊</button><span>${orderText(a)}</span></div></div></div>
     <div class="choices n4">${opts.map((x,i)=>`<button class="choice pot" data-i="${i}">${pic(x)}<small></small></button>`).join('')}</div><div class="learn"></div><div class="row"><button class="btn ghost small hintB">💡 Hint</button></div>`;
-   later(()=>sayOrder(a),300);stage.querySelector('.say').onclick=()=>sayOrder(a);
+   later(()=>sayOrder(a),300);stage.querySelector('.say').onclick=()=>sayOrder(a);if(lang!=='en')eng(engPair(L.orderT,L.orderEn));
    const btns=[...stage.querySelectorAll('.choice')],learnEl=stage.querySelector('.learn');
    const H=makeHint(stage.querySelector('.hintB'),{item:a,lang,buttons:btns,correct:()=>btns[opts.indexOf(a)],learnEl});
    btns.forEach(b=>b.onclick=()=>{if(lock)return;const x=opts[+b.dataset.i];b.querySelector('small').textContent=x[lang];
     if(x===a){lock=true;b.classList.add('right');const clean=!miss&&!H.used;if(clean)first++;learnWord(lang,a.id,clean);addStar(lang,'food',b);
-     const th=L.thanks;stage.querySelector('.speech span').textContent=T(th);stage.querySelector('.cust').classList.add('happy');sfx.giggle();
+     const th=L.thanks;if(lang!=='en'){eng(`${engPair(orderText(a),lang==='ga'?`${a.en}, please!`:L.orderEn.replace('___',a.ord.en))}<br>${engPair(a[lang],a.en)}`);engPraise(engPair(T(th),EN(th)))}stage.querySelector('.speech span').textContent=T(th);stage.querySelector('.cust').classList.add('happy');sfx.giggle();
      learnEl.innerHTML=lang==='en'?`They said <b>thank you</b>! 😊`:`<span class="word">${T(th)}</span> means <b>thank you</b>! Can you say it too?`;
      sayPhrase(th,lang).then(()=>{if(lang!=='en')narrate('That means thank you!',{queue:true})});learnWord(lang,'thank-you',false);later(()=>{q++;ask()},3200)}
     else{miss++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');sfx.oops();sayItem(x,lang);learnEl.innerHTML=lang==='en'?'Not that one – listen again!':`That's <span class="word">${x[lang]}</span> (${x.en}) – listen again!`;if(miss===2)H.offer()}})}
@@ -537,7 +546,7 @@ function bigStage(lang){
  const acts=W.filter(w=>w.t==='actions');const rounds=5;let round=0,seq=[],pos=0,mode='watch';
  stage.innerHTML=`<div class="spot">${buddyPic('star')}<div class="call"></div></div><div class="acts">${acts.map((a,i)=>`<button class="act" data-i="${i}">${pic(a)}<b>${a[lang]}</b></button>`).join('')}</div><div class="learn"></div><div class="row"><button class="btn ghost small rep">🔁 Watch again</button></div>`;
  const btns=[...stage.querySelectorAll('.act')],call=stage.querySelector('.call'),learnEl=stage.querySelector('.learn'),star=stage.querySelector('.spot img');
- const flash=(i)=>{const b=btns[i];b.classList.add('lit');sfx.note(i);star.className='star do-'+acts[i].id;setTimeout(()=>{b.classList.remove('lit');star.className='star'},700)};
+ const flash=(i)=>{if(lang!=='en')eng(engPair(acts[i][lang],acts[i].en));const b=btns[i];b.classList.add('lit');sfx.note(i);star.className='star do-'+acts[i].id;setTimeout(()=>{b.classList.remove('lit');star.className='star'},700)};
  async function show(){mode='watch';call.textContent='Watch me!';learnEl.textContent='';for(const i of seq){if(mode!=='watch')return;flash(i);call.textContent=acts[i][lang];await sayItem(acts[i],lang);await new Promise(r=>setTimeout(r,350))}
   mode='play';pos=0;call.textContent='Your turn!';narrate('Your turn! Copy the moves.')}
  function nextRound(){if(round>=rounds)return done();round++;seq.push(Math.floor(Math.random()*acts.length));later(show,900)}
@@ -562,7 +571,7 @@ function spell(lang,tid){
   const slots=[...stage.querySelectorAll('.slot')],tbtns=[...stage.querySelectorAll('.ltile')],learnEl=stage.querySelector('.learn');
   const nextBtn=()=>tbtns.find(b=>!b.disabled&&tiles[+b.dataset.k].c===letters[pos]);
   const place=b=>{b.disabled=true;b.classList.add('used');slots[pos].textContent=letters[pos];slots[pos].classList.add('fill');pos++;sfx.pop();
-   if(pos===letters.length){const clean=!miss&&!hl;if(clean)first++;learnWord(lang,a.id,clean);addStar(lang,'spelling',slots[0]);learnEl.innerHTML=lang==='en'?`<span class="word">${word}</span> ✔`:`<span class="word">${a[lang]}</span> = ${a.en}`;sayItem(a,lang).then(()=>praise(lang,{queue:true}));later(()=>{q++;ask()},2400)}};
+   if(pos===letters.length){const clean=!miss&&!hl;if(clean)first++;learnWord(lang,a.id,clean);addStar(lang,'spelling',slots[0]);if(lang!=='en')eng(engPair(a[lang],a.en));learnEl.innerHTML=lang==='en'?`<span class="word">${word}</span> ✔`:`<span class="word">${a[lang]}</span> = ${a.en}`;sayItem(a,lang).then(()=>praise(lang,{queue:true}));later(()=>{q++;ask()},2400)}};
   stage.querySelector('.hintB').onclick=()=>{hl++;game.hints++;if(hl===1){sayItem(a,lang,{rate:.55});learnEl.textContent=a.clue||''}else{const b=nextBtn();if(b){b.classList.add('glow');if(hl>2)place(b)}}};
   tbtns.forEach(b=>b.onclick=()=>{if(b.disabled||pos>=letters.length)return;
    if(tiles[+b.dataset.k].c===letters[pos])place(b);else{miss++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');sfx.oops();if(miss===2)dock('Need a hint? Tap 💡 Hint',{ms:3000})}})}
@@ -578,7 +587,7 @@ function memory(lang,tid){
  const els=[...stage.querySelectorAll('.mcard')],learnEl=stage.querySelector('.learn');
  els.forEach(el=>el.onclick=()=>{if(lock||el.classList.contains('up'))return;const c=cards[+el.dataset.i];el.classList.add('up');sfx.flip();sayItem(c.w,lang);open.push(el);
   if(open.length===2){tries++;lock=true;const [a,b]=open.map(e=>cards[+e.dataset.i]);
-   if(a.w===b.w&&a.k!==b.k){later(()=>{open.forEach(e=>e.classList.add('done'));open=[];lock=false;found++;stage.querySelector('.pf').textContent=found;learnWord(lang,a.w.id,true);addStar(lang,'memory',el);learnEl.innerHTML=lang==='en'?`<span class="word">${a.w.en}</span> ✔`:`<span class="word">${a.w[lang]}</span> = ${a.w.en}`;praise(lang,{queue:true});if(found===items.length)later(done,1500)},600)}
+   if(a.w===b.w&&a.k!==b.k){later(()=>{open.forEach(e=>e.classList.add('done'));open=[];lock=false;found++;stage.querySelector('.pf').textContent=found;learnWord(lang,a.w.id,true);addStar(lang,'memory',el);if(lang!=='en')eng(engPair(a.w[lang],a.w.en));learnEl.innerHTML=lang==='en'?`<span class="word">${a.w.en}</span> ✔`:`<span class="word">${a.w[lang]}</span> = ${a.w.en}`;praise(lang,{queue:true});if(found===items.length)later(done,1500)},600)}
    else later(()=>{open.forEach(e=>e.classList.remove('up'));open=[];lock=false},1300)}});
  function done(){const isNew=stamp('memory-'+lang);give('memory');results({img:'cards',title:'Memory master!',line:`You found all ${items.length} pairs in ${tries} tries!`,lang,isNew,hints:0,again:()=>go(memory,lang,tid)})}
  howTo('memory',{title:'Memory Match',img:'cards',lang,steps:['Tap two cards to turn them over','Find a picture and the word that goes with it','Listen to each word as it flips','Find all the pairs to win!']})}
@@ -586,8 +595,8 @@ function memory(lang,tid){
 /* ============ AIDAN'S NURSERY ============ */
 function nursery(lang){
  const L=LANGS[lang];setTop(`${L.flag} Aidan's Nursery`);setBg('nursery');playMusic('nursery');newGame();
- const NEEDS=[{item:'bottle',txt:'Aidan is hungry!',bub:'🍽️'},{item:'teddy',txt:'Aidan wants to play!',bub:'🎈'},{item:'bath',txt:'Aidan is all messy!',bub:'💦'}];
- const needs=shuffle(NEEDS);let k=0,lock=false;const items=shuffle(['bottle','teddy','bath','sock']);
+ const NEEDS=[{item:'food',txt:'Aidan is hungry!',bub:'🍽️'},{item:'bottle',txt:'Aidan is thirsty!',bub:'💧'},{item:'teddy',txt:'Aidan wants to play!',bub:'🎈'},{item:'bath',txt:'Aidan is all messy!',bub:'💦'}];
+ const needs=shuffle(NEEDS);let k=0,lock=false;const items=shuffle(['food','bottle','teddy','bath','sock']);
  const aid=(m)=>imgTag(`art/aidan${m?'-'+m:''}.png`,m==='sleep'?'img/sleep.webp':'img/baby-brother.webp','baby');
  stage.innerHTML=`<div class="room"><div class="aidan">${aid('')}<div class="bub"></div></div><div class="blabel">${BRO} · <span class="word">${WORD['baby-brother'][lang]}</span></div></div>
   <div class="need"></div><div class="tray">${items.map(id=>`<button class="item" data-id="${id}">${pic(WORD[id])}<small></small></button>`).join('')}</div>`;
@@ -595,9 +604,10 @@ function nursery(lang){
  const setAid=m=>{const old=aidEl().querySelector('.baby');old.outerHTML=aid(m)};
  const wiggle=cls=>{const b=aidEl().querySelector('.baby');b.classList.remove('happy','no');void b.offsetWidth;b.classList.add(cls)};
  function hearts(){for(let i=0;i<5;i++){const h=document.createElement('div');h.className='heart';h.textContent=rnd(['💛','💖','💜','⭐']);h.style.left=(30+Math.random()*40)+'%';h.style.top=(30+Math.random()*30)+'%';h.style.animationDelay=i*.12+'s';room.appendChild(h);setTimeout(()=>h.remove(),1800)}}
+ if(lang!=='en')eng(engPair(WORD['baby-brother'][lang],'baby brother'));
  function showNeed(){lock=false;const n=needs[k];bub.textContent=n.bub;setAid('');needEl.textContent=n.txt+' What does he need?';speak(n.txt+' What does he need?','en')}
  stage.querySelectorAll('.item').forEach(b=>b.onclick=()=>{if(lock)return;const id=b.dataset.id,it=WORD[id];b.querySelector('small').textContent=it[lang];
-  if(id===needs[k].item){lock=true;setAid('happy');wiggle('happy');bub.textContent='😄';sfx.giggle();hearts();learnWord(lang,id,true);addStar(lang,'nursery',b);
+  if(id===needs[k].item){lock=true;setAid('happy');wiggle('happy');bub.textContent='😄';sfx.giggle();hearts();learnWord(lang,id,true);addStar(lang,'nursery',b);if(lang!=='en')eng(engPair(it[lang],it.en));
    needEl.innerHTML=lang==='en'?`<span class="word">${it.en}</span> ✔`:`<span class="word">${it[lang]}</span> = ${it.en}`;sayItem(it,lang).then(()=>praise(lang,{queue:true}));
    later(()=>{k++;k<needs.length?showNeed():sleepy()},2600)}
   else{wiggle('no');sfx.oops();
@@ -606,10 +616,10 @@ function nursery(lang){
  function sleepy(){
   bub.textContent='🥱';needEl.textContent='Aidan is sleepy... Count the sheep!';speak('Aidan is sleepy. Tap the sheep to count them!','en');
   stage.querySelector('.tray').outerHTML=`<div class="sheep">${`<button class="sh">${uiPic('sheep')}</button>`.repeat(5)}</div>`;
-  let c=0;stage.querySelectorAll('.sh').forEach(s=>s.onclick=()=>{if(s.classList.contains('jump'))return;s.classList.add('jump');c++;sfx.boing();const N=numItem(c);sayItem(N,lang);
+  let c=0;stage.querySelectorAll('.sh').forEach(s=>s.onclick=()=>{if(s.classList.contains('jump'))return;s.classList.add('jump');c++;sfx.boing();const N=numItem(c);sayItem(N,lang);if(lang!=='en')eng(engPair(N[lang],`${c} (${N.en})`));
    needEl.innerHTML=`<span class="word">${N[lang]}</span> 🐑`;
    if(c===5)later(()=>{bub.textContent='';setAid('sleep');const z=document.createElement('div');z.className='zz';z.textContent='💤';aidEl().appendChild(z);
-    room.classList.add('night');const shp=stage.querySelector('.sheep');if(shp)shp.classList.add('gone');needEl.innerHTML=`🌙 <span class="word">${T(L.night)}</span>`;
+    room.classList.add('night');const shp=stage.querySelector('.sheep');if(shp)shp.classList.add('gone');needEl.innerHTML=`🌙 <span class="word">${T(L.night)}</span>`;if(lang!=='en')eng(engPair(T(L.night),EN(L.night)));
     sayPhrase(L.night,lang).then(()=>sfx.lullaby());addStar(lang,'nursery',room);
     later(()=>{S.counts.lullaby=(S.counts.lullaby||0)+1;save();const isNew=stamp('nursery');give('sister');if(S.counts.lullaby>=3)give('lullaby');
      results({img:'sleep',title:'Night night, Aidan!',line:`You're a super big sister, ${NAME}! 💛`,lang,isNew,again:()=>go(nursery,lang)})},7000)},900)})}
@@ -783,7 +793,7 @@ function mathsMenu(){pickLang('Maths Tests 🧮',l=>{
 function maths(lang,tid){
  const M=MATHS.find(m=>m.id===tid);setTop(`🧮 ${M.t}`);stage.style.backgroundImage='linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.4)),url(art/bg-maths.jpg),url(art/bg-england.jpg)';playMusic('maths');newGame();
  const total=10,types=MATHS.filter(m=>m.id!=='mixed').map(m=>m.id);let q=0,score=0;
- function ask(){if(q>=total)return done();const Q=makeQ(tid==='mixed'?rnd(types):tid);let miss=0,lock=false,hl=0;
+ const asked=new Set();function ask(){if(q>=total)return done();let Q,tries=0;do{Q=makeQ(tid==='mixed'?rnd(types):tid);tries++}while(asked.has(Q.html+(Q.vis||'').length)&&tries<25);asked.add(Q.html+(Q.vis||'').length);let miss=0,lock=false,hl=0;
   stage.innerHTML=`${dots(q,total)}<div class="mq"><div class="mqt"><button class="ibtn say">🔊</button><div>${Q.html}</div><button class="ibtn hintB">💡</button></div>${Q.vis||''}<div class="aid"></div></div>
    <div class="choices n${Q.opts.length} mopts">${Q.opts.map((v,i)=>`<button class="choice mo" data-i="${i}">${typeof v==='number'?`<b>${v}</b>`:`<b class="sw2">${v}</b>`}<small></small></button>`).join('')}</div><div class="learn"></div>`;
   const s=()=>speak(Q.say,'en');stage.querySelector('.say').onclick=s;s();
