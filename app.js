@@ -465,7 +465,7 @@ const GEN={farm:farmQ,market:marketQ,safari:safariQ,harbour:harbourQ,treasure:tr
 
 /* ============ AIDAN'S HOUSE (mini-game) ============ */
 function clockSvg(h,m=0){const ha=((h%12)+m/60)*30,ma=m*6;
- return `<svg viewBox="0 0 100 100" class="clock"><circle cx="50" cy="50" r="45" fill="#fff" stroke="#2b2150" stroke-width="4"/>${Array.from({length:12},(_,i)=>{const a=(i+1)*30*Math.PI/180;return `<text x="${50+35*Math.sin(a)}" y="${54+35*-Math.cos(a)}" font-size="11" text-anchor="middle" font-weight="700" fill="#2b2150">${i+1}</text>`}).join('')}
+ return `<svg viewBox="0 0 100 100" class="clock"><circle cx="50" cy="50" r="45" fill="#fff" stroke="#2b2150" stroke-width="4"/>${Array.from({length:12},(_,i)=>{const a=(i+1)*30*Math.PI/180;return `<text x="${50+35*Math.sin(a)}" y="${54+35*-Math.cos(a)}" font-size="13" text-anchor="middle" font-weight="800" fill="#2b2150">${i+1}</text>`}).join('')}
  <line x1="50" y1="50" x2="${50+22*Math.sin(ha*Math.PI/180)}" y2="${50-22*Math.cos(ha*Math.PI/180)}" stroke="#e53935" stroke-width="6" stroke-linecap="round"/><line x1="50" y1="50" x2="${50+34*Math.sin(ma*Math.PI/180)}" y2="${50-34*Math.cos(ma*Math.PI/180)}" stroke="#1e88e5" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#2b2150"/></svg>`}
 const timeName=(h,m)=>m?`half past ${h}`:`${h} o'clock`;
 function homeGame(lvl){

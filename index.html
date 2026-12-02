@@ -14,6 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--vw:1vw;--vh:1vh}
+button{padding:0;-webkit-appearance:none;appearance:none}
 :root{--ink:#2b2150;--pur:#6C5CE7;--pink:#ff6fa8;--yel:#ffd54f;--grn:#43a047}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;font-family:'Baloo 2','Nunito',ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#a1c4fd,#fbc2eb);user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -686,6 +687,9 @@ button,.bal,.gcard,.opt,.tile2,.sh{-webkit-touch-callout:none;-webkit-user-selec
  .giftB .gimg{width:84px;height:84px}
  .star{width:200px;height:200px}
 }
+.ibtn>img,.ibtn>span{display:block;margin:auto}
+.item.clk .clock{width:clamp(84px,calc(22*var(--vw)),120px);height:clamp(84px,calc(22*var(--vw)),120px);flex:none}
+@media (min-width:700px) and (min-height:700px){.item.clk{width:190px!important}.item.clk .clock{width:160px;height:160px}}
 </style>
 </head>
 <body>
