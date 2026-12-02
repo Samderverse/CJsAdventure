@@ -277,11 +277,13 @@ const CREDITS=[
  '3D pictures: Microsoft Fluent Emoji (MIT licence)',
  'Music: “Happy Background Music” by MrSnooze',
  'Sound effects: made in code for this game',
- 'Flags: flag-icons by Panayiotis Lipiridis (MIT licence)'
+ 'Flags: flag-icons by Panayiotis Lipiridis (MIT licence)',
+ 'Globe: Natural Earth map data (public domain) drawn with d3-geo by Mike Bostock (ISC licence)',
+ 'Font: Andika by SIL International (Open Font Licence)'
 ];
 
 /* ---------- FLAG QUIZ ---------- t: 1 easy, 2 medium, 3 hard · lang: a language she's learning */
-const CONTINENTS={europe:{t:'Europe',e:'🏰'},americas:{t:'The Americas',e:'🗽'},asia:{t:'Asia',e:'🏯'},africa:{t:'Africa',e:'🦒'},oceania:{t:'Oceania',e:'🦘'}};
+const CONTINENTS={europe:{t:'Europe',e:'🏰'},namerica:{t:'North America',e:'🗽'},samerica:{t:'South America',e:'🦙'},asia:{t:'Asia',e:'🏯'},africa:{t:'Africa',e:'🦒'},oceania:{t:'Oceania',e:'🦘'}};
 const COUNTRIES=[
  {c:'gb',n:'United Kingdom',cap:'London',ct:'europe',t:1,lang:'en'},
  {c:'gb-eng',n:'England',cap:'London',ct:'europe',t:1,lang:'en',fact:'England is where you live – it has a red cross on a white flag!'},
@@ -311,16 +313,29 @@ const COUNTRIES=[
  {c:'mc',n:'Monaco',cap:'Monaco',ct:'europe',t:3,lang:'fr'},
  {c:'cz',n:'Czechia',cap:'Prague',ct:'europe',t:3},
  {c:'hu',n:'Hungary',cap:'Budapest',ct:'europe',t:3},
- {c:'us',n:'United States',cap:'Washington, D.C.',ct:'americas',t:1,lang:'en',fact:'The USA flag has 50 stars – one for each state!'},
- {c:'ca',n:'Canada',cap:'Ottawa',ct:'americas',t:1,lang:'fr',fact:'Canada has a maple leaf on its flag, and people there speak English and French!'},
- {c:'mx',n:'Mexico',cap:'Mexico City',ct:'americas',t:1,lang:'es'},
- {c:'br',n:'Brazil',cap:'Brasília',ct:'americas',t:1,fact:'Brazil has the biggest rainforest in the world – the Amazon!'},
- {c:'ar',n:'Argentina',cap:'Buenos Aires',ct:'americas',t:2,lang:'es'},
- {c:'pe',n:'Peru',cap:'Lima',ct:'americas',t:2,lang:'es'},
- {c:'jm',n:'Jamaica',cap:'Kingston',ct:'americas',t:2,lang:'en'},
- {c:'cl',n:'Chile',cap:'Santiago',ct:'americas',t:3,lang:'es'},
- {c:'co',n:'Colombia',cap:'Bogotá',ct:'americas',t:3,lang:'es'},
- {c:'cu',n:'Cuba',cap:'Havana',ct:'americas',t:3,lang:'es'},
+ {c:'us',n:'United States',cap:'Washington, D.C.',ct:'namerica',t:1,lang:'en',fact:'The USA flag has 50 stars – one for each state!'},
+ {c:'ca',n:'Canada',cap:'Ottawa',ct:'namerica',t:1,lang:'fr',fact:'Canada has a maple leaf on its flag, and people there speak English and French!'},
+ {c:'mx',n:'Mexico',cap:'Mexico City',ct:'namerica',t:1,lang:'es'},
+ {c:'br',n:'Brazil',cap:'Brasília',ct:'samerica',t:1,fact:'Brazil has the biggest rainforest in the world – the Amazon!'},
+ {c:'ar',n:'Argentina',cap:'Buenos Aires',ct:'samerica',t:2,lang:'es'},
+ {c:'pe',n:'Peru',cap:'Lima',ct:'samerica',t:2,lang:'es'},
+ {c:'jm',n:'Jamaica',cap:'Kingston',ct:'namerica',t:2,lang:'en'},
+ {c:'cl',n:'Chile',cap:'Santiago',ct:'samerica',t:3,lang:'es'},
+ {c:'co',n:'Colombia',cap:'Bogotá',ct:'samerica',t:3,lang:'es'},
+ {c:'cu',n:'Cuba',cap:'Havana',ct:'namerica',t:3,lang:'es'},
+ {c:'cr',n:'Costa Rica',cap:'San José',ct:'namerica',t:3,lang:'es',fact:'Costa Rica is full of rainforests, sloths and noisy howler monkeys!'},
+ {c:'pa',n:'Panama',cap:'Panama City',ct:'namerica',t:3,lang:'es',fact:'Ships use the Panama Canal as a shortcut between two oceans!'},
+ {c:'bs',n:'The Bahamas',cap:'Nassau',ct:'namerica',t:3,lang:'en',fact:'The Bahamas has about 700 islands, and some beaches have pink sand!'},
+ {c:'gt',n:'Guatemala',cap:'Guatemala City',ct:'namerica',t:3,lang:'es'},
+ {c:'ve',n:'Venezuela',cap:'Caracas',ct:'samerica',t:3,lang:'es',fact:'Venezuela has the tallest waterfall in the world, Angel Falls!'},
+ {c:'ec',n:'Ecuador',cap:'Quito',ct:'samerica',t:3,lang:'es',fact:'Giant tortoises live on Ecuador\'s Galápagos Islands!'},
+ {c:'uy',n:'Uruguay',cap:'Montevideo',ct:'samerica',t:3,lang:'es'},
+ {c:'bo',n:'Bolivia',cap:'Sucre',ct:'samerica',t:3,lang:'es',fact:'Bolivia has a huge salt flat that looks like a giant mirror when it rains!'},
+ {c:'py',n:'Paraguay',cap:'Asunción',ct:'samerica',t:3,lang:'es'},
+ {c:'vu',n:'Vanuatu',cap:'Port Vila',ct:'oceania',t:3,lang:'en',fact:'Vanuatu has a post office under the sea!'},
+ {c:'sb',n:'Solomon Islands',cap:'Honiara',ct:'oceania',t:3,lang:'en'},
+ {c:'ws',n:'Samoa',cap:'Apia',ct:'oceania',t:3,lang:'en'},
+ {c:'to',n:'Tonga',cap:'Nukuʻalofa',ct:'oceania',t:3,lang:'en',fact:'Humpback whales visit Tonga to have their babies!'},
  {c:'jp',n:'Japan',cap:'Tokyo',ct:'asia',t:1,fact:'Japan’s flag is a red sun!'},
  {c:'cn',n:'China',cap:'Beijing',ct:'asia',t:1,fact:'China has the Great Wall – it’s super long!'},
  {c:'in',n:'India',cap:'New Delhi',ct:'asia',t:1},
@@ -426,7 +441,7 @@ const BADGES=[
 const IMG_FILES=["king","queen","chair","ear","watch","bridge","night","snow","boy","girl","bird","shirt","thumb","mouth","cloud","abc", "ant", "apple", "b-koala", "b-panda", "b-unicorn", "baby-brother", "ball", "balloon", "banana", "bat", "bath", "bear", "bed", "bee", "bell", "bin", "boat", "bone", "book", "bottle", "box", "bread", "bug", "bulb", "bus", "butterfly", "cake", "car", "cards", "cartwheel", "cat", "cheese", "chick", "chicken", "chips", "clap", "clock", "coffee", "coin", "corn", "cow", "crab", "crocodile", "croissant", "cup", "cupcake", "dad", "dance", "dinosaur", "dog", "dolphin", "drum", "duck", "eagle", "egg", "elephant", "fan", "fish", "food", "fork", "fox", "frog", "gift", "giraffe", "globe", "goat", "goodbye", "grandad", "grandma", "hand", "hat", "heart", "hello", "hen", "horse", "house", "hut", "ice-cream", "jump", "key", "kite", "ladybird", "lamp", "learn", "leg", "light", "lion", "lizard", "log", "map", "medal", "microscope", "milk", "monkey", "moon", "mouse", "mug", "mum", "music", "nest", "net", "no", "octopus", "owl", "palette", "parrot", "passport", "pen", "penguin", "pig", "pin", "please", "rabbit", "rain", "rat", "ring", "rock", "shark", "sheep", "shell", "ship", "sing", "sister", "sleep", "snail", "snake", "sock", "sparkles", "spider", "spin", "spoon", "star", "sun", "swan", "teddy", "tent", "thank-you", "theatre", "tiger", "train", "tree", "trophy", "tropical-fish", "turtle", "van", "water", "wave", "web", "whale", "yes", "zebra"];
 
 /* every flag in flags/ (loaded on the start screen) */
-const FLAG_FILES=["ar", "at", "au", "be", "br", "ca", "ch", "ci", "cl", "cm", "cn", "co", "cu", "cz", "de", "dk", "eg", "es", "et", "fi", "fj", "fr", "gb", "gb-eng", "gb-sct", "gb-wls", "gh", "gr", "hr", "hu", "id", "ie", "in", "is", "it", "jm", "jp", "ke", "kr", "lu", "ma", "mc", "mx", "ng", "nl", "no", "np", "nz", "pe", "pg", "ph", "pk", "pl", "pt", "ro", "sa", "se", "sn", "td", "th", "tr", "tz", "ua", "us", "vn", "za"];
+const FLAG_FILES=["bo","bs","cr","ec","gt","pa","py","sb","to","uy","ve","vu","ws","ar", "at", "au", "be", "br", "ca", "ch", "ci", "cl", "cm", "cn", "co", "cu", "cz", "de", "dk", "eg", "es", "et", "fi", "fj", "fr", "gb", "gb-eng", "gb-sct", "gb-wls", "gh", "gr", "hr", "hu", "id", "ie", "in", "is", "it", "jm", "jp", "ke", "kr", "lu", "ma", "mc", "mx", "ng", "nl", "no", "np", "nz", "pe", "pg", "ph", "pk", "pl", "pt", "ro", "sa", "se", "sn", "td", "th", "tr", "tz", "ua", "us", "vn", "za"];
 
 /* Trampoline Park sounds, following Read Write Inc. (Set 1 special friends, Set 2 sounds, then trigraphs) */
 const TRAMP={

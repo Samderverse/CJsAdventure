@@ -290,7 +290,7 @@ function mapScreen(){
   <div class="node art" style="left:50%;top:${top+n*gap}px"><button class="thumb artroom">${uiPic('palette','nic')}</button><b>Art Room</b></div>
   ${S.prog.home?'':`<div class="startHere" style="left:${pos[0].x}%;top:${pos[0].y-78}px">Start here! ⬇</div>`}
  </div>${S.buddy&&S.gift!==dayKey()&&giftPool().length?`<button class="giftB" id="giftB" aria-label="Surprise">${uiPic('gift','gimg')}</button>`:''}<button class="playB" id="playB">▶ Play<small>${PLACES[next].t}</small></button><div class="hubfoot"><button class="gear" id="gear">⚙️ Grown-ups: press and hold</button></div>`;
- const playPlace=(i,l)=>{const p=PLACES[i];if(p.id==='cafe'&&placeOpen(i)){sfx.tap();return go(cafeDoor)}if(!placeOpen(i)){sfx.oops();const nd=stage.querySelector(`.node[data-i="${i}"]`);nd.classList.remove('wrong');void nd.offsetWidth;nd.classList.add('wrong');return}
+ const playPlace=(i,l)=>{const p=PLACES[i];if(p.id==='cafe'&&placeOpen(i)){sfx.tap();return go(cafeDoor)}if(p.id==='harbour'&&placeOpen(i)&&hasGlobe()&&l==null){sfx.tap();return go(harbourHub)}if(!placeOpen(i)){sfx.oops();const nd=stage.querySelector(`.node[data-i="${i}"]`);nd.classList.remove('wrong');void nd.offsetWidth;nd.classList.add('wrong');return}
   if(l==null){const pr=prog(p.id);l=pr.findIndex(s=>!s);if(l<0)l=pr.lastIndexOf(Math.min(...pr));}
   if(!levelOpen(p.id,l)){sfx.oops();return}
   sfx.tap();go(playStop,p.id,l)};
@@ -310,21 +310,22 @@ function mapScreen(){
 /* ============ A STOP: 6 challenges or a mini-game ============ */
 let stop=null;
 function playStop(pid,lvl,lang){
- const P=PLACE[pid];stop={pid,lvl,miss:0,words:[],lang:lang||S.cafeLang||'fr'};setBg(pid==='cafe'?LANGS[stop.lang].bg:P.bg);
+ const P=PLACE[pid];stop={pid,lvl,miss:0,words:[],lang:pid==='cafe'?(lang||S.cafeLang||'fr'):(S.cafeLang||'fr'),cont:pid==='harbour'?lang||null:null};setBg(pid==='cafe'?LANGS[stop.lang].bg:P.bg);
  if(P.mini)return ({home:homeGame,bounce:bounceGame,stage:stageGame,guess:guessGame})[pid](lvl);
  const total=6;let q=0;const G=GEN[pid](lvl);
  function next(){if(q>=total)return finishStop();const C=G(q);C.sk=C.sk||LT;showChallenge(C,q,total,()=>{q++;next()})}
  next()}
-function topFor(q,total){const P=PLACE[stop.pid];setTop(`${stop.pid==='cafe'?LANGS[stop.lang].flag+' ':''}${P.t} · ${stop.lvl+1}`,{dots:dots(q,total)})}
+function topFor(q,total){const P=PLACE[stop.pid];setTop(`${stop.pid==='cafe'?LANGS[stop.lang].flag+' ':''}${stop.cont?CONT_NAME[stop.cont]:P.t} · ${stop.lvl+1}`,{dots:dots(q,total)})}
 
 /* the one screen every question uses */
 function showChallenge(C,q,total,done){
  topFor(q,total);let miss=0,hl=0,lock=false;
  if(C.type==='build')return buildChallenge(C,q,total,done);
  stage.innerHTML=`<div class="ch"><div class="ask"><button class="ibtn say" aria-label="Hear it">🔊</button><div class="qt">${C.text}</div><button class="hint" aria-label="Hint">💡</button></div>${C.vis?`<div class="vis">${C.vis}</div>`:''}
-  <div class="opts c${C.cols||Math.min(C.opts.length,C.wide?2:4)} ${C.wide?'wide':''}">${C.opts.map((o,i)=>`<button class="opt ${o.cls||''}" data-i="${i}">${o.h}</button>`).join('')}</div>
+  <div class="opts c${C.cols||Math.min(C.opts.length,C.wide?2:4)} ${C.wide?'wide':''}">${C.opts.map((o,i)=>`<button class="opt ${o.cls||''}" data-i="${i}"${o.style?` style="${o.style}"`:''}>${o.h}</button>`).join('')}</div>
   <div class="fb"></div></div>`;
  const s=()=>C.sayFn?C.sayFn():say(C.say||stripTags(C.text));stage.querySelector('.say').onclick=s;if(C.auto!==false&&S.voice!==false)s();
+ if(C.mount)C.mount(stage,k=>{const i=C.optKeys.indexOf(k);const b=stage.querySelectorAll('.opt')[i];if(b&&!b.disabled)b.click()});
  const pk=stage.querySelector('.peek');if(pk)pk.onclick=e=>{e.stopPropagation();sfx.tap();pk.remove();stage.querySelector('.oen').classList.remove('hide')};
  const helper=document.createElement('div');helper.className='helper';helper.innerHTML=buddyPic('hb');stage.appendChild(helper);
  const mood=c=>{helper.classList.remove('yay','hmm','point');void helper.offsetWidth;helper.classList.add(c)};
@@ -333,7 +334,8 @@ function showChallenge(C,q,total,done){
  hb.onclick=()=>{hl++;sfx.tap();if(hl===1){const w=btns.filter((b,i)=>i!==ci&&!b.disabled);if(w.length>1){const x=rnd(w);x.classList.add('faded');x.disabled=true}else{btns[ci].classList.add('glow');hb.disabled=true}}else{btns[ci].classList.add('glow');hb.disabled=true}};
  btns.forEach((b,i)=>b.onclick=()=>{if(lock||b.disabled)return;
   if(i===ci){lock=true;clearTimeout(idle);mood('yay');b.classList.add('right');sfx.ding();if(C.onRight)C.onRight();record(C.sk,C.key,miss+hl===0);stop.miss+=Math.min(2,miss+hl);if(C.word)stop.words.push(C.word);
-   if(C.after){fbEl.innerHTML=`<span class="fbt">✓ ${C.after}</span><button class="btn ok nextB">Next ➜</button>`;fbEl.classList.add('show');const nb=fbEl.querySelector('.nextB');nb.onclick=()=>{nb.disabled=true;sfx.tap();done()}}
+   if(C.after){fbEl.innerHTML=`<span class="fbt">✓ ${C.after}</span>${C.where&&hasGlobe()&&countryAt(C.where)&&!C.mount?'<div class="whereBox"><div class="globeBox mini"></div><small>Here it is!</small></div>':''}<button class="btn ok nextB">Next ➜</button>`;fbEl.classList.add('show');
+   const wb=fbEl.querySelector('.whereBox .globeBox');if(wb){const g=makeGlobe(wb,{size:180,spin:false,interactive:false,labels:false,zoom:1.9});g.show(C.where)}const nb=fbEl.querySelector('.nextB');nb.onclick=()=>{nb.disabled=true;sfx.tap();done()}}
    else{fbEl.innerHTML='<span class="fbt">✓</span>';fbEl.classList.add('show');later(done,1100)}
    if(C.afterFn)C.afterFn();else if(C.afterSay)autoSay(C.afterSay)}
   else{miss++;mood('hmm');b.disabled=true;b.classList.add('wrong','faded');sfx.oops();if(miss===2)hb.classList.add('pulse')}})}
@@ -430,13 +432,18 @@ function safariQ(lvl){
 const flagImg=(c,cls='flg')=>`<img class="${cls}" src="flags/${c}.svg" alt="" draggable="false">`;
 function harbourQ(lvl){
  const plans=[mixPlan('ukflag',['capital','ukflag','capcountry','capital','ukflag']),mixPlan('flag',['name','flag','continent','name','flag']),mixPlan('continent',['flag','name','continent','flag','name'])][lvl];
- const ukF=UK.filter(u=>u.c),dU=deck(ukF),dC=deck(UK),pool=lvl===1?COUNTRIES.filter(c=>c.t===1):COUNTRIES.filter(c=>c.t<=2),dW=deck(pool);
+ const cont=stop.cont;if(cont&&lvl===1)plans.forEach((t,i)=>{if(t==='continent')plans[i]=i%2?'name':'flag'});
+ const ukF=UK.filter(u=>u.c),dU=deck(ukF),dC=deck(UK),pool=cont?COUNTRIES.filter(c=>c.ct===cont&&!c.c.startsWith('gb-')):lvl===1?COUNTRIES.filter(c=>c.t===1):COUNTRIES.filter(c=>c.t<=2),dW=deck(pool);
  return q=>{const t=plans[q];LT=t;
-  if(t==='ukflag'){const a=dU();return{text:`Which flag is <span class="big">${a.n}</span>?`,say:`Which flag is ${a.n}?`,opts:shuffle([a,...others(ukF.concat([{c:'gb',n:'United Kingdom'}]),a,2)]).map(x=>({h:flagImg(x.c),ok:x===a})),cols:3,after:`The capital of ${a.n} is ${a.cap}.`}}
+  if(t==='ukflag'){const a=dU();return{text:`Which flag is <span class="big">${a.n}</span>?`,say:`Which flag is ${a.n}?`,opts:shuffle([a,...others(ukF.concat([{c:'gb',n:'United Kingdom'}]),a,2)]).map(x=>({h:flagImg(x.c),ok:x===a})),cols:3,after:`The capital of ${a.n} is ${a.cap}.`,where:a.c}}
   if(t==='capital'){const a=dC();return{text:`What is the capital city of <b>${a.n}</b>?`,say:`What is the capital city of ${a.n}?`,opts:shuffle([a,...others(UK,a,2)]).map(x=>txtOpt(x.cap,x===a)),wide:1}}
   if(t==='capcountry'){const a=dC();return{text:`<b>${a.cap}</b> is the capital of…`,say:`${a.cap} is the capital of which country?`,opts:shuffle([a,...others(UK,a,2)]).map(x=>txtOpt(x.n,x===a)),wide:1}}
-  if(t==='flag'){const a=dW();return{text:`Which flag is <span class="big">${a.n}</span>?`,say:`Which flag is ${a.n}?`,opts:shuffle([a,...others(pool,a,lvl===2?3:2)]).map(x=>({h:flagImg(x.c),ok:x===a})),cols:2,after:a.fact||`The capital of ${a.n} is ${a.cap}.`}}
-  if(t==='name'){const a=dW();return{text:'Which country has this flag?',vis:flagImg(a.c,'flg big'),opts:shuffle([a,...others(pool,a,2)]).map(x=>txtOpt(x.n,x===a)),wide:1,after:a.fact||`The capital of ${a.n} is ${a.cap}.`}}
+  if(t==='flag'){const a=dW();return{text:`Which flag is <span class="big">${a.n}</span>?`,say:`Which flag is ${a.n}?`,opts:shuffle([a,...others(pool,a,lvl===2?3:2)]).map(x=>({h:flagImg(x.c),ok:x===a})),cols:lvl===2?2:3,after:a.fact||`The capital of ${a.n} is ${a.cap}.`,where:a.c}}
+  if(t==='name'){const a=dW();return{text:'Which country has this flag?',vis:flagImg(a.c,'flg big'),opts:shuffle([a,...others(pool,a,2)]).map(x=>txtOpt(x.n,x===a)),wide:1,after:a.fact||`The capital of ${a.n} is ${a.cap}.`,where:a.c}}
+  if(t==='continent'&&hasGlobe()){const a=dW(),ks=Object.keys(CONTINENTS);
+   return{text:`Which continent is <b>${a.n}</b> in? Tap it on the globe!`,say:`Which continent is ${a.n} in? Tap it on the globe!`,vis:`<div class="qglobe">${flagImg(a.c,'flg mid')}<div class="globeBox small"></div></div>`,
+    opts:ks.map(k=>({h:`<span class="ot">${CONTINENTS[k].t}</span>`,ok:k===a.ct,cls:'txt cont',style:`--c:${CONT_COL[k]}`})),cols:3,optKeys:ks,after:`${a.n} is in ${CONT_NAME[a.ct]}.`,where:a.c,
+    mount:(root,choose)=>{const g=makeGlobe(root.querySelector('.globeBox'),{size:240,spin:true,onContinent:k=>choose(k)});g.rotateTo([20,20],1)}}}
   if(t==='continent'){const a=dW();const ks=Object.keys(CONTINENTS);const opts=shuffle([a.ct,...others(ks,a.ct,2)]);return{text:`Which continent is <b>${a.n}</b> in?`,say:`Which continent is ${a.n} in?`,vis:flagImg(a.c,'flg mid'),opts:opts.map(k=>txtOpt(`${CONTINENTS[k].e} ${CONTINENTS[k].t}`,k===a.ct)),wide:1}}}}
 
 /* Treasure Island: a bit of everything + shapes and counting patterns */
@@ -597,13 +604,75 @@ function finishStop(){inPlay=false;
  const bonus=pid==='cafe'?'':bonusWords(P);
  setTop(P.t);stage.className='';setBg(P.bg);
  stage.innerHTML=`<div class="results"><div class="bigstars">${[1,2,3].map(i=>`<span class="${i<=stars?'on':''}" style="animation-delay:${i*.25}s">★</span>`).join('')}</div>
-  <h1>${stars===3?'Amazing!':stars===2?'Well done!':'Good try!'}</h1><p class="lead">${P.t}${pid==='cafe'?' · '+LANGS[stop.lang].en:''} · Level ${lvl+1}</p>
+  <h1>${stars===3?'Amazing!':stars===2?'Well done!':'Good try!'}</h1><p class="lead">${P.t}${pid==='cafe'?' · '+LANGS[stop.lang].en:''}${stop.cont?' · '+CONT_NAME[stop.cont]:''} · Level ${lvl+1}</p>
   <div class="chips">${chips.join('')}</div>${bonus}
   <div class="row"><button class="btn ghost again">🔁 Again</button><button class="btn ok mapb">🗺️ Map</button></div></div>`;
  confetti(stars*15);sfx.fanfare();autoSay(`${stars===3?'Amazing':'Well done'}, ${NAME}!`);
- stage.querySelector('.again').onclick=()=>{sfx.tap();go(playStop,pid,lvl,stop.lang)};
+ stage.querySelector('.again').onclick=()=>{sfx.tap();go(playStop,pid,lvl,pid==='harbour'?stop.cont:stop.lang)};
  stage.querySelector('.mapb').onclick=()=>{sfx.tap();go(mapScreen)};
  stage.querySelectorAll('.bw').forEach(b=>b.onclick=()=>{const it=b._it||(b._it=bonusItem(b.dataset.id));sayItem(it,S.bonus)})}
+
+/* ============ THE GLOBE (drag to spin, tap a country or continent) ============ */
+const CONT_COL={europe:'#4c6ef5',asia:'#f59f00',africa:'#e8590c',namerica:'#2f9e44',samerica:'#d6336c',oceania:'#9c36b5',antarctica:'#e9ecef'};
+const CONT_NAME={...Object.fromEntries(Object.entries(CONTINENTS).map(([k,v])=>[k,v.t])),antarctica:'Antarctica'};
+const CONT_AT={europe:[15,50],asia:[90,40],africa:[20,5],namerica:[-100,45],samerica:[-60,-15],oceania:[140,-25],antarctica:[0,-85]};
+const hasGlobe=()=>typeof d3g!=='undefined'&&typeof GEO!=='undefined';
+const countryAt=c=>GEO_CEN[c]||GEO_CEN[c.split('-')[0]];
+function makeGlobe(host,o={}){
+ const size=o.size||320,NS='http://www.w3.org/2000/svg',R=size/2-4;
+ const Z=o.zoom||1,proj=d3g.geoOrthographic().scale(R*Z).translate([size/2,size/2]).clipAngle(90).precision(.6),path=d3g.geoPath(proj),grat=d3g.geoGraticule10();
+ let rot=o.rot||[-10,-30,0],vx=0,vy=0,drag=null,lastUse=0,anim=null,focusK=null,hiA=null,pinAt=null,dirty=true,raf=0,alive=true;
+ host.innerHTML=`<svg class="globe" viewBox="0 0 ${size} ${size}" role="img" aria-label="Globe"><defs><radialGradient id="gsea${size}" cx="38%" cy="32%"><stop offset="0" stop-color="#a9ddff"/><stop offset="1" stop-color="#2f7fd0"/></radialGradient><radialGradient id="gsh${size}" cx="32%" cy="26%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+  <clipPath id="gcp${size}"><circle cx="${size/2}" cy="${size/2}" r="${R}"/></clipPath><g clip-path="url(#gcp${size})"><circle cx="${size/2}" cy="${size/2}" r="${R}" fill="url(#gsea${size})"/><path class="sea" fill="url(#gsea${size})"/><path class="grat"/><g class="lands"></g><g class="pin"></g><g class="labels"></g></g><circle cx="${size/2}" cy="${size/2}" r="${R}" fill="url(#gsh${size})" pointer-events="none"/></svg>`;
+ const svg=host.querySelector('svg'),lands=svg.querySelector('.lands'),pinG=svg.querySelector('.pin'),labG=svg.querySelector('.labels');
+ const els=GEO.map(f=>{const p=document.createElementNS(NS,'path');p.dataset.a=f.a;p.dataset.k=f.k;lands.appendChild(p);return p});
+ function colour(){GEO.forEach((f,i)=>{const e=els[i];let c=CONT_COL[f.k];e.setAttribute('fill',f.a===hiA?'#ffe066':c);e.setAttribute('opacity',focusK&&f.k!==focusK&&f.a!==hiA?.35:1);e.classList.toggle('hi',f.a===hiA)})}
+ function draw(){proj.rotate(rot);svg.querySelector('.sea').setAttribute('d',path({type:'Sphere'}));svg.querySelector('.grat').setAttribute('d',path(grat));
+  GEO.forEach((f,i)=>els[i].setAttribute('d',path(f.g)||''));
+  const ctr=[-rot[0],-rot[1]];pinG.innerHTML='';
+  if(pinAt&&d3g.geoDistance(pinAt,ctr)<1.45){const [x,y]=proj(pinAt);pinG.innerHTML=`<circle class="pulse" cx="${x}" cy="${y}" r="9"/><circle class="dot" cx="${x}" cy="${y}" r="5.5"/>`}
+  labG.innerHTML=o.labels===false?'':Object.entries(CONT_AT).filter(([k])=>k!=='antarctica').map(([k,ll])=>{if(d3g.geoDistance(ll,ctr)>1.15)return '';const [x,y]=proj(ll);return `<text x="${x}" y="${y}" class="clab${focusK===k?' on':''}">${CONT_NAME[k]}</text>`}).join('')}
+ function loop(t){if(!alive)return;if(!document.body.contains(svg)){alive=false;return}
+  if(anim){const p=Math.min(1,(t-anim.t0)/anim.ms),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;rot=[anim.a[0]+(anim.b[0]-anim.a[0])*e,anim.a[1]+(anim.b[1]-anim.a[1])*e,0];dirty=true;if(p>=1){anim=null}}
+  else if(!drag){if(Math.abs(vx)>.02||Math.abs(vy)>.02){rot[0]+=vx;rot[1]=Math.max(-75,Math.min(75,rot[1]+vy));vx*=.93;vy*=.93;dirty=true}
+   else if(o.spin!==false&&t-lastUse>2500){rot[0]+=.12;dirty=true}}
+  if(dirty){draw();dirty=false}raf=requestAnimationFrame(loop)}
+ if(o.interactive!==false){svg.style.touchAction='none';
+  svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:0,t:performance.now()};vx=vy=0;anim=null;lastUse=performance.now()});
+  svg.addEventListener('pointermove',e=>{if(!drag)return;const sc=svg.getBoundingClientRect().width/size,k=75/(R*sc),dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);
+   drag.x=e.clientX;drag.y=e.clientY;rot[0]+=dx*k;rot[1]=Math.max(-75,Math.min(75,rot[1]-dy*k));vx=dx*k;vy=-dy*k;dirty=true;lastUse=performance.now()});
+  const up=e=>{if(!drag)return;const d=drag;drag=null;lastUse=performance.now();
+   if(d.moved<10){vx=vy=0;const el=document.elementFromPoint(e.clientX,e.clientY);const f=el&&el.dataset&&el.dataset.a?GEO.find(g=>g.a===el.dataset.a):null;
+    if(f){if(o.onCountry)o.onCountry(f);if(o.onContinent)o.onContinent(f.k,f)}else if(o.onSea)o.onSea()}};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',()=>{drag=null})}
+ colour();raf=requestAnimationFrame(loop);
+ const api={
+  rotateTo(ll,ms=1100){const b=[-ll[0],Math.max(-60,Math.min(60,-ll[1])),0];let a0=rot[0];while(b[0]-a0>180)a0+=360;while(b[0]-a0<-180)a0-=360;anim={a:[a0,rot[1]],b,ms,t0:performance.now()};vx=vy=0;lastUse=performance.now()+ms},
+  focus(k){focusK=k;colour();dirty=true;if(k&&CONT_AT[k])api.rotateTo(CONT_AT[k])},
+  show(code){const a2=code?code.split('-')[0]:null;hiA=a2;pinAt=code?countryAt(code):null;colour();dirty=true;if(pinAt)api.rotateTo(pinAt,1400)},
+  stop(){alive=false;cancelAnimationFrame(raf)}};
+ cleanups.push(()=>api.stop());return api}
+
+/* The Harbour: a globe to spin, then three ways to play */
+function harbourHub(){
+ setTop('The Harbour');stage.className='';setBg('sea');const pr=prog('harbour'),P=PLACE.harbour;
+ const lvBtn=(l,e,t,d)=>`<button class="hlv ${levelOpen('harbour',l)?'':'off'}" data-l="${l}"><span class="he">${e}</span><b>${t}</b><small>${d}</small><span class="hs">${pr[l]?'★'.repeat(pr[l]):'☆'}</span></button>`;
+ stage.innerHTML=`<div class="hub"><div class="globeBox"></div><div class="ginfo">🌍 Spin the globe with your finger! Tap a country to find out its name.</div>
+  <div class="cchips">${Object.keys(CONTINENTS).map(k=>`<button class="cchip" data-k="${k}" style="--c:${CONT_COL[k]}">${CONTINENTS[k].t}</button>`).join('')}</div>
+  <div class="hlevels">${lvBtn(0,'🏠','UK and Ireland','Home flags')}${lvBtn(1,'🌍','Pick a continent','Flags from one place')}${lvBtn(2,'✈️','Round the world','Flags and continents')}</div></div>`;
+ const info=stage.querySelector('.ginfo'),chips=stage.querySelector('.cchips');let picking=false;
+ const playCont=k=>{if(!levelOpen('harbour',1)){sfx.oops();info.textContent='Finish UK and Ireland first, then you can pick a continent!';return}if(k==='antarctica'){info.innerHTML='🐧 Antarctica has no countries, just ice and penguins! Pick another.';say('Antarctica has no countries, just ice and penguins!');return}
+  sfx.ding();G.focus(k);info.innerHTML=`<b style="color:${CONT_COL[k]}">${CONT_NAME[k]}</b>! Let's go…`;say(`${CONT_NAME[k]}! Let's go!`);later(()=>go(playStop,'harbour',1,k),1300)};
+ const G=makeGlobe(stage.querySelector('.globeBox'),{size:340,
+  onCountry:f=>{if(picking)return playCont(f.k);sfx.tap();G.show(f.a);const C=COUNTRIES.find(c=>c.c===f.a),nm=C?C.n:f.n,fl=FLAG_FILES.includes(f.a)?flagImg(f.a,'flg tiny'):'';
+   info.innerHTML=`${fl}<span><b>${nm}</b> <small>is in <b style="color:${CONT_COL[f.k]}">${CONT_NAME[f.k]}</b></small></span>`;say(nm)}});
+ G.rotateTo([-3,50],1);
+ chips.querySelectorAll('.cchip').forEach(b=>b.onclick=()=>playCont(b.dataset.k));
+ stage.querySelectorAll('.hlv').forEach(b=>b.onclick=()=>{const l=+b.dataset.l;if(b.classList.contains('off')){sfx.oops();b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);info.textContent='Finish the level before first!';return}
+  sfx.tap();if(l===0){G.show('gb');later(()=>go(playStop,'harbour',0),1000)}
+  else if(l===1){picking=true;G.show(null);stage.querySelectorAll('.hlv').forEach(x=>x.classList.toggle('sel',x===b));info.innerHTML='👆 Tap a continent on the globe to play its flags!';say('Tap a continent on the globe to play its flags!')}
+  else go(playStop,'harbour',2)});
+ if(S.voice!==false&&!S.globeSeen){S.globeSeen=1;save();later(()=>say('Spin the globe with your finger!'),400)}}
 
 /* ============ WORLD CAFÉ (French / Spanish / Irish) ============ */
 const langFlag=L=>`<img class="fl" src="flags/${L==='ga'?'ie':L}.svg" alt="">`;
@@ -823,7 +892,12 @@ function startScreen(){
 
 /* ============ BOOT ============ */
 addEventListener('popstate',()=>{if(popSkip){popSkip=false;return}const o=document.querySelector('.overlay');if(o){o.remove();try{history.pushState({sub:1},'')}catch(e){}return}go(S.buddy?mapScreen:chooseBuddy)});
-(function boot(){
+/* tablets (iPad): scale the whole game up so it fills the screen like it does on a phone */
+function fitScreen(){const W=innerWidth,H=innerHeight;let s=Math.min(W/600,H/700);s=s<1.08?1:Math.min(1.5,s);const b=document.body.style;
+ if(s===1){b.transform=b.width=b.height=b.marginLeft=b.maxWidth=b.transformOrigin='';document.documentElement.classList.remove('scaled');document.documentElement.style.setProperty('--vw','1vw');document.documentElement.style.setProperty('--vh','1vh');return}
+ const w=Math.min(1000,W/s);b.transformOrigin='0 0';b.transform=`scale(${s})`;b.width=w+'px';b.maxWidth='none';b.height=(H/s)+'px';b.marginLeft=((W-w*s)/2)+'px';document.documentElement.classList.add('scaled');document.documentElement.style.setProperty('--vw',(W/s/100)+'px');document.documentElement.style.setProperty('--vh',(H/s/100)+'px')}
+addEventListener('resize',()=>requestAnimationFrame(fitScreen));addEventListener('orientationchange',()=>setTimeout(fitScreen,200));
+(function boot(){fitScreen();
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
  const today=new Date().toISOString().slice(0,10);if(!S.days.includes(today)){S.days.push(today);if(S.days.length>60)S.days=S.days.slice(-60);save()}
  if(S.days.length>=3)give('days3');
