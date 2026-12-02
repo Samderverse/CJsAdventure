@@ -690,6 +690,10 @@ button,.bal,.gcard,.opt,.tile2,.sh{-webkit-touch-callout:none;-webkit-user-selec
 .ibtn>img,.ibtn>span{display:block;margin:auto}
 .item.clk .clock{width:clamp(84px,calc(22*var(--vw)),120px);height:clamp(84px,calc(22*var(--vw)),120px);flex:none}
 @media (min-width:700px) and (min-height:700px){.item.clk{width:190px!important}.item.clk .clock{width:160px;height:160px}}
+/* icons in square buttons: pinned to the exact centre (iPad Safari mis-centres them otherwise) */
+.ibtn{position:relative;overflow:visible}
+.ibtn img{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;width:74%!important;height:74%!important;object-fit:contain}
+#top{padding-left:max(20px,calc(env(safe-area-inset-left) + 14px));padding-right:max(20px,calc(env(safe-area-inset-right) + 14px))}
 </style>
 </head>
 <body>
