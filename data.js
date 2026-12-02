@@ -256,7 +256,7 @@ const BUDDIES=[{id:'fox',img:'fox'},{id:'penguin',img:'penguin'},{id:'cat',img:'
 /* ---------- YOUR ART ----------
    Pictures you've added to art/. When you upload a new one (for example
    art/words/dog.png), add it here so it shows straight away. */
-const ART_FILES=["art/aidan-happy.png",
+const ART_FILES=["art/aidan-happy.png","art/outfit-explorer.png","art/outfit-astronaut.png","art/outfit-stage.png","art/outfit-pirate.png","art/outfit-chef.png","art/outfit-winter.png","art/outfit-pyjamas.png","art/outfit-superhero.png","art/outfit-rainbow.png",
  "art/aidan-sleep.png",
  "art/aidan.png",
  "art/buddy-cat.png",
@@ -443,6 +443,9 @@ const BADGES=[
  {id:'p-harbour',e:'🧭',t:'World Explorer',d:'All of the Harbour'},
  {id:'p-cafe',e:'☕',t:'Café Star',d:'All of the World Café'},
  {id:'p-guess',e:'🔍',t:'Animal Detective',d:'All of Guess My Animal'},
+ {id:'st-teddy',e:'🧸',t:'Teddy Finder',d:'Found every ending of The Lost Teddy'},
+ {id:'st-passport',e:'🛂',t:'World Traveller',d:'Found every ending of The Magic Passport'},
+ {id:'st-show',e:'🎭',t:'Show Stopper',d:'Found every ending of Showtime!'},
  {id:'cafe3',e:'🛂',t:'Three Languages',d:'Served customers in French, Spanish and Irish'},
  {id:'p-treasure',e:'👑',t:'Treasure Finder',d:'All of Treasure Island'},
  {id:'artist',e:'🎨',t:'Little Artist',d:'Saved a drawing'},
@@ -451,7 +454,7 @@ const BADGES=[
 ];
 
 /* every picture in img/ (loaded on the start screen) */
-const IMG_FILES=["pizza","carrot","orangefruit","strawberry","sandwich","chocolate","tomato","pear","grapes","biscuit","soup","juice","pan","jet","bag","cap","pot","ten","six","nut","ram","sad","hot","king","queen","chair","ear","watch","bridge","night","snow","boy","girl","bird","shirt","thumb","mouth","cloud","abc", "ant", "apple", "b-koala", "b-panda", "b-unicorn", "baby-brother", "ball", "balloon", "banana", "bat", "bath", "bear", "bed", "bee", "bell", "bin", "boat", "bone", "book", "bottle", "box", "bread", "bug", "bulb", "bus", "butterfly", "cake", "car", "cards", "cartwheel", "cat", "cheese", "chick", "chicken", "chips", "clap", "clock", "coffee", "coin", "corn", "cow", "crab", "crocodile", "croissant", "cup", "cupcake", "dad", "dance", "dinosaur", "dog", "dolphin", "drum", "duck", "eagle", "egg", "elephant", "fan", "fish", "food", "fork", "fox", "frog", "gift", "giraffe", "globe", "goat", "goodbye", "grandad", "grandma", "hand", "hat", "heart", "hello", "hen", "horse", "house", "hut", "ice-cream", "jump", "key", "kite", "ladybird", "lamp", "learn", "leg", "light", "lion", "lizard", "log", "map", "medal", "microscope", "milk", "monkey", "moon", "mouse", "mug", "mum", "music", "nest", "net", "no", "octopus", "owl", "palette", "parrot", "passport", "pen", "penguin", "pig", "pin", "please", "rabbit", "rain", "rat", "ring", "rock", "shark", "sheep", "shell", "ship", "sing", "sister", "sleep", "snail", "snake", "sock", "sparkles", "spider", "spin", "spoon", "star", "sun", "swan", "teddy", "tent", "thank-you", "theatre", "tiger", "train", "tree", "trophy", "tropical-fish", "turtle", "van", "water", "wave", "web", "whale", "yes", "zebra"];
+const IMG_FILES=["camel","rocket","sled","jam","hill","lock","pizza","carrot","orangefruit","strawberry","sandwich","chocolate","tomato","pear","grapes","biscuit","soup","juice","pan","jet","bag","cap","pot","ten","six","nut","ram","sad","hot","king","queen","chair","ear","watch","bridge","night","snow","boy","girl","bird","shirt","thumb","mouth","cloud","abc", "ant", "apple", "b-koala", "b-panda", "b-unicorn", "baby-brother", "ball", "balloon", "banana", "bat", "bath", "bear", "bed", "bee", "bell", "bin", "boat", "bone", "book", "bottle", "box", "bread", "bug", "bulb", "bus", "butterfly", "cake", "car", "cards", "cartwheel", "cat", "cheese", "chick", "chicken", "chips", "clap", "clock", "coffee", "coin", "corn", "cow", "crab", "crocodile", "croissant", "cup", "cupcake", "dad", "dance", "dinosaur", "dog", "dolphin", "drum", "duck", "eagle", "egg", "elephant", "fan", "fish", "food", "fork", "fox", "frog", "gift", "giraffe", "globe", "goat", "goodbye", "grandad", "grandma", "hand", "hat", "heart", "hello", "hen", "horse", "house", "hut", "ice-cream", "jump", "key", "kite", "ladybird", "lamp", "learn", "leg", "light", "lion", "lizard", "log", "map", "medal", "microscope", "milk", "monkey", "moon", "mouse", "mug", "mum", "music", "nest", "net", "no", "octopus", "owl", "palette", "parrot", "passport", "pen", "penguin", "pig", "pin", "please", "rabbit", "rain", "rat", "ring", "rock", "shark", "sheep", "shell", "ship", "sing", "sister", "sleep", "snail", "snake", "sock", "sparkles", "spider", "spin", "spoon", "star", "sun", "swan", "teddy", "tent", "thank-you", "theatre", "tiger", "train", "tree", "trophy", "tropical-fish", "turtle", "van", "water", "wave", "web", "whale", "yes", "zebra"];
 
 /* every flag in flags/ (loaded on the start screen) */
 const FLAG_FILES=["bo","bs","cr","ec","gt","pa","py","sb","to","uy","ve","vu","ws","ar", "at", "au", "be", "br", "ca", "ch", "ci", "cl", "cm", "cn", "co", "cu", "cz", "de", "dk", "eg", "es", "et", "fi", "fj", "fr", "gb", "gb-eng", "gb-sct", "gb-wls", "gh", "gr", "hr", "hu", "id", "ie", "in", "is", "it", "jm", "jp", "ke", "kr", "lu", "ma", "mc", "mx", "ng", "nl", "no", "np", "nz", "pe", "pg", "ph", "pk", "pl", "pt", "ro", "sa", "se", "sn", "td", "th", "tr", "tz", "ua", "us", "vn", "za"];
@@ -489,4 +492,59 @@ const GUESS_QS=[
  {id:'legs0',e:'🐍',q:'Does it have no legs?',t:a=>LEGS[a.id]===0,lv:1},
  {id:'reptile',e:'🦎',q:'Is it a reptile?',t:a=>a.cls==='reptile',lv:2},
  {id:'minibeast',e:'🐛',q:'Is it a minibeast?',t:a=>a.cls==='invertebrate',lv:2}
+];
+
+/* ---------- STORY CORNER ----------
+   Three choose-your-own-adventure stories at Read Write Inc. Green moving into Orange.
+   {B} = her buddy's animal name. cast: me (Caoimhe in her outfit), buddy, aidan, aidan-happy, aidan-sleep.
+   game: a short game moment before the page's Next button. */
+const STORIES=[
+{id:'teddy',t:'The Lost Teddy',icon:'teddy',outfit:'explorer',pages:{
+ p1:{bg:'nursery',cast:['aidan'],props:['sad'],text:'Aidan is sad. His ted is lost!',next:'p2'},
+ p2:{bg:'nursery',cast:['me','buddy','mum'],text:'"Can you help?" said Mummy. Caoimhe and {B} will look for it.',choices:[{t:'Look in the shed',pic:'hut',to:'p3'},{t:'Look in the van',pic:'van',to:'p6'}]},
+ p3:{bg:'garden',cast:['me','buddy'],props:['hut','box','lock'],text:'The shed is a mess. In the shed is a big red box. It has a lock.',game:{type:'read',say:'Read the word to open the box!',word:'box',opts:['box','hen','bed']},next:'p4'},
+ p4:{bg:'garden',cast:['me','buddy'],props:['box','hen'],text:'Click! In the box is a hen. "Cluck, cluck!" said the hen. The ted is not in the box.',choices:[{t:'Ask the hen',pic:'hen',to:'p5'},{t:'Go to the van',pic:'van',to:'p6'}]},
+ p5:{bg:'farm',cast:['me','buddy'],props:['hen','duck','teddy'],text:'The hen ran to the pond. A duck sat on the ted! "Quack!" said the duck.',next:'eA'},
+ eA:{bg:'farm',end:'The Duck Pond',cast:['me','aidan-happy'],props:['duck','teddy'],text:'Caoimhe got the ted back. It was wet, but Aidan did not mind. He had a big grin.',sticker:'duck'},
+ p6:{bg:'garden',cast:['dad','buddy'],props:['van'],text:'Daddy is in the van. "No ted in the van," said Daddy. But {B} can sniff. Sniff, sniff!',choices:[{t:'Run up the hill with {B}',pic:'hill',to:'p7'},{t:'Look in the bath',pic:'bath',to:'p8'}]},
+ p7:{bg:'garden',cast:['me','buddy'],props:['hill','tent','teddy','jam'],text:'{B} ran up the hill to a big tent. The ted was in the tent, next to a pot of jam!',next:'eB'},
+ eB:{bg:'garden',end:'The Camp',cast:['me','dad','buddy'],props:['tent','sun'],text:'"Let\'s camp!" said Daddy. They had a picnic in the sun.',sticker:'tent',outfit:'explorer'},
+ p8:{bg:'nursery',cast:['me','buddy'],props:['bath','duck'],text:'Splish, splash! The ted is in the bath, with lots of ducks.',game:{type:'count',item:'duck',say:'How many ducks are in the bath?'},next:'eC'},
+ eC:{bg:'nursery',end:'Bath Time',cast:['aidan-sleep'],props:['teddy','bath'],text:'Aidan and his ted had a bath. Then Aidan and his ted had a nap.',sticker:'teddy'}}},
+{id:'passport',t:'The Magic Passport',icon:'passport',outfit:'astronaut',pages:{
+ p1:{bg:'world',cast:['me','buddy'],props:['passport'],text:'Caoimhe has a passport. It is magic! "Tap it and we can go far!" said {B}.',next:'p2'},
+ p2:{bg:'world',cast:['me','buddy'],props:['passport'],text:'Where will they go?',choices:[{t:'Go to the hot sand',pic:'sun',to:'p3',game:{type:'globe',target:'africa',say:'Tap Africa on the globe!'}},{t:'Go to the snow',pic:'snow',to:'p6',game:{type:'globe',target:'antarctica',say:'Tap Antarctica on the globe! It is at the bottom.'}}]},
+ p3:{bg:'safari',cast:['me','buddy'],props:['camel','sun'],text:'Zoom! They land on hot sand. A camel sits by a tree. "Hop on!" said the camel.',choices:[{t:'Hop on the camel',pic:'camel',to:'p4'},{t:'Swim in the sea',pic:'fish',to:'p5'}]},
+ p4:{bg:'market',cast:['me','buddy'],props:['camel','nut'],text:'The camel trots to a big market. Caoimhe can get six nuts.',game:{type:'coins',say:'How much do the nuts cost?'},next:'eA'},
+ eA:{bg:'market',end:'The Market',cast:['me','buddy'],props:['nut','camel'],text:'Caoimhe and {B} had the nuts by a tree. Yum!',sticker:'nut'},
+ p5:{bg:'sea',cast:['me','buddy'],props:['fish'],text:'Splash! In the sea, a big fish did a flip!',next:'eB'},
+ eB:{bg:'sea',end:'The Sea',cast:['me','buddy'],props:['fish','sun'],text:'Caoimhe and {B} swim with the fish in the sun.',sticker:'fish'},
+ p6:{bg:'sky',cast:['me','buddy'],props:['snow','penguin'],text:'Brr! The snow is deep. A penguin skids in the snow.',choices:[{t:'Skid with the penguin',pic:'penguin',to:'p7'},{t:'Look up at the stars',pic:'star',to:'p8'}]},
+ p7:{bg:'sky',cast:['me','buddy'],props:['sled','penguin'],text:'Whee! Caoimhe and {B} skid down the hill on a sled. The penguin skids next to them.',next:'eC'},
+ eC:{bg:'sky',end:'The Snow Hill',cast:['me','buddy'],props:['penguin','snow'],text:'They skid and skid until the sun sets.',sticker:'penguin'},
+ p8:{bg:'sky',cast:['me','buddy'],props:['star','rocket'],text:'The stars are bright. A rocket sits on the snow. "Hop in!" said {B}.',game:{type:'count',item:'star',say:'How many stars can you see?'},next:'eD'},
+ eD:{bg:'sky',end:'The Moon',cast:['me','buddy'],props:['rocket','moon'],text:'Zoom! Up, up to the moon! Caoimhe hops on the moon with {B}.',sticker:'rocket',outfit:'astronaut'}}},
+{id:'show',t:'Showtime!',icon:'theatre',outfit:'stage',pages:{
+ p1:{bg:'stage',cast:['me'],props:['sing','dance'],text:'It is the big show tonight! Caoimhe will sing and dance.',next:'p2'},
+ p2:{bg:'stage',cast:['buddy'],props:['sad','hat'],text:'But {B} is sad. "I lost my hat for the show!" said {B}.',choices:[{t:'Help {B} look for the hat',pic:'hat',to:'p3'},{t:'Go to the show',pic:'theatre',to:'p5'}]},
+ p3:{bg:'stage',cast:['me','buddy'],props:['box','hat'],text:'Caoimhe and {B} look in a big box. In the box are lots of hats!',game:{type:'hats',say:'Find the hat that says hat!',word:'hat',opts:['hat','hot','hut']},next:'p4'},
+ p4:{bg:'stage',cast:['buddy'],props:['hat'],text:'{B} got the hat! "Thank you!" said {B}.',choices:[{t:'Sing a song',pic:'sing',to:'eA'},{t:'Go to the show',pic:'theatre',to:'p5'}]},
+ eA:{bg:'stage',end:'The Song',cast:['me','buddy','mum','dad'],props:['sing'],text:'Caoimhe and {B} sing a song in hats. Mummy and Daddy clap and clap!',sticker:'sing'},
+ p5:{bg:'stage',cast:['me'],props:['star'],text:'The lights are bright! Caoimhe steps into the spotlight.',game:{type:'pattern',say:'Which dance move comes next?',seq:['clap','jump','clap','jump'],ans:'clap',opts:['clap','jump','spin']},choices:[{t:'Put on the star top',pic:'star',to:'eB'},{t:'Ask Aidan to join in',pic:'clap',to:'eC'}]},
+ eB:{bg:'stage',end:'The Star',cast:['me'],props:['star'],text:'Caoimhe spins and spins in her star top. She is a star!',sticker:'star',outfit:'stage'},
+ eC:{bg:'stage',end:'The Big Finish',cast:['me','aidan-happy','mum','dad'],props:['clap'],text:'Aidan claps and kicks his legs. Mummy and Daddy clap for them both.',sticker:'dance'}}}
+];
+
+/* ---------- CAOIMHE'S WARDROBE ---------- */
+const OUTFITS=[
+ {id:'everyday',t:'Everyday',art:'art/caoimhe.png',how:''},
+ {id:'explorer',t:'Explorer',art:'art/outfit-explorer.png',how:'Find the camping ending in The Lost Teddy'},
+ {id:'astronaut',t:'Astronaut',art:'art/outfit-astronaut.png',how:'Fly to the moon in The Magic Passport'},
+ {id:'stage',t:'Stage star',art:'art/outfit-stage.png',how:'Be a star in Showtime!'},
+ {id:'pirate',t:'Pirate',art:'art/outfit-pirate.png',how:'Finish all 3 levels of Treasure Island'},
+ {id:'chef',t:'Chef',art:'art/outfit-chef.png',how:'Finish level 3 of the World Café'},
+ {id:'winter',t:'Winter coat',art:'art/outfit-winter.png',how:'Find the Arctic on the globe at the Harbour'},
+ {id:'pyjamas',t:'Pyjamas',art:'art/outfit-pyjamas.png',how:"Finish all 3 levels of Aidan's House"},
+ {id:'superhero',t:'Superhero',art:'art/outfit-superhero.png',how:'Collect 40 stars'},
+ {id:'rainbow',t:'Rainbow party dress',art:'art/outfit-rainbow.png',how:'Collect 70 stars'}
 ];

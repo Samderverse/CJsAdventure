@@ -223,6 +223,7 @@ const wpic=(w,cls='pic')=>WORD[w]?pic(WORD[w],cls):`<img class="${cls}" src="img
 const PLACES=[
  {id:'home',t:"Aidan's House",bg:'nursery',icon:'baby-brother',mini:true,bonus:['family','nursery'],stickers:['teddy','food','sleep'],about:'Look after Aidan'},
  {id:'farm',t:'Phonics Farm',bg:'farm',icon:'pig',bonus:['home'],stickers:['pig','cow','sheep'],about:'Sounds and reading'},
+ {id:'story',t:'Story Corner',bg:'garden',icon:'book',mini:true,side:true,bonus:null,stickers:['teddy','passport','theatre'],about:'Choose your own adventure'},
  {id:'market',t:'Money Market',bg:'market',icon:'coin',bonus:['food','colours'],stickers:['apple','banana','croissant'],about:'Counting and money'},
  {id:'bounce',t:'Trampoline Park',bg:'bounce',icon:'cartwheel',mini:true,bonus:['num1','num2'],stickers:['balloon','ball','star'],about:'Numbers and words'},
  {id:'safari',t:'Safari',bg:'safari',icon:'lion',bonus:['wild','birds','sea','reptiles','bugs'],stickers:['lion','elephant','giraffe'],about:'Animal science'},
@@ -251,10 +252,10 @@ function give(id){if(!S.badges.includes(id)){S.badges.push(id);save();return tru
 /* ============ TOP BAR ============ */
 function setTop(title,{map=false,dots:d=''}={}){
  $('#top').innerHTML=map
-  ?`<button class="ibtn bud" id="budB" aria-label="Buddy">${buddyPic()}</button><div class="t">${title}</div><button class="pill" id="bookB">📒</button><button class="pill" id="starB">⭐ ${totalStars()}</button>`
+  ?`<button class="ibtn bud" id="budB" aria-label="Buddy">${buddyPic()}</button><div class="t">${title}</div><button class="pill wardB" id="wardB" aria-label="Dress up">${caoimhePic('wb-ic')}</button><button class="pill" id="bookB">📒</button><button class="pill" id="starB">⭐ ${totalStars()}</button>`
   :`<button class="ibtn" id="mapB" aria-label="Map">🗺️</button><div class="t">${title}${d}</div><button class="pill" id="starB">⭐ ${totalStars()}</button>`;
  const m=$('#mapB');if(m){if(inPlay)holdToLeave(m);else m.onclick=()=>{sfx.tap();go(mapScreen)}}
- const bk=$('#bookB');if(bk)bk.onclick=()=>{sfx.tap();go(book)};
+ const bk=$('#bookB');if(bk)bk.onclick=()=>{sfx.tap();go(book)};const wb=$('#wardB');if(wb)wb.onclick=()=>{sfx.tap();go(wardrobe)};
  const bb=$('#budB');if(bb)bb.onclick=()=>{sfx.giggle();go(book,'buddies')};
  $('#starB').onclick=()=>{sfx.tap();go(book)}}
 
@@ -267,7 +268,7 @@ function holdToLeave(m){let t,tip;m.classList.add('holdme');
 
 /* ============ CHOOSE BUDDY (first time) ============ */
 function chooseBuddy(){setTop('Choose your buddy',{map:false});$('#mapB').style.visibility=S.buddy?'visible':'hidden';
- stage.innerHTML=`<div class="welcome">${imgTag('art/caoimhe.png','','me-big')}<h1>Hi ${NAME}!</h1><p class="lead">Choose a buddy to come on your adventure.</p>
+ stage.innerHTML=`<div class="welcome">${caoimhePic('me-big')}<h1>Hi ${NAME}!</h1><p class="lead">Choose a buddy to come on your adventure.</p>
   <div class="buddies">${BUDDIES.map(b=>{const open=buddyOpen(b.id);return `<button data-b="${b.id}" class="${open?'':'locked'}">${imgTag(`art/buddy-${b.id}.png`,`img/${b.img}.webp`)}${open?'':`<span class="lk">🔒 ⭐${BUDDY_STARS[b.id]}</span>`}</button>`}).join('')}</div></div>`;
  if(!S.buddy)autoSay(`Hi ${NAME}! Choose a buddy.`);
  stage.querySelectorAll('.buddies button').forEach(b=>b.onclick=()=>{if(b.classList.contains('locked')){sfx.oops();b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');return}
@@ -286,7 +287,7 @@ function mapScreen(){
   ${PLACES.map((p,i)=>{const open=placeOpen(i),pr=prog(p.id);return `<div class="node ${open?'':'locked'} ${i===next?'next':''}" style="left:${pos[i].x}%;top:${pos[i].y}px" data-i="${i}">
    <button class="thumb" style="background-image:url(art/bg-${p.bg}.jpg)">${uiPic(p.icon,'nic')}${open?'':'<span class="lock">🔒</span>'}</button>
    <b>${p.t}</b><div class="pips">${[0,1,2].map(l=>`<button class="pip ${pr[l]?'done':''} ${open&&levelOpen(p.id,l)?'':'off'}" data-l="${l}">${pr[l]?'★'.repeat(pr[l]):l+1}</button>`).join('')}</div>
-   ${i===next?`<div class="me">${buddyPic()}</div>`:''}</div>`}).join('')}
+   ${i===next?`<div class="me">${caoimhePic('mecao')}${buddyPic()}</div>`:''}</div>`}).join('')}
   <div class="node art" style="left:50%;top:${top+n*gap}px"><button class="thumb artroom">${uiPic('palette','nic')}</button><b>Art Room</b></div>
   ${S.prog.home?'':`<div class="startHere" style="left:${pos[0].x}%;top:${pos[0].y-78}px">Start here! ⬇</div>`}
  </div>${S.buddy&&S.gift!==dayKey()&&giftPool().length?`<button class="giftB" id="giftB" aria-label="Surprise">${uiPic('gift','gimg')}</button>`:''}<button class="playB" id="playB">▶ Play<small>${PLACES[next].t}</small></button><div class="hubfoot"><button class="gear" id="gear">⚙️ Grown-ups: press and hold</button></div>`;
@@ -311,7 +312,7 @@ function mapScreen(){
 let stop=null;
 function playStop(pid,lvl,lang){
  const P=PLACE[pid];stop={pid,lvl,miss:0,words:[],lang:pid==='cafe'?(lang||S.cafeLang||'fr'):(S.cafeLang||'fr'),cont:pid==='harbour'?lang||null:null};setBg(pid==='cafe'?LANGS[stop.lang].bg:P.bg);
- if(P.mini)return ({home:homeGame,bounce:bounceGame,stage:stageGame,guess:guessGame})[pid](lvl);
+ if(P.mini)return ({home:homeGame,bounce:bounceGame,stage:stageGame,guess:guessGame,story:storyGame})[pid](lvl);
  const total=6;let q=0;const G=GEN[pid](lvl);
  function next(){if(q>=total)return finishStop();const C=G(q);C.sk=C.sk||LT;showChallenge(C,q,total,()=>{q++;next()})}
  next()}
@@ -538,6 +539,96 @@ function bounceGame(lvl){
  cleanups.push(()=>{cancelAnimationFrame(raf);removeEventListener('keydown',key)});
  raf=requestAnimationFrame(frame);later(newRound,700)}
 
+/* ============ CAOIMHE'S WARDROBE ============ */
+const OUTFIT=Object.fromEntries(OUTFITS.map(o=>[o.id,o]));
+const storyEnds=id=>(S.storyEnds||{})[id]||[];
+function outfitOpen(id){switch(id){
+ case 'everyday':return true;
+ case 'explorer':return storyEnds('teddy').includes('eB');
+ case 'astronaut':return storyEnds('passport').includes('eD');
+ case 'stage':return storyEnds('show').includes('eB');
+ case 'pirate':return prog('treasure').every(s=>s>0);
+ case 'chef':return CAFE_LANGS.some(L=>cafeProg(L)[2]>0);
+ case 'winter':return !!S.foundArctic;
+ case 'pyjamas':return prog('home').every(s=>s>0);
+ case 'superhero':return totalStars()>=40;
+ case 'rainbow':return totalStars()>=70}return false}
+/* outfits she has unlocked but not been told about yet */
+function newOutfits(){const seen=S.outfitsSeen||(S.outfitsSeen=['everyday']);const n=OUTFITS.filter(o=>!seen.includes(o.id)&&outfitOpen(o.id));n.forEach(o=>seen.push(o.id));if(n.length)save();return n}
+const curOutfit=()=>OUTFIT[S.outfit]&&outfitOpen(S.outfit)?OUTFIT[S.outfit]:OUTFIT.everyday;
+const caoimhePic=(cls='',o)=>`<img src="${(o||curOutfit()).art}" class="cao ${cls}" alt="Caoimhe" draggable="false">`;
+const outfitChip=o=>`<span class="chip outfitc"><img src="${o.art}" alt="">New outfit: ${o.t}!</span>`;
+function wardrobe(){
+ setTop('👗 Dress up');stage.className='';setBg('stage');const cur=curOutfit();
+ stage.innerHTML=`<div class="wardrobe"><div class="wprev">${caoimhePic('wbig')}<b>${cur.t}</b></div>
+  <div class="wgrid">${OUTFITS.map(o=>{const open=outfitOpen(o.id);return `<button class="wo ${open?'':'locked'} ${o.id===cur.id?'on':''}" data-o="${o.id}"><img src="${o.art}" alt=""><b>${o.t}</b>${open?'':`<small>🔒 ${o.how}</small>`}</button>`}).join('')}</div>
+  <div class="row"><button class="btn ok mapb">🗺️ Back to the map</button></div></div>`;
+ stage.querySelectorAll('.wo').forEach(b=>b.onclick=()=>{const o=OUTFIT[b.dataset.o];
+  if(b.classList.contains('locked')){sfx.oops();b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);return}
+  S.outfit=o.id;save();sfx.giggle();confetti(8);wardrobe()});
+ stage.querySelector('.mapb').onclick=()=>{sfx.tap();go(mapScreen)}}
+
+/* ============ STORY CORNER (choose your own adventure) ============ */
+const buddyName=()=>{const id=(buddyObj()||{}).id||'fox';return id.charAt(0).toUpperCase()+id.slice(1)};
+const fillB=t=>t.replace(/\{B\}/g,buddyName());
+function castPic(c){if(c==='me')return caoimhePic('sc-me');if(c==='buddy')return `<span class="sc-b">${buddyPic()}</span>`;
+ if(c.startsWith('aidan'))return imgTag(`art/${c}.png`,'img/baby-brother.webp','sc-a');return `<span class="sc-p">${uiPic(c)}</span>`}
+function storyGame(lvl){
+ const st=STORIES[lvl],P=st.pages,N=Object.values(P).filter(p=>p.end).length;
+ const head=t=>setTop(`📖 ${st.t}`);
+ function cover(){head();setBg(P.p1.bg);const found=storyEnds(st.id).length;
+  stage.innerHTML=`<div class="story cover"><div class="scene">${caoimhePic('sc-me')}<span class="sc-b">${buddyPic()}</span><span class="sc-p">${uiPic(st.icon)}</span></div>
+   <div class="page"><h1>${st.t}</h1><p class="sub">${found?`You have found ${found} of ${N} endings.`:`There are ${N} different endings to find!`}</p></div>
+   <div class="snav"><button class="btn ok btnlg go">▶ Start reading</button></div></div>`;
+  stage.querySelector('.go').onclick=()=>{sfx.tap();page('p1')}}
+ function page(id,afterGame){head();const p=P[id];setBg(p.bg);if(p.end)return ending(id);
+  const text=fillB(p.text);
+  stage.innerHTML=`<div class="story"><div class="scene">${(p.cast||[]).map(castPic).join('')}${(p.props||[]).map(x=>`<span class="sc-p">${uiPic(x)}</span>`).join('')}</div>
+   <div class="page"><button class="ibtn say" aria-label="Read it to me">🔊</button><p class="stext">${text}</p></div><div class="snav"></div></div>`;
+  stage.querySelector('.say').onclick=()=>say(text);
+  const nav=stage.querySelector('.snav');
+  if(p.game&&!afterGame){nav.innerHTML='<button class="btn ok btnlg nx">Next ➜</button>';nav.querySelector('.nx').onclick=()=>{sfx.tap();storyMoment(p.game,()=>p.choices?page(id,true):page(p.next))};return}
+  if(p.choices){nav.innerHTML=`<div class="choices">${p.choices.map((c,i)=>`<button class="choice" data-i="${i}">${uiPic(c.pic)}<b>${fillB(c.t)}</b></button>`).join('')}</div>`;
+   nav.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{const c=p.choices[+b.dataset.i];sfx.tap();if(c.game)storyMoment(c.game,()=>page(c.to));else page(c.to)})}
+  else{nav.innerHTML='<button class="btn ok btnlg nx">Next ➜</button>';nav.querySelector('.nx').onclick=()=>{sfx.tap();page(p.next)}}}
+ /* a game moment: one question from a game she knows, then back to the story */
+ function storyMoment(g,done){const back=()=>done();
+  if(g.type==='globe'&&hasGlobe())return globeMoment(g,back);
+  let C;
+  if(g.type==='read')C={text:`${g.say}<br><span class="big">${g.word}</span>`,say:g.word,auto:false,opts:shuffle(g.opts).map(w=>({h:wpic(w,'pic'),ok:w===g.word})),cols:3};
+  else if(g.type==='hats')C={text:`${g.say}`,say:g.say,auto:false,opts:shuffle(g.opts).map(w=>({h:`${uiPic('hat')}<b class="big">${w}</b>`,ok:w===g.word,cls:'hatopt'})),cols:3};
+  else if(g.type==='count'){const n=ri(3,8);C={text:g.say,say:g.say,auto:false,vis:objs(n,g.item,'small'),opts:numOpts(n,1,12).map(v=>txtOpt(v,v===n)),cols:3}}
+  else if(g.type==='coins'){const n=ri(3,9),cs=[];let r=n;[5,2,1].forEach(v=>{while(r>=v){cs.push(v);r-=v}});
+   C={text:g.say,say:g.say,auto:false,vis:`<div class="coins">${cs.map(v=>coinH(coin(v))).join('')}</div>`,opts:numOpts(n,1,15).map(v=>txtOpt(`${v}p`,v===n)),cols:3}}
+  else if(g.type==='pattern')C={text:g.say,say:g.say,auto:false,vis:`<div class="patt">${g.seq.map(x=>wpic(x,'spic')).join('')}<span class="qm">?</span></div>`,opts:shuffle(g.opts).map(x=>({h:wpic(x,'pic'),ok:x===g.ans})),cols:3};
+  else return back();
+  showChallenge(C,0,1,back);
+  const top=$('#top .t');if(top)top.innerHTML=`📖 ${st.t}`}
+ function globeMoment(g,done){head();
+  stage.innerHTML=`<div class="hub"><div class="ginfo">🌍 ${g.say}</div><div class="globeWrap"><div class="globeBox"></div></div></div>`;
+  const info=stage.querySelector('.ginfo');let ok=false;
+  const G=makeGlobe(stage.querySelector('.globeBox'),{size:340,onCountry:f=>{if(ok)return;
+   if(f.k===g.target){ok=true;sfx.ding();G.focus(g.target);info.innerHTML=`✓ <b style="color:${CONT_COL[g.target]}">${CONT_NAME[g.target]}</b>! Zoom…`;confetti(10);later(done,1500)}
+   else{sfx.oops();info.innerHTML=`That's <b style="color:${CONT_COL[f.k]}">${CONT_NAME[f.k]}</b>. Try again! ${g.say}`}},
+   onPolar:()=>{if(!ok){sfx.oops();info.innerHTML=`That's the Arctic, at the top. Try again! ${g.say}`}}});
+  G.rotateTo(g.target==='antarctica'?[20,-20]:[0,30],1)}
+ function ending(id){const p=P[id],ends=(S.storyEnds||(S.storyEnds={}))[st.id]||(S.storyEnds[st.id]=[]);const isNew=!ends.includes(id);if(isNew)ends.push(id);
+  const found=ends.length,stars=found>=N?3:found>=2?2:1,pr=(S.prog.story||[0,0,0]).slice(),before=totalStars();pr[lvl]=Math.max(pr[lvl],stars);S.prog.story=pr;
+  const stick=`story-${st.id}-${id}`,chips=[];if(!S.stickers.includes(stick)){S.stickers.push(stick);chips.push(`<span class="chip">${uiPic(p.sticker)}New sticker!</span>`)}
+  if(found>=N&&give('st-'+st.id)){const b=BADGES.find(x=>x.id==='st-'+st.id);chips.push(`<span class="chip badge">${b.e} ${b.t}</span>`)}
+  const after=totalStars();BUDDIES.forEach(b=>{const need=BUDDY_STARS[b.id];if(before<need&&after>=need)chips.push(`<span class="chip">${imgTag(`art/buddy-${b.id}.png`,`img/${b.img}.webp`)}New buddy!</span>`)});
+  newOutfits().forEach(o=>chips.push(outfitChip(o)));save();
+  const text=fillB(p.text),left=N-found;
+  stage.innerHTML=`<div class="story ending"><div class="scene">${(p.cast||[]).map(castPic).join('')}${(p.props||[]).map(x=>`<span class="sc-p">${uiPic(x)}</span>`).join('')}</div>
+   <div class="page"><button class="ibtn say" aria-label="Read it to me">🔊</button><p class="stext">${text}</p></div>
+   <div class="theend"><b>The End: ${p.end}</b><small>${left?`${found} of ${N} endings found. Can you find another?`:`You found all ${N} endings!`}</small></div>
+   <div class="chips">${chips.join('')}</div>
+   <div class="row"><button class="btn ghost again">🔁 Read it again</button><button class="btn ok mapb">🗺️ Map</button></div></div>`;
+  stage.querySelector('.say').onclick=()=>say(text);confetti(isNew?30:10);sfx.fanfare();
+  stage.querySelector('.again').onclick=()=>{sfx.tap();cover()};
+  stage.querySelector('.mapb').onclick=()=>{sfx.tap();go(mapScreen)}}
+ cover()}
+
 /* ============ GUESS MY ANIMAL (mini-game, 20 questions style) ============ */
 function guessGame(lvl){
  const rounds=3,boardN=[6,9,12][lvl],qs=GUESS_QS.filter(q=>(q.lv||0)<=lvl);let round=0,missHere=0;
@@ -603,7 +694,7 @@ function finishStop(){inPlay=false;
  BUDDIES.forEach(b=>{const need=BUDDY_STARS[b.id];if(before<need&&after>=need)chips.push(`<span class="chip">${imgTag(`art/buddy-${b.id}.png`,`img/${b.img}.webp`)}New buddy!</span>`)});
  const nb=[];const g=id=>{if(give(id))nb.push(BADGES.find(b=>b.id===id))};
  g('first');if(stars===3)g('perfect');if(pid==='cafe'&&CAFE_LANGS.every(L=>cafeProg(L)[0]))g('cafe3');if(after>=20)g('s20');if(after>=40)g('s40');if(after>=MAX_STARS)g('s72');if(pr.every(s=>s))g('p-'+pid);
- nb.forEach(b=>chips.push(`<span class="chip badge">${b.e} ${b.t}</span>`));
+ nb.forEach(b=>chips.push(`<span class="chip badge">${b.e} ${b.t}</span>`));newOutfits().forEach(o=>chips.push(outfitChip(o)));
  const bonus='';
  setTop(P.t);stage.className='';setBg(P.bg);
  stage.innerHTML=`<div class="results"><div class="bigstars">${[1,2,3].map(i=>`<span class="${i<=stars?'on':''}" style="animation-delay:${i*.25}s">★</span>`).join('')}</div>
@@ -679,7 +770,7 @@ function harbourHub(){
   onCountry:f=>{if(picking)return playCont(f.k);if(f.k==='antarctica'){sfx.tap();G.show(null);}sfx.tap();G.show(f.a);const C=COUNTRIES.find(c=>c.c===f.a),nm=C?C.n:f.n,fl=FLAG_FILES.includes(f.a)?flagImg(f.a,'flg tiny'):'';
    if(f.k==='antarctica'){info.innerHTML=`🐧<span><b>Antarctica</b> <small>is the coldest place on Earth. No countries live there, just penguins!</small></span>`;return}
    info.innerHTML=`${fl}<span><b>${nm}</b> <small>is in <b style="color:${CONT_COL[f.k]}">${CONT_NAME[f.k]}</b></small></span><button class="ibtn isay" aria-label="Hear it">🔊</button>`;info.querySelector('.isay').onclick=()=>say(nm);autoSay(nm)},
-  onPolar:k=>{if(picking){info.innerHTML='🧊 The Arctic is a frozen sea, with no countries. Pick another!';return}info.innerHTML=`🐻‍❄️<span><b>The Arctic</b> <small>is a frozen sea at the top of the world, where polar bears live!</small></span>`}});
+  onPolar:k=>{if(picking){info.innerHTML='🧊 The Arctic is a frozen sea, with no countries. Pick another!';return}const first=!S.foundArctic;S.foundArctic=1;save();const no=newOutfits();info.innerHTML=`🐻‍❄️<span><b>The Arctic</b> <small>is a frozen sea at the top of the world, where polar bears live!</small></span>${no.length?outfitChip(no[0]):''}`;if(no.length){sfx.fanfare();confetti(20)}}});
  G.rotateTo([-3,50],1);stage.querySelector('.zin').onclick=()=>{sfx.tap();G.zoomBy(1.6)};stage.querySelector('.zout').onclick=()=>{sfx.tap();G.zoomBy(1/1.6)};
  chips.querySelectorAll('.cchip').forEach(b=>b.onclick=()=>playCont(b.dataset.k));
  stage.querySelectorAll('.hlv').forEach(b=>b.onclick=()=>{const l=+b.dataset.l;if(b.classList.contains('off')){sfx.oops();b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);info.textContent='Finish the level before first!';return}
@@ -757,6 +848,7 @@ function book(tab='stickers'){
  const tabs=[['stickers','Stickers'],['passport','Passport'],['badges','Badges'],['buddies','Buddies'],['words','Words'],['art','Drawings']];
  let body='';
  if(tab==='stickers')body=`<h3 class="bh">${uiPic('gift','bi')} Surprise stickers <small class="cnt">${(S.gifts||[]).length}</small></h3><div class="stk">${(S.gifts||[]).length?S.gifts.map(id=>`<div class="sticker">${uiPic(id)}</div>`).join(''):''}<div class="sticker off"><span class="qm">🎁</span><small>One a day!</small></div></div>`+PLACES.map(p=>`<h3 class="bh">${uiPic(p.icon,'bi')} ${p.t}</h3><div class="stk">${p.stickers.map((s,l)=>{const got=S.stickers.includes(`${p.id}-${l}`);return `<div class="sticker ${got?'':'off'}">${uiPic(s)}<small>Level ${l+1}</small></div>`}).join('')}</div>`).join('');
+ if(tab==='stickers')body+=`<h3 class="bh">${uiPic('book','bi')} Story endings</h3>`+STORIES.map(st=>{const ends=Object.entries(st.pages).filter(([k,p])=>p.end);return `<div class="stk">${ends.map(([k,p])=>{const got=storyEnds(st.id).includes(k);return `<div class="sticker ${got?'':'off'}">${uiPic(p.sticker)}<small>${got?p.end:'?'}</small></div>`}).join('')}</div>`}).join('');
  if(tab==='passport')body=`<p class="lead c">Serve customers in the World Café to collect stamps!</p>`+CAFE_LANGS.map(L=>`<h3 class="bh">${langFlag(L)} ${LANGS[L].en}</h3><div class="stk">${[0,1,2].map(l=>{const st=cafeProg(L)[l];return `<div class="sticker pstamp ${st?'':'off'}"><span class="ps">${st?'★'.repeat(st):'?'}</span><small>${['Menu','Numbers','Big orders'][l]}</small></div>`}).join('')}</div>`).join('');
  if(tab==='badges')body=`<div class="grid">${BADGES.map(b=>`<div class="award ${S.badges.includes(b.id)?'':'off'}"><div class="se">${b.e}</div>${b.t}<small>${b.d}</small></div>`).join('')}</div>`;
  if(tab==='buddies')body=`<p class="lead c">Earn stars to unlock more buddies. Tap one to take it on your adventure!</p><div class="buddies">${BUDDIES.map(b=>{const open=buddyOpen(b.id);return `<button data-b="${b.id}" class="${open?'':'locked'} ${S.buddy===b.id?'sel':''}">${imgTag(`art/buddy-${b.id}.png`,`img/${b.img}.webp`)}${open?'':`<span class="lk">🔒 ⭐${BUDDY_STARS[b.id]}</span>`}</button>`}).join('')}</div>`;
@@ -888,7 +980,7 @@ function progressScreen(){
 /* ============ START SCREEN ============ */
 function preloadAll(onProgress){
  const b=buddyObj();
- const list=[...IMG_FILES.map(i=>`img/${i}.webp`),'art/caoimhe.png','art/aidan.png','art/aidan-happy.png','art/aidan-sleep.png',`art/buddy-${b.id}.png`,...PLACES.map(p=>`art/bg-${p.bg}.jpg`),...FLAG_FILES.map(f=>`flags/${f}.svg`)];
+ const list=[...IMG_FILES.map(i=>`img/${i}.webp`),'art/caoimhe.png',...OUTFITS.map(o=>o.art),'art/bg-sky.jpg','art/aidan.png','art/aidan-happy.png','art/aidan-sleep.png',`art/buddy-${b.id}.png`,...PLACES.map(p=>`art/bg-${p.bg}.jpg`),...FLAG_FILES.map(f=>`flags/${f}.svg`)];
  let n=0;const keep=[];
  return Promise.all(list.map(u=>new Promise(res=>{const im=new Image();keep.push(im);let t;
   const fin=()=>{clearTimeout(t);n++;onProgress(n/list.length);res()};
