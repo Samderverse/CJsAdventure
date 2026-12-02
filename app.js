@@ -7,7 +7,7 @@
    ===================================================================== */
 /* ============ STATE ============ */
 const STORE='caoimhe-adventure-v1';
-const def=()=>({voice:true,buddy:null,prog:{},stickers:[],badges:[],words:{},drawings:[],sound:true,music:true,rate:.85,days:[],bonus:'off',unlockAll:false,stats:{},items:{},recent:[],gift:'',gifts:[]});
+const def=()=>({voice:false,voiceV3:1,buddy:null,prog:{},stickers:[],badges:[],words:{},drawings:[],sound:true,music:true,rate:.85,days:[],bonus:'off',unlockAll:false,stats:{},items:{},recent:[],gift:'',gifts:[]});
 let S=(()=>{try{const s=JSON.parse(localStorage.getItem(STORE));if(s)return Object.assign(def(),s)}catch(e){}
  const d=def();try{const old=JSON.parse(localStorage.getItem('caoimhe-passport-v1'));if(old&&old.drawings)d.drawings=old.drawings}catch(e){}return d})();
 function save(){try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){if(S.drawings.length>1){S.drawings.shift();save()}}}
@@ -324,7 +324,7 @@ function showChallenge(C,q,total,done){
  stage.innerHTML=`<div class="ch"><div class="ask"><button class="ibtn say" aria-label="Hear it">🔊</button><div class="qt">${C.text}</div><button class="hint" aria-label="Hint">💡</button></div>${C.vis?`<div class="vis">${C.vis}</div>`:''}
   <div class="opts c${C.cols||Math.min(C.opts.length,C.wide?2:4)} ${C.wide?'wide':''}">${C.opts.map((o,i)=>`<button class="opt ${o.cls||''}" data-i="${i}"${o.style?` style="${o.style}"`:''}>${o.h}</button>`).join('')}</div>
   <div class="fb"></div></div>`;
- const s=()=>C.sayFn?C.sayFn():say(C.say||stripTags(C.text));stage.querySelector('.say').onclick=s;if(C.auto!==false&&S.voice!==false)s();
+ const s=()=>{sb.classList.remove('needsay');C.sayFn?C.sayFn():say(C.say||stripTags(C.text))},sb=stage.querySelector('.say');sb.onclick=s;if(C.auto!==false&&S.voice!==false)s();else if(C.listen||C.sayFn)sb.classList.add('needsay');
  if(C.mount)C.mount(stage,k=>{const i=C.optKeys.indexOf(k);const b=stage.querySelectorAll('.opt')[i];if(b&&!b.disabled)b.click()});
  const pk=stage.querySelector('.peek');if(pk)pk.onclick=e=>{e.stopPropagation();sfx.tap();pk.remove();stage.querySelector('.oen').classList.remove('hide')};
  const helper=document.createElement('div');helper.className='helper';helper.innerHTML=buddyPic('hb');stage.appendChild(helper);
@@ -352,7 +352,7 @@ function buildChallenge(C,q,total,done){
  const slots=[...stage.querySelectorAll('.slot')],tb=[...stage.querySelectorAll('.tile2')],fbEl=stage.querySelector('.fb');
  const nextBtn=()=>tb.find(b=>!b.disabled&&tiles[+b.dataset.k].g===parts[pos]);
  const place=b=>{b.disabled=true;b.classList.add('used');slots[pos].textContent=parts[pos];slots[pos].classList.add('fill');pos++;sfx.pop();
-  if(pos===parts.length){record('build',C.word,miss+hl===0);stop.miss+=Math.min(2,miss+hl);sfx.ding();fbEl.innerHTML=`✓ <b>${C.word}</b>`;say(C.word);later(done,1400)}};
+  if(pos===parts.length){record('build',C.word,miss+hl===0);stop.miss+=Math.min(2,miss+hl);sfx.ding();fbEl.innerHTML=`✓ <b>${C.word}</b>`;autoSay(C.word);later(done,1400)}};
  stage.querySelector('.hint').onclick=()=>{hl++;const b=nextBtn();if(b){b.classList.add('glow')}};
  tb.forEach(b=>b.onclick=()=>{if(b.disabled||pos>=parts.length)return;if(tiles[+b.dataset.k].g===parts[pos])place(b);else{miss++;sfx.oops();b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong')}})}
 
@@ -376,12 +376,12 @@ function farmQ(lvl){
    return{text:'Which sound is missing?',say:`Which sound is missing from ${a}?`,vis:`<div class="gapvis">${wpic(a,'spic')}<div class="gapword">${shown}</div></div>`,opts:shuffle([ans,...shuffle(pool).slice(0,2)]).map(x=>txtOpt(x,x===ans)),cols:3,after:a,key:a}}
   if(t==='nsounds'){const a=dC(),n=graphemes(a).length;return{text:`How many sounds in <span class="big">${a}</span>?`,say:`How many sounds can you hear in ${a}?`,vis:wpic(a,'spic'),opts:[2,3,4,5].filter(v=>Math.abs(v-n)<=2).slice(0,3).map(v=>txtOpt(v,v===n)),cols:3,after:graphemes(a).join(' · '),key:a}}
   if(t==='read'){const a=dW();return{key:a,text:`Read the word: <span class="big">${a}</span>`,say:'Read the word, then tap the picture.',auto:q===0,opts:shuffle([picOpt(a,1),...others(words,a,lvl?3:2).map(w=>picOpt(w,0))])}}
-  if(t==='listen'){const a=dW();let sim=words.filter(w=>w!==a&&(w[0]===a[0]||w.length===a.length));if(sim.length<2)sim=words;return{key:a,text:'Listen. Which word is it?',say:a,opts:shuffle([txtOpt(a,1),...others(sim,a,2).map(w=>txtOpt(w,0))]),wide:1}}
+  if(t==='listen'){const a=dW();let sim=words.filter(w=>w!==a&&(w[0]===a[0]||w.length===a.length));if(sim.length<2)sim=words;return{key:a,listen:1,text:'Tap 🔊 and listen. Which word is it?',say:a,opts:shuffle([txtOpt(a,1),...others(sim,a,2).map(w=>txtOpt(w,0))]),wide:1}}
   if(t==='sound'){let a=dW();const o=onset(a);const opts=shuffle([o,...shuffle(SOUNDS.filter(x=>x!==o&&x[0]!==o[0])).slice(0,2)]);return{text:'What sound does it start with?',say:`What sound does ${a} start with?`,vis:wpic(a,'bpic'),opts:opts.map(x=>txtOpt(x,x===o)),cols:3}}
   if(t==='rhyme'){const g=dR();const [a,b]=shuffle(g);const pool=RHYMES.filter(x=>x!==g).flat();return{text:`What rhymes with <span class="big">${a}</span>?`,say:`What rhymes with ${a}?`,vis:wpic(a,'spic'),opts:shuffle([picOpt(b,1),...others(pool,b,2).map(w=>picOpt(w,0))]),after:`${a} … ${b}!`}}
   if(t==='build'){let a=dW();let tries=0;while((a.length>5||graphemes(a).length>4)&&tries++<10)a=dW();return{type:'build',word:a}}
   if(t==='sentence'){const s=dS();const pool=[...PHON.cvc,...PHON.dig,'teddy'];return{text:`<span class="sent">${s.s}</span>`,say:'Read the sentence. Tap the picture.',auto:q===0,opts:shuffle([picOpt(s.a,1),...others(pool,s.a,3).map(w=>picOpt(w,0))])}}
-  if(t==='tricky'){const a=dT();return{key:a,text:'Listen. Find the tricky word.',say:a,opts:shuffle([txtOpt(a,1),...others(TRICKY,a,2).map(w=>txtOpt(w,0))]),wide:1}}}}
+  if(t==='tricky'){const a=dT();return{key:a,listen:1,text:'Tap 🔊 and listen. Find the tricky word.',say:a,opts:shuffle([txtOpt(a,1),...others(TRICKY,a,2).map(w=>txtOpt(w,0))]),wide:1}}}}
 
 /* Money Market (maths) */
 const coinH=c=>`<span class="coin ${c.k} ${c.h?'hept':''}" style="--s:${c.s}"><b>${c.l}</b></span>`;
@@ -490,7 +490,7 @@ function homeGame(lvl){
   let clkDone=false;stage.querySelectorAll('.clk').forEach(b=>b.onclick=()=>{if(clkDone)return;const [h,m]=opts[+b.dataset.i];if(h===right&&!m){clkDone=true;record('clock',null,!missHere);sfx.ding();stop.miss+=Math.min(2,missHere);fbEl.textContent=`✓ ${right} o'clock!`;k++;later(sleepy,1400)}else{missHere++;sfx.oops();b.disabled=true;b.classList.add('faded');fbEl.textContent=`That says ${timeName(h,m)}.`}})}
  let slept=false;function sleepy(){if(slept)return;slept=true;head();bub.textContent='🥱';needEl.textContent='Aidan is sleepy. Count the sheep!';sayNeed=()=>say('Aidan is sleepy. Count the sheep!');if(S.voice!==false)sayNeed();
   stage.querySelector('.tray').outerHTML=`<div class="sheep">${`<button class="sh">${uiPic('sheep')}</button>`.repeat(sheepN)}</div>`;
-  let c=0;stage.querySelectorAll('.sh').forEach(s=>s.onclick=()=>{if(s.classList.contains('jump'))return;s.classList.add('jump');c++;sfx.boing();say(String(c));fbEl.innerHTML=`<b class="big">${c}</b> <small>of ${sheepN}</small>`;
+  let c=0;stage.querySelectorAll('.sh').forEach(s=>s.onclick=()=>{if(s.classList.contains('jump'))return;s.classList.add('jump');c++;sfx.boing();autoSay(String(c));fbEl.innerHTML=`<b class="big">${c}</b> <small>of ${sheepN}</small>`;
    if(c===sheepN)later(()=>{bub.textContent='';setAid('sleep');const z=document.createElement('div');z.className='zz';z.textContent='💤';stage.querySelector('.aidan').appendChild(z);
     room.classList.add('night');needEl.textContent='Night night, Aidan!';sfx.lullaby();k++;head();
     let fin=false;const end=()=>{if(fin)return;fin=true;finishStop()};fbEl.innerHTML='<button class="btn ok nextB">Done ⭐</button>';fbEl.querySelector('.nextB').onclick=()=>{sfx.tap();end()};later(end,5000)},900)})}
@@ -518,7 +518,7 @@ function bounceGame(lvl){
   const order=[];order[tl]=vals[0];[0,1,2].filter(i=>i!==tl).forEach((i,k)=>order[i]=vals[k+1]);
   tw.innerHTML=target.text;const cs=shuffle(BALCOL);
   order.forEach((v,i)=>{const el=document.createElement('div');el.className='bal soundbal';el.style.left=LX[i];el.style.background=cs[i];el.textContent=v;ar.appendChild(el);balls.push({v,el})});
-  sayT();busy=false}
+  if(S.voice!==false)sayT();busy=false}
  function hit(){if(busy)return;const b=balls[lane];if(!b||b.done)return;
   if(b.v===target.v){record(['bdig1','bdig2','btri'][lvl],target.key,roundOk&&!hl);busy=true;b.done=true;b.el.classList.add('pop');sfx.pop();sfx.ding();pops++;sc.textContent=`${pops}/${total}`;if(hl)stop.miss++;
    if(pops>=total)later(()=>{cancelAnimationFrame(raf);finishStop()},1200);else later(newRound,1100)}
@@ -577,7 +577,7 @@ function stageGame(lvl){
  stage.innerHTML=`<div class="spot">${buddyPic('star')}<div class="call"></div></div><div class="acts">${acts.map((a,i)=>`<button class="act ${lvl===2?'wordonly':''}" data-i="${i}">${lvl===2?'':pic(a)}<b>${a.en}</b></button>`).join('')}</div><div class="row"><button class="btn ghost small rep">🔁 Watch again</button></div>`;
  const btns=[...stage.querySelectorAll('.act')],call=stage.querySelector('.call'),star=stage.querySelector('.spot img');
  const flash=i=>{const b=btns[i];b.classList.add('lit');sfx.note(i);star.className='star do-'+acts[i].id;setTimeout(()=>{b.classList.remove('lit');star.className='star'},700)};
- async function show(){mode='watch';call.textContent='Watch me!';await new Promise(r=>setTimeout(r,700));for(const i of seq){if(mode!=='watch')return;flash(i);call.textContent=acts[i].en+'!';await say(acts[i].en);await new Promise(r=>setTimeout(r,300))}
+ async function show(){mode='watch';call.textContent='Watch me!';await new Promise(r=>setTimeout(r,700));for(const i of seq){if(mode!=='watch')return;flash(i);call.textContent=acts[i].en+'!';await (S.voice===false?new Promise(r=>setTimeout(r,650)):say(acts[i].en));await new Promise(r=>setTimeout(r,300))}
   mode='play';pos=0;call.textContent='Your turn!'}
  function nextRound(){if(round>=rounds){sfx.applause();confetti(30);return later(finishStop,1800)}round++;setTop(`${PLACE.stage.t} · ${lvl+1}`,{dots:dots(round-1,rounds)});seq.push(Math.floor(Math.random()*acts.length));if(round===1)seq.push(Math.floor(Math.random()*acts.length));later(show,700)}
  btns.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(mode!=='play')return;flash(i);
@@ -614,8 +614,9 @@ function finishStop(){inPlay=false;
 
 /* ============ THE GLOBE (drag to spin, tap a country or continent) ============ */
 const CONT_COL={europe:'#4c6ef5',asia:'#f59f00',africa:'#e8590c',namerica:'#2f9e44',samerica:'#d6336c',oceania:'#9c36b5',antarctica:'#e9ecef'};
-const CONT_NAME={...Object.fromEntries(Object.entries(CONTINENTS).map(([k,v])=>[k,v.t])),antarctica:'Antarctica'};
-const CONT_AT={europe:[15,50],asia:[90,40],africa:[20,5],namerica:[-100,45],samerica:[-60,-15],oceania:[140,-25],antarctica:[0,-85]};
+const CONT_NAME={...Object.fromEntries(Object.entries(CONTINENTS).map(([k,v])=>[k,v.t])),antarctica:'Antarctica',arctic:'The Arctic'};
+const CONT_AT={europe:[15,50],asia:[90,40],africa:[20,5],namerica:[-100,45],samerica:[-60,-15],oceania:[140,-25],antarctica:[0,-80],arctic:[0,86]};
+const ARCTIC={type:'Polygon',coordinates:[Array.from({length:73},(_,i)=>[180-i*5,78])]};
 const hasGlobe=()=>typeof d3g!=='undefined'&&typeof GEO!=='undefined';
 const countryAt=c=>GEO_CEN[c]||GEO_CEN[c.split('-')[0]];
 function makeGlobe(host,o={}){
@@ -623,15 +624,15 @@ function makeGlobe(host,o={}){
  const Z=o.zoom||1,proj=d3g.geoOrthographic().scale(R*Z).translate([size/2,size/2]).clipAngle(90).precision(.6),path=d3g.geoPath(proj),grat=d3g.geoGraticule10();
  let rot=o.rot||[-10,-30,0],vx=0,vy=0,drag=null,lastUse=0,anim=null,focusK=null,hiA=null,pinAt=null,dirty=true,raf=0,alive=true;
  host.innerHTML=`<svg class="globe" viewBox="0 0 ${size} ${size}" role="img" aria-label="Globe"><defs><radialGradient id="gsea${size}" cx="38%" cy="32%"><stop offset="0" stop-color="#a9ddff"/><stop offset="1" stop-color="#2f7fd0"/></radialGradient><radialGradient id="gsh${size}" cx="32%" cy="26%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
-  <clipPath id="gcp${size}"><circle cx="${size/2}" cy="${size/2}" r="${R}"/></clipPath><g clip-path="url(#gcp${size})"><circle cx="${size/2}" cy="${size/2}" r="${R}" fill="url(#gsea${size})"/><path class="sea" fill="url(#gsea${size})"/><path class="grat"/><g class="lands"></g><g class="pin"></g><g class="labels"></g></g><circle cx="${size/2}" cy="${size/2}" r="${R}" fill="url(#gsh${size})" pointer-events="none"/></svg>`;
+  <clipPath id="gcp${size}"><circle cx="${size/2}" cy="${size/2}" r="${R}"/></clipPath><g clip-path="url(#gcp${size})"><circle cx="${size/2}" cy="${size/2}" r="${R}" fill="url(#gsea${size})"/><path class="sea" fill="url(#gsea${size})"/><path class="grat"/><path class="ice" data-polar="arctic"/><g class="lands"></g><g class="pin"></g><g class="labels"></g></g><circle cx="${size/2}" cy="${size/2}" r="${R}" fill="url(#gsh${size})" pointer-events="none"/></svg>`;
  const svg=host.querySelector('svg'),lands=svg.querySelector('.lands'),pinG=svg.querySelector('.pin'),labG=svg.querySelector('.labels');
  const els=GEO.map(f=>{const p=document.createElementNS(NS,'path');p.dataset.a=f.a;p.dataset.k=f.k;lands.appendChild(p);return p});
  function colour(){GEO.forEach((f,i)=>{const e=els[i];let c=CONT_COL[f.k];e.setAttribute('fill',f.a===hiA?'#ffe066':c);e.setAttribute('opacity',focusK&&f.k!==focusK&&f.a!==hiA?.35:1);e.classList.toggle('hi',f.a===hiA)})}
- function draw(){proj.rotate(rot);svg.querySelector('.sea').setAttribute('d',path({type:'Sphere'}));svg.querySelector('.grat').setAttribute('d',path(grat));
+ function draw(){proj.rotate(rot);svg.querySelector('.sea').setAttribute('d',path({type:'Sphere'}));svg.querySelector('.grat').setAttribute('d',path(grat));svg.querySelector('.ice').setAttribute('d',path(ARCTIC)||'');
   GEO.forEach((f,i)=>els[i].setAttribute('d',path(f.g)||''));
   const ctr=[-rot[0],-rot[1]];pinG.innerHTML='';
   if(pinAt&&d3g.geoDistance(pinAt,ctr)<1.45){const [x,y]=proj(pinAt);pinG.innerHTML=`<circle class="pulse" cx="${x}" cy="${y}" r="9"/><circle class="dot" cx="${x}" cy="${y}" r="5.5"/>`}
-  labG.innerHTML=o.labels===false?'':Object.entries(CONT_AT).filter(([k])=>k!=='antarctica').map(([k,ll])=>{if(d3g.geoDistance(ll,ctr)>1.15)return '';const [x,y]=proj(ll);return `<text x="${x}" y="${y}" class="clab${focusK===k?' on':''}">${CONT_NAME[k]}</text>`}).join('')}
+  labG.innerHTML=o.labels===false?'':Object.entries(CONT_AT).map(([k,ll])=>{if(d3g.geoDistance(ll,ctr)>1.15)return '';const [x,y]=proj(ll);return `<text x="${x}" y="${y}" class="clab${focusK===k?' on':''}${k==='arctic'||k==='antarctica'?' polar':''}">${k==='arctic'?'Arctic':CONT_NAME[k]}</text>`}).join('')}
  function loop(t){if(!alive)return;if(!document.body.contains(svg)){alive=false;return}
   if(anim){const p=Math.min(1,(t-anim.t0)/anim.ms),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;rot=[anim.a[0]+(anim.b[0]-anim.a[0])*e,anim.a[1]+(anim.b[1]-anim.a[1])*e,0];dirty=true;if(p>=1){anim=null}}
   else if(!drag){if(Math.abs(vx)>.02||Math.abs(vy)>.02){rot[0]+=vx;rot[1]=Math.max(-75,Math.min(75,rot[1]+vy));vx*=.93;vy*=.93;dirty=true}
@@ -643,7 +644,7 @@ function makeGlobe(host,o={}){
    drag.x=e.clientX;drag.y=e.clientY;rot[0]+=dx*k;rot[1]=Math.max(-75,Math.min(75,rot[1]-dy*k));vx=dx*k;vy=-dy*k;dirty=true;lastUse=performance.now()});
   const up=e=>{if(!drag)return;const d=drag;drag=null;lastUse=performance.now();
    if(d.moved<10){vx=vy=0;const el=document.elementFromPoint(e.clientX,e.clientY);const f=el&&el.dataset&&el.dataset.a?GEO.find(g=>g.a===el.dataset.a):null;
-    if(f){if(o.onCountry)o.onCountry(f);if(o.onContinent)o.onContinent(f.k,f)}else if(o.onSea)o.onSea()}};
+    if(f){if(o.onCountry)o.onCountry(f);if(o.onContinent)o.onContinent(f.k,f)}else if(el&&el.dataset&&el.dataset.polar){if(o.onPolar)o.onPolar(el.dataset.polar)}else if(o.onSea)o.onSea()}};
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',()=>{drag=null})}
  colour();raf=requestAnimationFrame(loop);
  const api={
@@ -661,16 +662,18 @@ function harbourHub(){
   <div class="cchips">${Object.keys(CONTINENTS).map(k=>`<button class="cchip" data-k="${k}" style="--c:${CONT_COL[k]}">${CONTINENTS[k].t}</button>`).join('')}</div>
   <div class="hlevels">${lvBtn(0,'🏠','UK and Ireland','Home flags')}${lvBtn(1,'🌍','Pick a continent','Flags from one place')}${lvBtn(2,'✈️','Round the world','Flags and continents')}</div></div>`;
  const info=stage.querySelector('.ginfo'),chips=stage.querySelector('.cchips');let picking=false;
- const playCont=k=>{if(!levelOpen('harbour',1)){sfx.oops();info.textContent='Finish UK and Ireland first, then you can pick a continent!';return}if(k==='antarctica'){info.innerHTML='🐧 Antarctica has no countries, just ice and penguins! Pick another.';say('Antarctica has no countries, just ice and penguins!');return}
-  sfx.ding();G.focus(k);info.innerHTML=`<b style="color:${CONT_COL[k]}">${CONT_NAME[k]}</b>! Let's go…`;say(`${CONT_NAME[k]}! Let's go!`);later(()=>go(playStop,'harbour',1,k),1300)};
+ const playCont=k=>{if(!levelOpen('harbour',1)){sfx.oops();info.textContent='Finish UK and Ireland first, then you can pick a continent!';return}if(k==='antarctica'){info.innerHTML='🐧 Antarctica has no countries, just ice and penguins! Pick another.';autoSay('Antarctica has no countries, just ice and penguins!');return}
+  sfx.ding();G.focus(k);info.innerHTML=`<b style="color:${CONT_COL[k]}">${CONT_NAME[k]}</b>! Let's go…`;autoSay(`${CONT_NAME[k]}! Let's go!`);later(()=>go(playStop,'harbour',1,k),1300)};
  const G=makeGlobe(stage.querySelector('.globeBox'),{size:340,
-  onCountry:f=>{if(picking)return playCont(f.k);sfx.tap();G.show(f.a);const C=COUNTRIES.find(c=>c.c===f.a),nm=C?C.n:f.n,fl=FLAG_FILES.includes(f.a)?flagImg(f.a,'flg tiny'):'';
-   info.innerHTML=`${fl}<span><b>${nm}</b> <small>is in <b style="color:${CONT_COL[f.k]}">${CONT_NAME[f.k]}</b></small></span>`;say(nm)}});
+  onCountry:f=>{if(picking)return playCont(f.k);if(f.k==='antarctica'){sfx.tap();G.show(null);}sfx.tap();G.show(f.a);const C=COUNTRIES.find(c=>c.c===f.a),nm=C?C.n:f.n,fl=FLAG_FILES.includes(f.a)?flagImg(f.a,'flg tiny'):'';
+   if(f.k==='antarctica'){info.innerHTML=`🐧<span><b>Antarctica</b> <small>is the coldest place on Earth. No countries live there, just penguins!</small></span>`;return}
+   info.innerHTML=`${fl}<span><b>${nm}</b> <small>is in <b style="color:${CONT_COL[f.k]}">${CONT_NAME[f.k]}</b></small></span><button class="ibtn isay" aria-label="Hear it">🔊</button>`;info.querySelector('.isay').onclick=()=>say(nm);autoSay(nm)},
+  onPolar:k=>{if(picking){info.innerHTML='🧊 The Arctic is a frozen sea, with no countries. Pick another!';return}info.innerHTML=`🐻‍❄️<span><b>The Arctic</b> <small>is a frozen sea at the top of the world, where polar bears live!</small></span>`}});
  G.rotateTo([-3,50],1);
  chips.querySelectorAll('.cchip').forEach(b=>b.onclick=()=>playCont(b.dataset.k));
  stage.querySelectorAll('.hlv').forEach(b=>b.onclick=()=>{const l=+b.dataset.l;if(b.classList.contains('off')){sfx.oops();b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);info.textContent='Finish the level before first!';return}
   sfx.tap();if(l===0){G.show('gb');later(()=>go(playStop,'harbour',0),1000)}
-  else if(l===1){picking=true;G.show(null);stage.querySelectorAll('.hlv').forEach(x=>x.classList.toggle('sel',x===b));info.innerHTML='👆 Tap a continent on the globe to play its flags!';say('Tap a continent on the globe to play its flags!')}
+  else if(l===1){picking=true;G.show(null);stage.querySelectorAll('.hlv').forEach(x=>x.classList.toggle('sel',x===b));info.innerHTML='👆 Tap a continent on the globe to play its flags!';autoSay('Tap a continent on the globe to play its flags!')}
   else go(playStop,'harbour',2)});
  if(S.voice!==false&&!S.globeSeen){S.globeSeen=1;save();later(()=>say('Spin the globe with your finger!'),400)}}
 
@@ -897,7 +900,7 @@ function fitScreen(){const W=innerWidth,H=innerHeight;let s=Math.min(W/600,H/700
  if(s===1){b.transform=b.width=b.height=b.marginLeft=b.maxWidth=b.transformOrigin='';document.documentElement.classList.remove('scaled');document.documentElement.style.setProperty('--vw','1vw');document.documentElement.style.setProperty('--vh','1vh');return}
  const w=Math.min(1000,W/s);b.transformOrigin='0 0';b.transform=`scale(${s})`;b.width=w+'px';b.maxWidth='none';b.height=(H/s)+'px';b.marginLeft=((W-w*s)/2)+'px';document.documentElement.classList.add('scaled');document.documentElement.style.setProperty('--vw',(W/s/100)+'px');document.documentElement.style.setProperty('--vh',(H/s/100)+'px')}
 addEventListener('resize',()=>requestAnimationFrame(fitScreen));addEventListener('orientationchange',()=>setTimeout(fitScreen,200));
-(function boot(){fitScreen();
+(function boot(){fitScreen();if(!S.voiceV3){S.voice=false;S.voiceV3=1;save()}
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
  const today=new Date().toISOString().slice(0,10);if(!S.days.includes(today)){S.days.push(today);if(S.days.length>60)S.days=S.days.slice(-60);save()}
  if(S.days.length>=3)give('days3');

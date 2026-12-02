@@ -628,6 +628,11 @@ button,.bal,.gcard,.opt,.tile2,.sh{-webkit-touch-callout:none;-webkit-user-selec
 .whereBox{display:flex;flex-direction:column;align-items:center;gap:0}
 .whereBox small{background:#fff;border-radius:999px;padding:0 10px;font-weight:700;margin-top:-6px}
 @media (min-aspect-ratio:5/4) and (min-width:700px){.hub{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;column-gap:18px;max-width:900px}.hub .globeBox{grid-row:1/span 3;width:min(420px,calc(70*var(--vh)))}}
+.globe .ice{fill:#f4faff;stroke:#cfe6fa;stroke-width:.8;opacity:.95}
+.globe .clab.polar{fill:#3b6e9c;stroke:rgba(255,255,255,.9);font-size:12px}
+.ginfo .isay{width:40px;height:40px;font-size:1.1rem;flex:none}
+.ibtn.needsay{animation:needsay 1.2s ease-in-out infinite;box-shadow:0 0 0 4px #ffd54f,0 4px 0 rgba(0,0,0,.12)}
+@keyframes needsay{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 </style>
 </head>
 <body>
