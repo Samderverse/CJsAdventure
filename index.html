@@ -571,6 +571,35 @@ html,body{font-family:'Andika','Baloo 2',ui-rounded,system-ui,sans-serif}
 .chip .fl,.bh .fl{width:28px;border-radius:4px;vertical-align:middle}
 .pstamp .ps{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:4px dashed #5b48e8;color:#5b48e8;font-size:1.1rem;font-weight:800;transform:rotate(-8deg)}
 .pstamp.off .ps{border-color:#ccc;color:#bbb}
+/* ===== v2.3: no long-press menus, sheep counter, trampoline sounds, Guess My Animal ===== */
+img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+button,.bal,.gcard,.opt,.tile2,.sh{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.fb small{font-size:1rem;opacity:.75}
+.bal.soundbal{font-size:clamp(1.7rem,7vw,2.4rem);font-weight:800;font-family:'Andika',sans-serif}
+.prompt .tw{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.prompt .tw .twpic{width:52px;height:52px;object-fit:contain}
+.prompt .tw .cue{font-weight:800;font-size:1.15rem}
+.prompt .tw small{font-weight:700;opacity:.8}
+.guess{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.gboard{display:grid;gap:6px;grid-template-columns:repeat(3,1fr)}
+.gboard.g12{grid-template-columns:repeat(4,1fr)}
+.gcard{border:none;background:#fff;border-radius:16px;padding:6px 2px 4px;box-shadow:0 4px 0 rgba(0,0,0,.1);display:flex;flex-direction:column;align-items:center;transition:transform .35s,opacity .35s,filter .35s;font-family:inherit}
+.gcard .gpic{width:clamp(44px,15vw,72px);height:clamp(44px,15vw,72px);object-fit:contain}
+.gboard.g12 .gpic{width:clamp(38px,12vw,60px);height:clamp(38px,12vw,60px)}
+.gcard small{font-weight:700;font-size:.8rem}
+.gcard.down{opacity:.28;filter:grayscale(1);transform:scale(.88) rotateX(25deg);pointer-events:none}
+.gcard.right{background:#c8f7c5;transform:scale(1.08);box-shadow:0 0 0 4px #43a047}
+.gcard.glow{box-shadow:0 0 0 4px #ffd54f,0 0 20px #ffd54f}
+.gans{min-height:30px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.gans span{background:rgba(255,255,255,.95);border-radius:14px;padding:5px 12px;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.gans .y b{color:#2e7d32}.gans .n b,.gans span.n{color:#c62828}
+.gans .gnudge{background:#fff3c4;border-radius:10px;padding:2px 10px;font-weight:700}
+.gqs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gqb{border:none;background:#fff;border-radius:14px;padding:6px 8px;text-align:left;line-height:1.15;font:700 .85rem 'Andika',sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.12);display:flex;align-items:center;gap:5px;color:#2a2350}
+.gqb span{font-size:1.1rem}
+.gqb.yes{background:#d7f5d4;opacity:.75}.gqb.no{background:#ffe0e0;opacity:.75}
+.gqb.glow{box-shadow:0 0 0 4px #ffd54f,0 0 16px #ffd54f}
+.gtip{text-align:center;font-size:.85rem;background:rgba(255,255,255,.85);border-radius:10px;padding:3px 8px;margin:0 auto}
 </style>
 </head>
 <body>

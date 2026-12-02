@@ -359,10 +359,10 @@ const LOOKALIKE=[['td','ro'],['id','mc','pl'],['nl','lu','hr'],['ie','ci','it'],
 /* phonics words – every one has a picture in img/<word>.webp */
 const PHON={
  cvc:['cat','dog','pig','hen','fox','bus','sun','bed','hat','map','pin','van','web','box','bat','bug','log','pen','rat','leg','hut','net','cup','mug','bin','fan'],
- dig:['ship','shell','fish','chick','chips','moon','book','boat','rain','train','star','car','corn','fork','tree','bee','sheep','spoon','ring','rock','sock','duck','light','owl','cow','coin','tent','frog','drum','crab','nest','hand','milk','lamp','bell','key'],
+ dig:['ship','shell','fish','chick','chips','moon','book','bird','girl','shirt','snow','star','car','corn','fork','tree','bee','sheep','spoon','ring','rock','sock','duck','light','night','chair','boy','cloud','mouth','queen','king','tent','frog','drum','crab','nest','hand','milk','lamp','bell','key'],
  split:['cake','snake','kite','bone']
 };
-const GRAPHEMES=['igh','sh','ch','th','ck','ee','oo','ai','oa','ar','or','ow','oi','ng','ll','ss','a-e','i-e','o-e'];
+const GRAPHEMES=['igh','sh','ch','th','ck','ee','oo','ai','oa','ar','or','ow','oi','ng','ll','ss','a-e','i-e','o-e','air','ir','ou','oy','ay','qu','nk','ear','ure','tch','dge'];
 const RHYMES=[['cat','hat','bat','rat'],['dog','log','frog'],['bug','mug'],['moon','spoon'],['car','star'],['cake','snake'],['goat','boat'],['sock','rock','clock'],['house','mouse'],['bee','tree','key'],['fox','box'],['hen','pen'],['fan','van'],['pin','bin'],['train','rain'],['bell','shell'],['light','kite']];
 /* Year 1 common exception ("tricky") words */
 const TRICKY=['the','said','was','you','they','are','my','she','he','we','me','be','go','no','so','do','to','of','here','there','where','come','some','one','love','your','says','were','push','pull','put','full','school','friend','house','our'];
@@ -414,6 +414,7 @@ const BADGES=[
  {id:'p-stage',e:'🎭',t:'Showstopper',d:'All of the Theatre'},
  {id:'p-harbour',e:'🧭',t:'World Explorer',d:'All of the Harbour'},
  {id:'p-cafe',e:'☕',t:'Café Star',d:'All of the World Café'},
+ {id:'p-guess',e:'🔍',t:'Animal Detective',d:'All of Guess My Animal'},
  {id:'cafe3',e:'🛂',t:'Three Languages',d:'Served customers in French, Spanish and Irish'},
  {id:'p-treasure',e:'👑',t:'Treasure Finder',d:'All of Treasure Island'},
  {id:'artist',e:'🎨',t:'Little Artist',d:'Saved a drawing'},
@@ -422,7 +423,42 @@ const BADGES=[
 ];
 
 /* every picture in img/ (loaded on the start screen) */
-const IMG_FILES=["abc", "ant", "apple", "b-koala", "b-panda", "b-unicorn", "baby-brother", "ball", "balloon", "banana", "bat", "bath", "bear", "bed", "bee", "bell", "bin", "boat", "bone", "book", "bottle", "box", "bread", "bug", "bulb", "bus", "butterfly", "cake", "car", "cards", "cartwheel", "cat", "cheese", "chick", "chicken", "chips", "clap", "clock", "coffee", "coin", "corn", "cow", "crab", "crocodile", "croissant", "cup", "cupcake", "dad", "dance", "dinosaur", "dog", "dolphin", "drum", "duck", "eagle", "egg", "elephant", "fan", "fish", "food", "fork", "fox", "frog", "gift", "giraffe", "globe", "goat", "goodbye", "grandad", "grandma", "hand", "hat", "heart", "hello", "hen", "horse", "house", "hut", "ice-cream", "jump", "key", "kite", "ladybird", "lamp", "learn", "leg", "light", "lion", "lizard", "log", "map", "medal", "microscope", "milk", "monkey", "moon", "mouse", "mug", "mum", "music", "nest", "net", "no", "octopus", "owl", "palette", "parrot", "passport", "pen", "penguin", "pig", "pin", "please", "rabbit", "rain", "rat", "ring", "rock", "shark", "sheep", "shell", "ship", "sing", "sister", "sleep", "snail", "snake", "sock", "sparkles", "spider", "spin", "spoon", "star", "sun", "swan", "teddy", "tent", "thank-you", "theatre", "tiger", "train", "tree", "trophy", "tropical-fish", "turtle", "van", "water", "wave", "web", "whale", "yes", "zebra"];
+const IMG_FILES=["king","queen","chair","ear","watch","bridge","night","snow","boy","girl","bird","shirt","thumb","mouth","cloud","abc", "ant", "apple", "b-koala", "b-panda", "b-unicorn", "baby-brother", "ball", "balloon", "banana", "bat", "bath", "bear", "bed", "bee", "bell", "bin", "boat", "bone", "book", "bottle", "box", "bread", "bug", "bulb", "bus", "butterfly", "cake", "car", "cards", "cartwheel", "cat", "cheese", "chick", "chicken", "chips", "clap", "clock", "coffee", "coin", "corn", "cow", "crab", "crocodile", "croissant", "cup", "cupcake", "dad", "dance", "dinosaur", "dog", "dolphin", "drum", "duck", "eagle", "egg", "elephant", "fan", "fish", "food", "fork", "fox", "frog", "gift", "giraffe", "globe", "goat", "goodbye", "grandad", "grandma", "hand", "hat", "heart", "hello", "hen", "horse", "house", "hut", "ice-cream", "jump", "key", "kite", "ladybird", "lamp", "learn", "leg", "light", "lion", "lizard", "log", "map", "medal", "microscope", "milk", "monkey", "moon", "mouse", "mug", "mum", "music", "nest", "net", "no", "octopus", "owl", "palette", "parrot", "passport", "pen", "penguin", "pig", "pin", "please", "rabbit", "rain", "rat", "ring", "rock", "shark", "sheep", "shell", "ship", "sing", "sister", "sleep", "snail", "snake", "sock", "sparkles", "spider", "spin", "spoon", "star", "sun", "swan", "teddy", "tent", "thank-you", "theatre", "tiger", "train", "tree", "trophy", "tropical-fish", "turtle", "van", "water", "wave", "web", "whale", "yes", "zebra"];
 
 /* every flag in flags/ (loaded on the start screen) */
 const FLAG_FILES=["ar", "at", "au", "be", "br", "ca", "ch", "ci", "cl", "cm", "cn", "co", "cu", "cz", "de", "dk", "eg", "es", "et", "fi", "fj", "fr", "gb", "gb-eng", "gb-sct", "gb-wls", "gh", "gr", "hr", "hu", "id", "ie", "in", "is", "it", "jm", "jp", "ke", "kr", "lu", "ma", "mc", "mx", "ng", "nl", "no", "np", "nz", "pe", "pg", "ph", "pk", "pl", "pt", "ro", "sa", "se", "sn", "td", "th", "tr", "tz", "ua", "us", "vn", "za"];
+
+/* Trampoline Park sounds, following Read Write Inc. (Set 1 special friends, Set 2 sounds, then trigraphs) */
+const TRAMP={
+ set1:[['sh','ship'],['sh','shell'],['sh','fish'],['sh','sheep'],['ch','chick'],['ch','chips'],['ch','cheese'],['th','bath'],['th','thumb'],['th','mouth'],['ng','ring'],['ng','king'],['qu','queen'],['ck','duck'],['ck','sock'],['ck','rock'],['ck','clock']],
+ set2:[['ay','may I play'],['ee','what can you see'],['igh','fly high'],['ow','blow the snow'],['oo','poo at the zoo'],['oo','look at a book'],['ar','start the car'],['or','shut the door'],['air',"that's not fair"],['ir','whirl and twirl'],['ou','shout it out'],['oy','toy for a boy']],
+ set3:[['igh','light'],['igh','night'],['air','chair'],['ear','ear'],['tch','watch'],['dge','bridge'],['ar','car'],['ar','star'],['or','fork'],['or','corn'],['ee','tree'],['ee','bee'],['ir','bird'],['ir','girl'],['ir','shirt'],['ou','cloud'],['ou','mouth'],['oy','boy'],['ow','snow'],['oo','moon']],
+ pool1:['sh','ch','th','ng','nk','qu','ck'],
+ pool2:['ay','ee','igh','ow','oo','ar','or','air','ir','ou','oy'],
+ pool3:['igh','air','ear','ure','tch','dge','ar','or','ee','ir','ou','oy','ow','oo','ay']
+};
+/* Guess My Animal: what each animal is like (yes/no answers) */
+const GUESS_ANIMALS={
+ cat:{pet:1,meat:1}, dog:{pet:1,meat:1}, rabbit:{pet:1}, horse:{farm:1,big:1}, cow:{farm:1,big:1}, pig:{farm:1,meat:1}, sheep:{farm:1}, goat:{farm:1},
+ mouse:{meat:1}, lion:{big:1,meat:1}, elephant:{big:1}, giraffe:{big:1,spots:1}, bear:{big:1,meat:1}, tiger:{big:1,meat:1,stripes:1}, zebra:{big:1,stripes:1}, fox:{meat:1},
+ whale:{sea:1,big:1,meat:1}, dolphin:{sea:1,big:1,meat:1}, shark:{sea:1,big:1,meat:1},
+ duck:{fly:1,farm:1,meat:1}, owl:{fly:1,meat:1}, penguin:{meat:1}, parrot:{fly:1,pet:1}, eagle:{fly:1,meat:1},
+ snake:{meat:1}, crocodile:{big:1,meat:1}, frog:{meat:1},
+ bee:{fly:1,stripes:1}, butterfly:{fly:1}, ladybird:{fly:1,meat:1,spots:1}, snail:{}, spider:{meat:1}
+};
+const GUESS_QS=[
+ {id:'mammal',e:'🐾',q:'Is it a mammal?',t:a=>a.cls==='mammal'},
+ {id:'bird',e:'🪶',q:'Is it a bird?',t:a=>a.cls==='bird'},
+ {id:'fly',e:'🕊️',q:'Can it fly?',t:a=>!!GUESS_ANIMALS[a.id].fly},
+ {id:'legs4',e:'🦵',q:'Does it have 4 legs?',t:a=>LEGS[a.id]===4},
+ {id:'big',e:'🐘',q:'Is it bigger than a grown-up?',t:a=>!!GUESS_ANIMALS[a.id].big},
+ {id:'farm',e:'🚜',q:'Does it live on a farm?',t:a=>!!GUESS_ANIMALS[a.id].farm},
+ {id:'sea',e:'🌊',q:'Does it live in the sea?',t:a=>!!GUESS_ANIMALS[a.id].sea},
+ {id:'pet',e:'🏠',q:'Can it be a pet?',t:a=>!!GUESS_ANIMALS[a.id].pet},
+ {id:'meat',e:'🍖',q:'Does it eat meat?',t:a=>!!GUESS_ANIMALS[a.id].meat,lv:1},
+ {id:'stripes',e:'🦓',q:'Does it have stripes?',t:a=>!!GUESS_ANIMALS[a.id].stripes,lv:1},
+ {id:'spots',e:'🐞',q:'Does it have spots?',t:a=>!!GUESS_ANIMALS[a.id].spots,lv:2},
+ {id:'legs0',e:'🐍',q:'Does it have no legs?',t:a=>LEGS[a.id]===0,lv:1},
+ {id:'reptile',e:'🦎',q:'Is it a reptile?',t:a=>a.cls==='reptile',lv:2},
+ {id:'minibeast',e:'🐛',q:'Is it a minibeast?',t:a=>a.cls==='invertebrate',lv:2}
+];

@@ -216,7 +216,7 @@ const mixPlan=(first,pool,n=5)=>[first,...shuffle(pool).slice(0,n)];
 let LT='';
 function record(t,k,ok){if(!t)return;const st=S.stats||(S.stats={});const a=st[t]||(st[t]=[0,0]);a[1]++;if(ok)a[0]++;
  if(k&&TRACK_ITEMS.includes(t)){const it=S.items||(S.items={});const b=it[k]||(it[k]=[0,0]);b[1]++;if(ok)b[0]++}}
-const TRACK_ITEMS=['read','listen','build','tricky','missing','nsounds','bword'];
+const TRACK_ITEMS=['read','listen','build','tricky','missing','nsounds','bword','bdig1','btri'];
 const wpic=(w,cls='pic')=>WORD[w]?pic(WORD[w],cls):`<img class="${cls}" src="img/${w}.webp" alt="" draggable="false" onerror="fb(this)">`;
 
 /* ============ PLACES (the map) ============ */
@@ -226,6 +226,7 @@ const PLACES=[
  {id:'market',t:'Money Market',bg:'market',icon:'coin',bonus:['food','colours'],stickers:['apple','banana','croissant'],about:'Counting and money'},
  {id:'bounce',t:'Trampoline Park',bg:'bounce',icon:'cartwheel',mini:true,bonus:['num1','num2'],stickers:['balloon','ball','star'],about:'Numbers and words'},
  {id:'safari',t:'Safari',bg:'safari',icon:'lion',bonus:['wild','birds','sea','reptiles','bugs'],stickers:['lion','elephant','giraffe'],about:'Animal science'},
+ {id:'guess',t:'Guess My Animal',bg:'garden',icon:'monkey',mini:true,side:true,bonus:['wild','birds','bugs'],stickers:['owl','tiger','ladybird'],about:'20 questions'},
  {id:'stage',t:'The Theatre',bg:'stage',icon:'theatre',mini:true,bonus:['actions'],stickers:['theatre','sing','dance'],about:'Watch and copy'},
  {id:'harbour',t:'The Harbour',bg:'sea',icon:'boat',bonus:['hello'],stickers:['globe','boat','whale'],about:'Flags and places'},
  {id:'cafe',t:'World Café',bg:'world',icon:'ice-cream',bonus:null,stickers:['ice-cream','cake','cheese'],about:'French, Spanish and Irish'},
@@ -236,7 +237,7 @@ const CAFE_LANGS=['fr','es','ga'];
 const cafeProg=L=>S.prog['cafe-'+L]||[0,0,0];
 /* the café map pips show her best result in any language */
 const prog=id=>id==='cafe'?[0,1,2].map(l=>Math.max(...CAFE_LANGS.map(L=>cafeProg(L)[l]))):S.prog[id]||[0,0,0];
-const placeOpen=i=>S.unlockAll||i===0||prog(PLACES[i-1].id)[0]>0;
+const placeOpen=i=>{if(S.unlockAll||i===0)return true;let j=i-1;if(PLACES[j].side&&j>0)j--;return prog(PLACES[j].id)[0]>0};
 const levelOpen=(id,l)=>S.unlockAll||l===0||prog(id)[l-1]>0;
 const sum=a=>a.reduce((x,y)=>x+y,0);
 const totalStars=()=>PLACES.reduce((a,p)=>a+(p.id==='cafe'?sum(CAFE_LANGS.map(L=>sum(cafeProg(L)))):sum(prog(p.id))),0);
@@ -290,7 +291,7 @@ function mapScreen(){
   ${S.prog.home?'':`<div class="startHere" style="left:${pos[0].x}%;top:${pos[0].y-78}px">Start here! ⬇</div>`}
  </div>${S.buddy&&S.gift!==dayKey()&&giftPool().length?`<button class="giftB" id="giftB" aria-label="Surprise">${uiPic('gift','gimg')}</button>`:''}<button class="playB" id="playB">▶ Play<small>${PLACES[next].t}</small></button><div class="hubfoot"><button class="gear" id="gear">⚙️ Grown-ups: press and hold</button></div>`;
  const playPlace=(i,l)=>{const p=PLACES[i];if(p.id==='cafe'&&placeOpen(i)){sfx.tap();return go(cafeDoor)}if(!placeOpen(i)){sfx.oops();const nd=stage.querySelector(`.node[data-i="${i}"]`);nd.classList.remove('wrong');void nd.offsetWidth;nd.classList.add('wrong');return}
-  if(l==null){const pr=prog(p.id);l=pr.findIndex(s=>!s);if(l<0)l=pr.indexOf(Math.min(...pr));}
+  if(l==null){const pr=prog(p.id);l=pr.findIndex(s=>!s);if(l<0)l=pr.lastIndexOf(Math.min(...pr));}
   if(!levelOpen(p.id,l)){sfx.oops();return}
   sfx.tap();go(playStop,p.id,l)};
  stage.querySelectorAll('.node[data-i]').forEach(nd=>{const i=+nd.dataset.i;nd.querySelector('.thumb').onclick=()=>playPlace(i);nd.querySelectorAll('.pip').forEach(pp=>pp.onclick=e=>{e.stopPropagation();playPlace(i,+pp.dataset.l)})});
@@ -310,7 +311,7 @@ function mapScreen(){
 let stop=null;
 function playStop(pid,lvl,lang){
  const P=PLACE[pid];stop={pid,lvl,miss:0,words:[],lang:lang||S.cafeLang||'fr'};setBg(pid==='cafe'?LANGS[stop.lang].bg:P.bg);
- if(P.mini)return ({home:homeGame,bounce:bounceGame,stage:stageGame})[pid](lvl);
+ if(P.mini)return ({home:homeGame,bounce:bounceGame,stage:stageGame,guess:guessGame})[pid](lvl);
  const total=6;let q=0;const G=GEN[pid](lvl);
  function next(){if(q>=total)return finishStop();const C=G(q);C.sk=C.sk||LT;showChallenge(C,q,total,()=>{q++;next()})}
  next()}
@@ -479,12 +480,13 @@ function homeGame(lvl){
   else{missHere++;wiggle('no');sfx.oops();fbEl.textContent=id==='sock'?'Silly! Not a sock on his head! 😂':'Not that one!'}});
  function clockQ(){head();const right=ri(6,8);const opts=shuffle([[right,0],[right,30],[ri(1,4),0]]);bub.textContent='🥱';needEl.innerHTML=`Bedtime is <b>${right} o'clock</b>. Which clock says ${right} o'clock?`;sayNeed=()=>say(`Bedtime is ${right} o'clock. Which clock says ${right} o'clock?`);
   stage.querySelector('.tray').innerHTML=opts.map(([h,m],i)=>`<button class="item clk" data-i="${i}">${clockSvg(h,m)}</button>`).join('');missHere=0;
-  stage.querySelectorAll('.clk').forEach(b=>b.onclick=()=>{const [h,m]=opts[+b.dataset.i];if(h===right&&!m){record('clock',null,!missHere);sfx.ding();stop.miss+=Math.min(2,missHere);fbEl.textContent=`✓ ${right} o'clock!`;k++;later(sleepy,1400)}else{missHere++;sfx.oops();b.disabled=true;b.classList.add('faded');fbEl.textContent=`That says ${timeName(h,m)}.`}})}
- function sleepy(){head();bub.textContent='🥱';needEl.textContent='Aidan is sleepy. Count the sheep!';sayNeed=()=>say('Aidan is sleepy. Count the sheep!');if(S.voice!==false)sayNeed();
+  let clkDone=false;stage.querySelectorAll('.clk').forEach(b=>b.onclick=()=>{if(clkDone)return;const [h,m]=opts[+b.dataset.i];if(h===right&&!m){clkDone=true;record('clock',null,!missHere);sfx.ding();stop.miss+=Math.min(2,missHere);fbEl.textContent=`✓ ${right} o'clock!`;k++;later(sleepy,1400)}else{missHere++;sfx.oops();b.disabled=true;b.classList.add('faded');fbEl.textContent=`That says ${timeName(h,m)}.`}})}
+ let slept=false;function sleepy(){if(slept)return;slept=true;head();bub.textContent='🥱';needEl.textContent='Aidan is sleepy. Count the sheep!';sayNeed=()=>say('Aidan is sleepy. Count the sheep!');if(S.voice!==false)sayNeed();
   stage.querySelector('.tray').outerHTML=`<div class="sheep">${`<button class="sh">${uiPic('sheep')}</button>`.repeat(sheepN)}</div>`;
-  let c=0;stage.querySelectorAll('.sh').forEach(s=>s.onclick=()=>{if(s.classList.contains('jump'))return;s.classList.add('jump');c++;sfx.boing();say(String(c));fbEl.innerHTML=`<b class="big">${c}</b>`;
+  let c=0;stage.querySelectorAll('.sh').forEach(s=>s.onclick=()=>{if(s.classList.contains('jump'))return;s.classList.add('jump');c++;sfx.boing();say(String(c));fbEl.innerHTML=`<b class="big">${c}</b> <small>of ${sheepN}</small>`;
    if(c===sheepN)later(()=>{bub.textContent='';setAid('sleep');const z=document.createElement('div');z.className='zz';z.textContent='💤';stage.querySelector('.aidan').appendChild(z);
-    room.classList.add('night');needEl.textContent='Night night, Aidan!';sfx.lullaby();k++;head();later(finishStop,4200)},900)})}
+    room.classList.add('night');needEl.textContent='Night night, Aidan!';sfx.lullaby();k++;head();
+    let fin=false;const end=()=>{if(fin)return;fin=true;finishStop()};fbEl.innerHTML='<button class="btn ok nextB">Done ⭐</button>';fbEl.querySelector('.nextB').onclick=()=>{sfx.tap();end()};later(end,5000)},900)})}
  showNeed()}
 
 /* ============ TRAMPOLINE PARK (mini-game) ============ */
@@ -492,7 +494,7 @@ function bounceGame(lvl){
  setTop(`${PLACE.bounce.t} · ${lvl+1}`);stage.className='full';
  const total=8;let roundOk=true,pops=0,lane=1,t=0,last=performance.now(),checked=false,target=null,balls=[],raf,busy=true,hl=0;
  const LX=['16.67%','50%','83.33%'],BALCOL=['#ef5350','#ab47bc','#42a5f5','#26a69a','#ff7043','#ec407a'];
- const dN=deck(Array.from({length:20},(_,i)=>i+1)),dW=deck(PHON.cvc);
+ const dT=deck([TRAMP.set1,TRAMP.set2,TRAMP.set3][lvl]),pool=[TRAMP.pool1,TRAMP.pool2,TRAMP.pool3][lvl];
  stage.innerHTML=`<div class="arena"><div class="lane l0"></div><div class="lane l1"></div><div class="lane l2"></div>
   <div class="prompt"><button class="ibtn say">🔊</button><div class="tw"></div><span class="score">0/${total}</span><button class="ibtn hintB">💡</button></div>
   ${LX.map(x=>`<div class="tramp" style="left:${x}"></div>`).join('')}<div class="jumper" style="left:${LX[1]}">${buddyPic()}</div><div class="tip">Tap a trampoline to jump there!</div></div>`;
@@ -502,15 +504,16 @@ function bounceGame(lvl){
  stage.querySelector('.hintB').onclick=e=>{e.stopPropagation();if(!target)return;hl++;const b=balls.find(x=>x.v===target.v);if(b)b.el.classList.add('glow')};
  function newRound(){balls.forEach(b=>b.el.remove());balls=[];hl=0;
   const tl=shuffle([0,1,2].filter(i=>i!==lane))[0];let vals;roundOk=true;
-  if(lvl===0){const v=dN();target={v,say:String(v),text:'Pop the number you hear'};vals=[v,...shuffle(Array.from({length:20},(_,i)=>i+1).filter(x=>x!==v)).slice(0,2)]}
-  else if(lvl===1){const a=ri(1,6),b=ri(1,10-a),v=a+b;target={v,say:`${a} add ${b}`,text:`<span class="big">${a} + ${b}</span>`};vals=[v,...shuffle([v-1,v+1,v+2,v-2].filter(x=>x>0&&x<=12)).slice(0,2)]}
-  else{const v=dW();target={v,say:v,text:'Pop the word you hear'};vals=[v,...others(PHON.cvc,v,2)]}
+  const [g,cue]=dT(),v=g,wrong=shuffle(pool.filter(x=>x!==g&&!cue.replace(/ /g,'').includes(x)&&!(g.includes(x)||x.includes(g)))).slice(0,2);
+  if(lvl===1)target={v,key:g,say:cue,text:`<span class="cue">“${cue}”</span><small>Which sound?</small>`};
+  else target={v,key:cue,say:`${cue}. Which sound can you hear in ${cue}?`,text:`${wpic(cue,'twpic')}<small>Which sound is in <b>${cue}</b>?</small>`};
+  vals=[v,...wrong]
   const order=[];order[tl]=vals[0];[0,1,2].filter(i=>i!==tl).forEach((i,k)=>order[i]=vals[k+1]);
   tw.innerHTML=target.text;const cs=shuffle(BALCOL);
-  order.forEach((v,i)=>{const el=document.createElement('div');el.className='bal'+(lvl===2?' wordbal':'');el.style.left=LX[i];el.style.background=cs[i];el.textContent=v;ar.appendChild(el);balls.push({v,el})});
+  order.forEach((v,i)=>{const el=document.createElement('div');el.className='bal soundbal';el.style.left=LX[i];el.style.background=cs[i];el.textContent=v;ar.appendChild(el);balls.push({v,el})});
   sayT();busy=false}
  function hit(){if(busy)return;const b=balls[lane];if(!b||b.done)return;
-  if(b.v===target.v){record(['bnum','badd','bword'][lvl],lvl===2?target.v:null,roundOk&&!hl);busy=true;b.done=true;b.el.classList.add('pop');sfx.pop();sfx.ding();pops++;sc.textContent=`${pops}/${total}`;if(hl)stop.miss++;
+  if(b.v===target.v){record(['bdig1','bdig2','btri'][lvl],target.key,roundOk&&!hl);busy=true;b.done=true;b.el.classList.add('pop');sfx.pop();sfx.ding();pops++;sc.textContent=`${pops}/${total}`;if(hl)stop.miss++;
    if(pops>=total)later(()=>{cancelAnimationFrame(raf);finishStop()},1200);else later(newRound,1100)}
   else if(!b.wrong){b.wrong=true;roundOk=false;stop.miss++;b.el.classList.add('no');sfx.oops()}}
  function frame(now){const dt=Math.min(now-last,60);last=now;const P=1500;const prev=t;t=(t+dt)%P;
@@ -524,6 +527,41 @@ function bounceGame(lvl){
  const key=e=>{if(e.key==='ArrowLeft')move(lane-1);if(e.key==='ArrowRight')move(lane+1)};addEventListener('keydown',key);
  cleanups.push(()=>{cancelAnimationFrame(raf);removeEventListener('keydown',key)});
  raf=requestAnimationFrame(frame);later(newRound,700)}
+
+/* ============ GUESS MY ANIMAL (mini-game, 20 questions style) ============ */
+function guessGame(lvl){
+ const rounds=3,boardN=[6,9,12][lvl],qs=GUESS_QS.filter(q=>(q.lv||0)<=lvl);let round=0,missHere=0;
+ const pool=ANIMALS.filter(a=>GUESS_ANIMALS[a.id]&&LEGS[a.id]!=null);
+ function head(){setTop(`${PLACE.guess.t} · ${lvl+1}`,{dots:dots(round,rounds)})}
+ function play(){head();missHere=0;
+  /* pick a board where the questions can tell the animals apart */
+  let board;for(let tries=0;tries<50;tries++){board=shuffle(pool).slice(0,boardN);const sig=new Set(board.map(a=>qs.map(q=>q.t(a)?1:0).join('')));if(sig.size===board.length)break}
+  const secret=rnd(board);let live=new Set(board.map(a=>a.id)),asked=0;
+  stage.innerHTML=`<div class="guess"><div class="ask"><button class="ibtn say">🔊</button><div class="qt gq">I'm thinking of an animal. Ask me a question!</div><button class="hint" aria-label="Hint">💡</button></div>
+   <div class="gboard g${boardN}">${board.map(a=>`<button class="gcard" data-id="${a.id}">${pic(a,'gpic')}<small>${a.en}</small></button>`).join('')}</div>
+   <div class="gans"></div>
+   <div class="gqs">${qs.map(q=>`<button class="gqb" data-q="${q.id}"><span>${q.e}</span>${q.q}</button>`).join('')}</div>
+   <p class="gtip">Tap a question. When you think you know, tap the animal!</p></div>`;
+  const qt=stage.querySelector('.gq'),ans=stage.querySelector('.gans');let sayIt=()=>say("I'm thinking of an animal. Ask me a question!");
+  stage.querySelector('.say').onclick=()=>sayIt();if(round===0||S.voice!==false)autoSay(round===0?"I'm thinking of an animal. Ask me a question, then guess!":'I have a new animal. Ask me a question!');
+  const flip=()=>stage.querySelectorAll('.gcard').forEach(c=>c.classList.toggle('down',!live.has(c.dataset.id)));
+  stage.querySelectorAll('.gqb').forEach(b=>b.onclick=()=>{if(b.disabled)return;const q=GUESS_QS.find(x=>x.id===b.dataset.q),yes=q.t(secret);asked++;b.disabled=true;b.classList.remove('glow');b.classList.add(yes?'yes':'no');sfx.tap();
+   ans.innerHTML=`<span class="${yes?'y':'n'}">${q.e} ${q.q} <b>${yes?'Yes!':'No!'}</b></span>`;sayIt=()=>say(`${q.q} ${yes?'Yes!':'No!'}`);autoSay(yes?'Yes!':'No!');
+   board.forEach(a=>{if(q.t(a)!==yes)live.delete(a.id)});setTimeout(flip,450);
+   if(live.size===1)setTimeout(()=>{ans.innerHTML+=`<small class="gnudge">Only one left. Tap it!</small>`},700)});
+  stage.querySelector('.hint').onclick=e=>{const h=e.currentTarget;sfx.tap();
+   /* suggest the question that splits the animals left most evenly */
+   const left=board.filter(a=>live.has(a.id));let best=null,bs=99;
+   stage.querySelectorAll('.gqb:not([disabled])').forEach(b=>{const q=GUESS_QS.find(x=>x.id===b.dataset.q),y=left.filter(a=>q.t(a)).length,sc=Math.abs(left.length/2-y);if(y>0&&y<left.length&&sc<bs){bs=sc;best=b}});
+   if(best){best.classList.add('glow');best.scrollIntoView({block:'nearest',behavior:'smooth'})}else{const c=stage.querySelector(`.gcard[data-id="${secret.id}"]`);c.classList.add('glow');missHere++}};
+  stage.querySelectorAll('.gcard').forEach(c=>c.onclick=()=>{if(c.classList.contains('down')||c.classList.contains('right'))return;
+   if(c.dataset.id===secret.id){sfx.ding();setTimeout(()=>sfx.fanfare(),250);confetti(14);c.classList.add('right');stop.words.push(secret.id);
+    record('guess',null,missHere===0);stop.miss+=Math.min(2,missHere);
+    stage.querySelectorAll('.gcard').forEach(x=>{if(x!==c)x.classList.add('down')});stage.querySelector('.gqs').remove();stage.querySelector('.gtip').remove();
+    ans.innerHTML=`<span class="fbt">✓ Yes! It's the <b>${secret.en}</b>! ${secret.fact||''}</span><button class="btn ok nextB">Next ➜</button>`;autoSay(`Yes! It's the ${secret.en}!`);
+    ans.querySelector('.nextB').onclick=()=>{sfx.tap();round++;if(round>=rounds)finishStop();else play()}}
+   else{missHere++;sfx.oops();live.delete(c.dataset.id);c.classList.add('down','nope');ans.innerHTML=`<span class="n">Not the ${WORD[c.dataset.id].en}! Keep asking.</span>`;autoSay(`Not the ${WORD[c.dataset.id].en}!`)}})}
+ play()}
 
 /* ============ THE THEATRE (mini-game) ============ */
 function stageGame(lvl){
@@ -611,7 +649,7 @@ function cafeDoor(){
    <div class="pips">${[0,1,2].map(l=>`<button class="pip ${pr[l]?'done':''} ${l===0||pr[l-1]?'':'off'}" data-lv="${l}">${pr[l]?'★'.repeat(pr[l]):l+1}</button>`).join('')}</div>
    <small class="lvn">${nxt<0?'All done! Play again?':LEVEL_NAMES[nxt]}</small></div>`}).join('')}</div>
   <p class="note c">Customers order in French, Spanish or Irish. Tap 🔊 to hear them again.</p></div>`;
- const start=(L,l)=>{const pr=cafeProg(L);if(l==null){l=pr.findIndex(x=>!x);if(l<0)l=pr.indexOf(Math.min(...pr))}
+ const start=(L,l)=>{const pr=cafeProg(L);if(l==null){l=pr.findIndex(x=>!x);if(l<0)l=pr.lastIndexOf(Math.min(...pr))}
   if(l>0&&!pr[l-1]){sfx.oops();return}S.cafeLang=L;save();sfx.tap();go(playStop,'cafe',l,L)};
  stage.querySelectorAll('.door').forEach(d=>{const L=d.dataset.l;
   d.querySelector('.dmain').onclick=()=>start(L);
@@ -737,9 +775,9 @@ const starsIn=d=>Object.values(d.prog||{}).flat().reduce((a,b)=>a+(b||0),0);
 
 /* ============ GROWN-UPS: HOW SHE'S DOING ============ */
 const SKILLS={
- 'Reading and phonics':{read:'Reading words',listen:'Hearing a word and finding it',sound:'First sounds',missing:'Missing sounds',nsounds:'Counting sounds',build:'Building words from sounds',rhyme:'Rhymes',alien:'Real or alien words',sentence:'Reading sentences',tricky:'Tricky words',bword:'Spotting words (Trampoline Park)'},
+ 'Reading and phonics':{read:'Reading words',listen:'Hearing a word and finding it',sound:'First sounds',missing:'Missing sounds',nsounds:'Counting sounds',build:'Building words from sounds',rhyme:'Rhymes',alien:'Real or alien words',sentence:'Reading sentences',tricky:'Tricky words',bword:'Spotting words (Trampoline Park)',bdig1:'Special friends sh, ch, th… (Trampoline Park)',bdig2:'Set 2 sounds ay, ee, igh… (Trampoline Park)',btri:'Trigraphs igh, air, tch… (Trampoline Park)'},
  'Maths':{count:'Counting objects',more:'More, fewer and bigger numbers',after:'Numbers before and after',add:'Adding',bnum:'Numbers to 20 (Trampoline Park)',badd:'Adding (Trampoline Park)',bonds:'Number bonds to 10',take:'Taking away',double:'Doubling',half:'Halving',coin:'Knowing coins',howmuch:'Counting money',shop:'Adding prices',change:'Working out change',shape:'Shapes',skip:'Counting in 2s, 5s and 10s',time:'Telling the time',clock:"Telling the time (Aidan's bedtime)",day:'Days of the week'},
- 'Animals and science':{find:'Reading animal names',group3:'Mammals, birds and fish',group:'Animal groups',odd:'Odd one out',diet:'What animals eat',legs:'Counting legs'},
+ 'Animals and science':{guess:'Guess My Animal (asking good questions)',find:'Reading animal names',group3:'Mammals, birds and fish',group:'Animal groups',odd:'Odd one out',diet:'What animals eat',legs:'Counting legs'},
  'Places and flags':{ukflag:'UK and Ireland flags',capital:'Capital cities',capcountry:'Matching capitals to countries',flag:'World flags',name:'Naming countries',continent:'Continents'},
  'Memory':{memory:'Copying dance moves (Theatre)'},
  'Languages (World Café)':{'cafe-fr':'French orders','cafe-es':'Spanish orders','cafe-ga':'Irish orders'}};
