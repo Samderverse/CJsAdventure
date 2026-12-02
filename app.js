@@ -280,7 +280,7 @@ function mapScreen(){
  const pos=PLACES.map((p,i)=>({x:i%2?70:30,y:top+i*gap}));
  let next=PLACES.findIndex((p,i)=>placeOpen(i)&&!prog(p.id)[0]);if(next<0)next=PLACES.findIndex((p,i)=>placeOpen(i)&&prog(p.id).some(s=>!s));if(next<0)next=n-1;
  let path=`M ${pos[0].x} ${pos[0].y}`;for(let i=1;i<n;i++){const a=pos[i-1],b=pos[i];path+=` C ${a.x} ${a.y+gap*.55}, ${b.x} ${b.y-gap*.55}, ${b.x} ${b.y}`}
- const langBar=`<div class="langbar"><span>🌍 Bonus words</span>${[['off','Off'],['fr','🇫🇷'],['es','🇪🇸'],['ga','🇮🇪']].map(([v,t])=>`<button data-lang="${v}" class="${(S.bonus||'off')===v?'on':''}">${t}</button>`).join('')}</div>`;
+ const langBar='';
  stage.innerHTML=langBar+`<div class="map" style="height:${H}px">
   <svg class="trail" viewBox="0 0 100 ${H}" preserveAspectRatio="none"><path d="${path}" vector-effect="non-scaling-stroke"/></svg>
   ${PLACES.map((p,i)=>{const open=placeOpen(i),pr=prog(p.id);return `<div class="node ${open?'':'locked'} ${i===next?'next':''}" style="left:${pos[i].x}%;top:${pos[i].y}px" data-i="${i}">
@@ -297,8 +297,8 @@ function mapScreen(){
  stage.querySelectorAll('.node[data-i]').forEach(nd=>{const i=+nd.dataset.i;nd.querySelector('.thumb').onclick=()=>playPlace(i);nd.querySelectorAll('.pip').forEach(pp=>pp.onclick=e=>{e.stopPropagation();playPlace(i,+pp.dataset.l)})});
  $('#playB').onclick=()=>playPlace(next);
  stage.querySelector('.artroom').onclick=()=>{sfx.tap();go(studio)};
- stage.querySelectorAll('.langbar button').forEach(b=>b.onclick=()=>{S.bonus=b.dataset.lang;save();sfx.tap();stage.querySelectorAll('.langbar button').forEach(x=>x.classList.toggle('on',x===b));
-  const L=LANGS[S.bonus];if(L)sayPhrase(L.hello,S.bonus)});
+
+
  const gb=$('#giftB');if(gb)gb.onclick=()=>{if(gb.dataset.open)return;gb.dataset.open=1;const pool=giftPool(),id=rnd(pool);
   S.gift=dayKey();S.gifts=[...(S.gifts||[]),id];save();sfx.pop();setTimeout(()=>sfx.fanfare(),200);confetti(18);
   gb.classList.add('opened');gb.innerHTML=`${uiPic(id,'gimg')}<small>New sticker!</small>`;
@@ -604,7 +604,7 @@ function finishStop(){inPlay=false;
  const nb=[];const g=id=>{if(give(id))nb.push(BADGES.find(b=>b.id===id))};
  g('first');if(stars===3)g('perfect');if(pid==='cafe'&&CAFE_LANGS.every(L=>cafeProg(L)[0]))g('cafe3');if(after>=20)g('s20');if(after>=40)g('s40');if(after>=MAX_STARS)g('s72');if(pr.every(s=>s))g('p-'+pid);
  nb.forEach(b=>chips.push(`<span class="chip badge">${b.e} ${b.t}</span>`));
- const bonus=pid==='cafe'?'':bonusWords(P);
+ const bonus='';
  setTop(P.t);stage.className='';setBg(P.bg);
  stage.innerHTML=`<div class="results"><div class="bigstars">${[1,2,3].map(i=>`<span class="${i<=stars?'on':''}" style="animation-delay:${i*.25}s">★</span>`).join('')}</div>
   <h1>${stars===3?'Amazing!':stars===2?'Well done!':'Good try!'}</h1><p class="lead">${P.t}${pid==='cafe'?' · '+LANGS[stop.lang].en:''}${stop.cont?' · '+CONT_NAME[stop.cont]:''} · Level ${lvl+1}</p>
@@ -762,7 +762,7 @@ function book(tab='stickers'){
  if(tab==='buddies')body=`<p class="lead c">Earn stars to unlock more buddies. Tap one to take it on your adventure!</p><div class="buddies">${BUDDIES.map(b=>{const open=buddyOpen(b.id);return `<button data-b="${b.id}" class="${open?'':'locked'} ${S.buddy===b.id?'sel':''}">${imgTag(`art/buddy-${b.id}.png`,`img/${b.img}.webp`)}${open?'':`<span class="lk">🔒 ⭐${BUDDY_STARS[b.id]}</span>`}</button>`}).join('')}</div>`;
  if(tab==='words'){const langs=Object.keys(S.words).filter(l=>S.words[l]&&S.words[l].length);
   body=langs.length?langs.map(l=>`<h3 class="bh">${LANGS[l].flag} ${LANGS[l].en}</h3><div class="wbook">${S.words[l].map(id=>{const w=bonusItem(id);return `<button class="wb" data-id="${id}" data-l="${l}">${pic(w,'wpic')}<b>${w[l]}</b><small>${w.en}</small></button>`}).join('')}</div>`).join('')
-  :`<p class="empty">Bonus words appear here when a grown-up turns them on in the settings.</p>`}
+  :`<p class="empty">Words from the World Café appear here.</p>`}
  if(tab==='art')body=S.drawings.length?`<div class="grid gal">${S.drawings.map((d,i)=>`<img src="${d.url}" data-i="${i}" alt="Drawing ${i+1}">`).join('')}</div>`:`<p class="empty">No drawings yet! Visit the 🎨 Art Room on the map.</p>`;
  stage.innerHTML=`<div class="tabs">${tabs.map(([k,v])=>`<button data-t="${k}" class="${k===tab?'on':''}">${v}</button>`).join('')}</div><div class="bookbody">${body}</div>`;
  stage.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{sfx.tap();book(b.dataset.t)});
@@ -820,7 +820,7 @@ function grownups(){loadVoices();
   <div class="set"><b>Keep progress safe</b>${inst?`<p class="note">✅ Installed on the home screen, so progress is kept.</p>`:`<p class="note">${ios?`Tap Safari's <b>Share</b> button ⬆️ then <b>Add to Home Screen</b>. Open the game from that icon from now on. Safari can otherwise clear the stars and stickers if the game isn't played for a week or so.`:`Add the game to the home screen so progress is kept: tap Chrome's <b>⋮</b> menu, then <b>Add to Home screen</b> or <b>Install app</b>.`}</p>${deferredInstall?'<div class="row" style="justify-content:flex-start"><button class="btn small ok instB">📲 Install now</button></div>':''}`}
    <p class="note">A save code is a backup of stars, stickers and progress (not drawings). Keep it in your notes and paste it back if anything is ever lost, or to move to another phone.</p>
    <div class="row" style="justify-content:flex-start"><button class="btn small cpB">📋 Copy save code</button><button class="btn small ghost rsB">♻️ Use a save code</button></div><div class="codeBox"></div></div>
-  <div class="set"><b>Bonus words</b><p class="note">Adds a few words in another language at the end of each stop. The game itself stays in English.</p>${seg('bonus',[['off','Off'],['fr','🇫🇷 French'],['es','🇪🇸 Spanish'],['ga','🇮🇪 Irish']])}<p class="note">Irish uses an English voice reading sound-it-out spellings, so it's only approximate.</p></div>
+  
   <div class="set"><b>Read questions aloud</b><p class="note">Off = quieter. She can still tap 🔊 to hear any question.</p>${seg('voice',[[true,'On'],[false,'Off']])}</div>
   <div class="set"><b>Speaking speed</b>${seg('rate',[[.75,'Slow'],[.85,'Steady'],[1,'Normal']])}</div>
   <div class="set"><b>Sound effects</b>${seg('sound',[[true,'On'],[false,'Off']])}</div>
@@ -913,7 +913,7 @@ function fitScreen(){const W=innerWidth,H=innerHeight;let s=1;const b=document.b
 addEventListener('resize',()=>requestAnimationFrame(fitScreen));addEventListener('orientationchange',()=>setTimeout(fitScreen,200));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{stopSpeech()}catch(e){}try{speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}setTimeout(keepAlive,300)}});
 addEventListener('pageshow',()=>{try{stopSpeech()}catch(e){}});
-(function boot(){fitScreen();if(!S.voiceV3){S.voice=false;S.voiceV3=1;save()}
+(function boot(){fitScreen();S.bonus='off';if(!S.voiceV3){S.voice=false;S.voiceV3=1;save()}
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
  const today=new Date().toISOString().slice(0,10);if(!S.days.includes(today)){S.days.push(today);if(S.days.length>60)S.days=S.days.slice(-60);save()}
  if(S.days.length>=3)give('days3');
