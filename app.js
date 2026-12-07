@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   Caoimhe's Adventure · by Samderverse
+   Caoimhe's Adventure · by Sam
    An English-first map adventure for a 6-year-old (UK Year 1):
    reading & phonics, maths & money, animal science, flags & places.
    French / Spanish / Irish are an optional "bonus words" extra.
@@ -36,7 +36,8 @@ const ARTSET=new Set(typeof ART_FILES!=='undefined'?ART_FILES:[]);
 const PROBE=(()=>{try{const p=JSON.parse(localStorage.getItem('cp-art-probe')||'{}');return p.d===String(Math.floor(Date.now()/6048e5))?p:{d:String(Math.floor(Date.now()/6048e5)),r:{}}}catch(e){return{d:String(Math.floor(Date.now()/6048e5)),r:{}}}})();
 const artOK=a=>ARTSET.has(a)||PROBE.r[a]===1;
 const probeQ=[];let probing=false;
-function probeArt(a){if(PROBE.r[a]!==undefined||probeQ.includes(a))return;probeQ.push(a);if(!probing)setTimeout(probeRun,2500)}
+/* new art is added to ART_FILES when it's uploaded, so there's no need to look for files that don't exist */
+function probeArt(a){return;if(PROBE.r[a]!==undefined||probeQ.includes(a))return;probeQ.push(a);if(!probing)setTimeout(probeRun,2500)}
 function probeRun(){const a=probeQ.shift();if(!a){probing=false;return}probing=true;
  const im=new Image();const done=ok=>{PROBE.r[a]=ok?1:0;try{localStorage.setItem('cp-art-probe',JSON.stringify(PROBE))}catch(e){}
   if(ok)document.querySelectorAll('img[data-art="'+a+'"]').forEach(el=>{el.src=a;el.removeAttribute('data-art')});setTimeout(probeRun,150)};
@@ -433,8 +434,8 @@ function safariQ(lvl){
 const flagImg=(c,cls='flg')=>`<img class="${cls}" src="flags/${c}.svg" alt="" draggable="false">`;
 function harbourQ(lvl){
  const plans=[mixPlan('ukflag',['capital','ukflag','capcountry','capital','ukflag']),mixPlan('flag',['name','flag','continent','name','flag']),mixPlan('continent',['flag','name','continent','flag','name'])][lvl];
- const cont=stop.cont;if(cont&&lvl===1)plans.forEach((t,i)=>{if(t==='continent')plans[i]=i%2?'name':'flag'});
- const ukF=UK.filter(u=>u.c),dU=deck(ukF),dC=deck(UK),pool=cont?COUNTRIES.filter(c=>c.ct===cont&&!c.c.startsWith('gb-')):lvl===1?COUNTRIES.filter(c=>c.t===1):COUNTRIES.filter(c=>c.t<=2),dW=deck(pool);
+ const cont=CONTINENTS[stop.cont]?stop.cont:null;if(cont&&lvl===1)plans.forEach((t,i)=>{if(t==='continent')plans[i]=i%2?'name':'flag'});
+ const ukF=UK.filter(u=>u.c),dU=deck(ukF),dC=deck(UK),pool=cont&&CONTINENTS[cont]?COUNTRIES.filter(c=>c.ct===cont&&!c.c.startsWith('gb-')):lvl===1?COUNTRIES.filter(c=>c.t===1):COUNTRIES.filter(c=>c.t<=2),dW=deck(pool);
  return q=>{const t=plans[q];LT=t;
   if(t==='ukflag'){const a=dU();return{text:`Which flag is <span class="big">${a.n}</span>?`,say:`Which flag is ${a.n}?`,opts:shuffle([a,...others(ukF.concat([{c:'gb',n:'United Kingdom'}]),a,2)]).map(x=>({h:flagImg(x.c),ok:x===a})),cols:3,after:`The capital of ${a.n} is ${a.cap}.`,where:a.c}}
   if(t==='capital'){const a=dC();return{text:`What is the capital city of <b>${a.n}</b>?`,say:`What is the capital city of ${a.n}?`,opts:shuffle([a,...others(UK,a,2)]).map(x=>txtOpt(x.cap,x===a)),wide:1}}

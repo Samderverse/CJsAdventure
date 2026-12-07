@@ -286,7 +286,7 @@ const GA_CLIPS=[];
 
 /* ---------- CREDITS (edit freely) ---------- */
 const CREDITS=[
- 'Made for Caoimhe by Samderverse',
+ 'Made for Caoimhe by Sam',
  '3D pictures: Microsoft Fluent Emoji (MIT licence)',
  'Music: “Happy Background Music” by MrSnooze',
  'Sound effects: made in code for this game',
