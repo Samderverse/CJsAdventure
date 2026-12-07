@@ -551,10 +551,10 @@ const DOOR_ORDER=[17,4,22,9,1,12,24,6,14,19,3,10,0,15,8,21,13,5,23,2,11,18,7,16,
 const advOpen=()=>S.advent||(S.advent=[]);
 function lapland(fresh){
  const day=adventDay();if(!day){go(S.buddy?mapScreen:chooseBuddy);return}
- setTop('🎄 Lapland');$('#mapB').style.visibility=S.buddy?'visible':'hidden';stage.className='lap';setBg('lapland');
+ setTop('🎄 Lapland');$('#mapB').style.visibility=S.buddy?'visible':'hidden';stage.className='lap';setBg(null);
  const opened=advOpen(),left=25-day;
  const tree=`<div class="xtree">${uiPic('xmastree','xtreeimg')}${opened.filter(d=>d<24).map(d=>{const [x,y]=TREE_SLOTS[SLOT_OF[d]];return `<span class="orn ${d===fresh?'new':''}" style="left:${x}%;top:${y}%">${uiPic(ADVENT[d].o)}</span>`}).join('')}${opened.includes(24)?`<span class="orn topstar ${fresh===24?'new':''}">${uiPic('glowstar')}</span>`:''}</div>`;
- stage.innerHTML=`<div class="snowfall">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${-(i*0.7)%9}s;animation-duration:${7+(i%5)}s"></i>`).join('')}</div>
+ stage.innerHTML=`<div class="lapbg"></div>
   <div class="lapwrap"><div class="sleeps">${left?`🎅 <b>${left}</b> ${left===1?'sleep':'sleeps'} until Christmas!`:'🎄 <b>Happy Christmas!</b>'}</div>${tree}
   <div class="doors25">${DOOR_ORDER.map(d=>{const st=opened.includes(d)?'done':d<day?'ready':d===day-1?'today':'locked';
    return `<button class="adoor ${st}" data-d="${d}">${st==='done'?uiPic(ADVENT[d].o):''}<b>${d+1}</b></button>`}).join('')}</div>
@@ -567,12 +567,12 @@ function lapland(fresh){
  const tg=stage.querySelector('.togame');if(tg)tg.onclick=()=>{sfx.tap();go(chooseBuddy)};
  if(fresh!=null){sfx.ding();confetti(16);const no=newOutfits();if(no.length){const t=document.createElement('div');t.className='laptoast';t.innerHTML=outfitChip(no[0]);stage.querySelector('.lapwrap').prepend(t);sfx.fanfare();confetti(30)}}}
 function doorPage(d){
- const A=ADVENT[d];setTop(`🎄 ${d+1} December`);$('#mapB').style.visibility=S.buddy?'visible':'hidden';stage.className='lap';setBg('lapland');
+ const A=ADVENT[d];setTop(`🎄 ${d+1} December`);$('#mapB').style.visibility=S.buddy?'visible':'hidden';stage.className='lap';setBg(null);
  const where=A.at||(A.c&&countryAt(A.c));
  const head=A.c?flagImg(A.c,'flg lapflag'):uiPic(A.icon,'lapicon');
  const greet=A.g?`<button class="greet" data-say="${(A.g.say||A.g.t).replace(/"/g,'&quot;')}" data-l="${A.g.lang}">🔊 ${A.g.t}</button>`:'';
  const greets=A.greets?`<div class="greets">${A.greets.map(([l,t,s])=>`<button class="greet" data-say="${(s||t).replace(/"/g,'&quot;')}" data-l="${l}">🔊 ${t}</button>`).join('')}</div>`:'';
- stage.innerHTML=`<div class="snowfall">${Array.from({length:20},(_,i)=>`<i style="left:${(i*41)%100}%;animation-delay:${-(i*0.9)%9}s;animation-duration:${7+(i%5)}s"></i>`).join('')}</div>
+ stage.innerHTML=`<div class="lapbg"></div>
   <div class="lapwrap"><div class="adcard"><div class="adhead">${head}<h2>${A.n}</h2></div>
    <div class="adorn">${uiPic(A.o,'adorn-img')}</div>
    <p class="adtext">${A.t}</p><button class="ibtn say" aria-label="Read it to me">🔊</button>

@@ -562,11 +562,11 @@ const ADVENT=[
  {c:'ie',n:'Ireland',t:'In Ireland, families put a candle in the window on Christmas Eve, to welcome Mary and Joseph.',g:{t:'Nollaig Shona!',say:'Null-ig Hunna',lang:'en'},o:'candle'},
  {n:'Advent',icon:'candle',t:'Advent means "coming". Each Sunday, one more candle is lit on the Advent wreath, until Christmas comes.',o:'bell'},
  {c:'nl',n:'The Netherlands',t:'In the Netherlands, Sinterklaas comes on 5 December. Children leave a shoe out for a treat.',g:{t:'Vrolijk kerstfeest!',lang:'nl'},o:'sweet'},
- {n:'St Nicholas Day',icon:'gift',t:'Today is St Nicholas Day. He was a kind bishop who gave secret presents. The story of Santa comes from him!',o:'gift'},
+ {n:'St Nicholas Day',icon:'gift',t:'Today is St Nicholas Day. He was a kind bishop who gave secret presents to children. That is why Santa is sometimes called St Nick!',o:'gift'},
  {c:'is',n:'Iceland',t:'In Iceland, 13 cheeky Yule Lads visit, one each night. Good children find a treat in their shoe!',g:{t:'Gleðileg jól!',lang:'is'},o:'snowflake'},
  {c:'mx',n:'Mexico',t:'In Mexico, children take turns to hit a star-shaped piñata full of sweets.',g:{t:'¡Feliz Navidad!',lang:'es'},o:'pinata'},
  {n:'Hanukkah',icon:'glowstar',t:'This week, Jewish families celebrate Hanukkah, the festival of lights. They light one more candle each night.',g:{t:'Happy Hanukkah!',lang:'en'},o:'glowstar'},
- {c:'no',n:'Norway',t:'In Norway, some families hide their brooms on Christmas Eve. An old story says witches might borrow them!',g:{t:'God jul!',lang:'nb'},o:'bell'},
+ {c:'no',n:'Norway',t:'In Norway, families leave out a bowl of porridge on Christmas Eve for Nisse, a little Christmas gnome!',g:{t:'God jul!',lang:'nb'},o:'sweet'},
  {c:'it',n:'Italy',t:'In Italy, St Francis made the very first nativity scene, about 800 years ago, with a real ox and donkey!',g:{t:'Buon Natale!',lang:'it'},o:'angel'},
  {c:'ph',n:'The Philippines',t:'In the Philippines, homes are lit up with star-shaped lanterns called parols.',g:{t:'Maligayang Pasko!',lang:'fil'},o:'lantern'},
  {c:'se',n:'Sweden',t:'Today is St Lucia\'s Day. Children dress in white, and one girl wears a crown of candles while everyone sings.',g:{t:'God jul!',lang:'sv'},o:'crown'},
@@ -575,11 +575,11 @@ const ADVENT=[
  {c:'jp',n:'Japan',t:'In Japan, lots of families eat a special Christmas cake with strawberries and cream.',g:{t:'Merii Kurisumasu!',say:'メリークリスマス',lang:'ja'},o:'strawberry'},
  {c:'pl',n:'Poland',t:'In Poland, families watch for the first star in the sky before they eat their Christmas Eve dinner.',g:{t:'Wesołych Świąt!',lang:'pl'},o:'shootingstar'},
  {c:'es',n:'Spain',t:'In Spain, the Three Kings bring presents on 6 January, as well as Santa at Christmas!',g:{t:'¡Feliz Navidad!',lang:'es'},o:'ribbon'},
- {c:'ca',n:'Canada',t:'Children in Canada can post a letter to Santa at the North Pole, and Santa writes back!',g:{t:'Joyeux Noël!',lang:'fr'},o:'letter'},
+ {c:'ca',n:'Canada',t:'Children in Canada can post a letter to Santa, and Santa writes back!',g:{t:'Joyeux Noël!',lang:'fr'},o:'letter'},
  {c:'br',n:'Brazil',t:'In Brazil, Santa is called Papai Noel. Christmas there is hot and sunny!',g:{t:'Feliz Natal!',lang:'pt'},o:'lolly'},
  {n:'The shortest day',icon:'moon',t:'Today is the shortest day of the year! From tomorrow, the days start to get longer again.',o:'snowflake'},
  {c:'gb',n:'The UK',t:'In the UK, people pull Christmas crackers and wear paper crowns at Christmas dinner.',g:{t:'Merry Christmas!',lang:'en'},o:'sock2'},
  {c:'in',n:'India',t:'In India, some families decorate mango or banana trees with lights for Christmas!',g:{t:'Merry Christmas!',lang:'en'},o:'banana'},
  {c:'fi',n:'Christmas Eve',at:[26,67],t:'Tonight Santa sets off from Lapland with his reindeer! Remember to leave out a carrot for them.',g:{t:'Hyvää joulua!',lang:'fi'},o:'reindeer'},
- {n:'Christmas Day',icon:'xmastree',t:'Happy Christmas! Today Christians celebrate the birth of baby Jesus in Bethlehem.',g:{t:'Happy Christmas!',lang:'en'},o:'glowstar',top:true,greets:[['fr','Joyeux Noël!'],['es','¡Feliz Navidad!'],['en','Nollaig Shona!','Null-ig Hunna'],['de','Frohe Weihnachten!'],['it','Buon Natale!']]}
+ {n:'Christmas Day',icon:'xmastree',t:'Happy Christmas! Today we celebrate the birth of baby Jesus in Bethlehem.',g:{t:'Happy Christmas!',lang:'en'},o:'glowstar',top:true,greets:[['fr','Joyeux Noël!'],['es','¡Feliz Navidad!'],['en','Nollaig Shona!','Null-ig Hunna'],['de','Frohe Weihnachten!'],['it','Buon Natale!']]}
 ];
