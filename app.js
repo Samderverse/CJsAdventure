@@ -551,7 +551,7 @@ const DOOR_ORDER=[17,4,22,9,1,12,24,6,14,19,3,10,0,15,8,21,13,5,23,2,11,18,7,16,
 const advOpen=()=>S.advent||(S.advent=[]);
 function lapland(fresh){
  const day=adventDay();if(!day){go(S.buddy?mapScreen:chooseBuddy);return}
- setTop('🎄 Lapland');$('#mapB').style.visibility=S.buddy?'visible':'hidden';stage.className='lap';setBg(null);
+ setTop('🎄 Lapland');$('#mapB').style.visibility=S.buddy?'visible':'hidden';stage.className='lap';setBg('lapland');
  const opened=advOpen(),left=25-day;
  const tree=`<div class="xtree">${uiPic('xmastree','xtreeimg')}${opened.filter(d=>d<24).map(d=>{const [x,y]=TREE_SLOTS[SLOT_OF[d]];return `<span class="orn ${d===fresh?'new':''}" style="left:${x}%;top:${y}%">${uiPic(ADVENT[d].o)}</span>`}).join('')}${opened.includes(24)?`<span class="orn topstar ${fresh===24?'new':''}">${uiPic('glowstar')}</span>`:''}</div>`;
  stage.innerHTML=`<div class="snowfall">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${-(i*0.7)%9}s;animation-duration:${7+(i%5)}s"></i>`).join('')}</div>
@@ -565,9 +565,9 @@ function lapland(fresh){
   sfx.tap();if(b.classList.contains('done'))return doorPage(d);
   b.classList.add('opening');sfx.giggle();setTimeout(()=>doorPage(d),550)});
  const tg=stage.querySelector('.togame');if(tg)tg.onclick=()=>{sfx.tap();go(chooseBuddy)};
- if(fresh!=null){sfx.ding();confetti(16)}}
+ if(fresh!=null){sfx.ding();confetti(16);const no=newOutfits();if(no.length){const t=document.createElement('div');t.className='laptoast';t.innerHTML=outfitChip(no[0]);stage.querySelector('.lapwrap').prepend(t);sfx.fanfare();confetti(30)}}}
 function doorPage(d){
- const A=ADVENT[d];setTop(`🎄 ${d+1} December`);$('#mapB').style.visibility=S.buddy?'visible':'hidden';stage.className='lap';setBg(null);
+ const A=ADVENT[d];setTop(`🎄 ${d+1} December`);$('#mapB').style.visibility=S.buddy?'visible':'hidden';stage.className='lap';setBg('lapland');
  const where=A.at||(A.c&&countryAt(A.c));
  const head=A.c?flagImg(A.c,'flg lapflag'):uiPic(A.icon,'lapicon');
  const greet=A.g?`<button class="greet" data-say="${(A.g.say||A.g.t).replace(/"/g,'&quot;')}" data-l="${A.g.lang}">🔊 ${A.g.t}</button>`:'';
@@ -586,7 +586,7 @@ function doorPage(d){
 /* ============ CAOIMHE'S WARDROBE ============ */
 const OUTFIT=Object.fromEntries(OUTFITS.map(o=>[o.id,o]));
 const storyEnds=id=>(S.storyEnds||{})[id]||[];
-function outfitOpen(id){switch(id){
+function outfitOpen(id){const o=OUTFIT[id];if(o&&o.xmas)return o.xmas===25?advOpen().includes(24):advOpen().length>=o.xmas;switch(id){
  case 'everyday':return true;
  case 'explorer':return storyEnds('teddy').includes('eB');
  case 'astronaut':return storyEnds('passport').includes('eD');
@@ -605,7 +605,7 @@ const outfitChip=o=>`<span class="chip outfitc"><img src="${o.art}" alt="">New o
 function wardrobe(){
  setTop('👗 Dress up');stage.className='';setBg('stage');const cur=curOutfit();
  stage.innerHTML=`<div class="wardrobe"><div class="wprev">${caoimhePic('wbig')}<b>${cur.t}</b></div>
-  <div class="wgrid">${OUTFITS.map(o=>{const open=outfitOpen(o.id);return `<button class="wo ${open?'':'locked'} ${o.id===cur.id?'on':''}" data-o="${o.id}"><img src="${o.art}" alt=""><b>${o.t}</b>${open?'':`<small>🔒 ${o.how}</small>`}</button>`}).join('')}</div>
+  <div class="wgrid">${OUTFITS.filter(o=>!o.xmas||inSeason()||outfitOpen(o.id)).map(o=>{const open=outfitOpen(o.id);return `<button class="wo ${open?'':'locked'} ${o.id===cur.id?'on':''}" data-o="${o.id}"><img src="${o.art}" alt=""><b>${o.t}</b>${open?'':`<small>🔒 ${o.how}</small>`}</button>`}).join('')}</div>
   <div class="row"><button class="btn ok mapb">🗺️ Back to the map</button></div></div>`;
  stage.querySelectorAll('.wo').forEach(b=>b.onclick=()=>{const o=OUTFIT[b.dataset.o];
   if(b.classList.contains('locked')){sfx.oops();b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);return}
@@ -1024,7 +1024,7 @@ function progressScreen(){
 /* ============ START SCREEN ============ */
 function preloadAll(onProgress){
  const b=buddyObj();
- const list=[...IMG_FILES.map(i=>`img/${i}.webp`),'art/caoimhe.png',...OUTFITS.map(o=>o.art),'art/bg-sky.jpg','art/aidan.png','art/aidan-happy.png','art/aidan-sleep.png',`art/buddy-${b.id}.png`,...PLACES.map(p=>`art/bg-${p.bg}.jpg`),...FLAG_FILES.map(f=>`flags/${f}.svg`)];
+ const list=[...IMG_FILES.map(i=>`img/${i}.webp`),'art/caoimhe.png',...OUTFITS.map(o=>o.art),'art/bg-sky.jpg','art/bg-lapland.jpg','art/aidan.png','art/aidan-happy.png','art/aidan-sleep.png',`art/buddy-${b.id}.png`,...PLACES.map(p=>`art/bg-${p.bg}.jpg`),...FLAG_FILES.map(f=>`flags/${f}.svg`)];
  let n=0;const keep=[];
  return Promise.all(list.map(u=>new Promise(res=>{const im=new Image();keep.push(im);let t;
   const fin=()=>{clearTimeout(t);n++;onProgress(n/list.length);res()};
