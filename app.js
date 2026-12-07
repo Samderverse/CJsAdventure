@@ -21,7 +21,7 @@ const T=x=>typeof x==='string'?x:x.t;
 let session=0,cleanups=[];
 let popSkip=false;
 let inPlay=false;
-function go(fn,...args){inPlay=fn===playStop;
+function go(fn,...args){inPlay=fn===playStop;document.body.classList.toggle('inlap',fn===lapland);
  try{const st=history.state||{};if(fn===mapScreen||fn===chooseBuddy){if(st.sub){popSkip=true;history.back()}}else if(!st.sub)history.pushState({sub:1},'')}catch(e){}
  session++;cleanups.forEach(f=>{try{f()}catch(e){}});cleanups=[];stopSpeech();stopClip();
  stage.className='';stage.scrollTop=0;setBg(null);document.querySelectorAll('.overlay').forEach(o=>o.remove());fn(...args)}
@@ -551,10 +551,10 @@ const DOOR_ORDER=[17,4,22,9,1,12,24,6,14,19,3,10,0,15,8,21,13,5,23,2,11,18,7,16,
 const advOpen=()=>S.advent||(S.advent=[]);
 function lapland(fresh){
  const day=adventDay();if(!day){go(S.buddy?mapScreen:chooseBuddy);return}
- setTop('🎄 Lapland');$('#mapB').style.visibility=S.buddy?'visible':'hidden';stage.className='lap';setBg(null);
+ setTop('🎄 Lapland');$('#mapB').style.visibility=S.buddy?'visible':'hidden';stage.className='lap';setBg(null);document.body.classList.add('inlap');
  const opened=advOpen(),left=25-day;
  const tree=`<div class="xtree">${uiPic('xmastree','xtreeimg')}${opened.filter(d=>d<24).map(d=>{const [x,y]=TREE_SLOTS[SLOT_OF[d]];return `<span class="orn ${d===fresh?'new':''}" style="left:${x}%;top:${y}%">${uiPic(ADVENT[d].o)}</span>`}).join('')}${opened.includes(24)?`<span class="orn topstar ${fresh===24?'new':''}">${uiPic('glowstar')}</span>`:''}</div>`;
- stage.innerHTML=`<div class="lapbg"></div>
+ stage.innerHTML=`
   <div class="lapwrap"><div class="sleeps">${left?`🎅 <b>${left}</b> ${left===1?'sleep':'sleeps'} until Christmas!`:'🎄 <b>Happy Christmas!</b>'}</div>${tree}
   <div class="doors25">${DOOR_ORDER.map(d=>{const st=opened.includes(d)?'done':d<day?'ready':d===day-1?'today':'locked';
    return `<button class="adoor ${st}" data-d="${d}">${st==='done'?uiPic(ADVENT[d].o):''}<b>${d+1}</b></button>`}).join('')}</div>
@@ -567,12 +567,12 @@ function lapland(fresh){
  const tg=stage.querySelector('.togame');if(tg)tg.onclick=()=>{sfx.tap();go(chooseBuddy)};
  if(fresh!=null){sfx.ding();confetti(16);const no=newOutfits();if(no.length){const t=document.createElement('div');t.className='laptoast';t.innerHTML=outfitChip(no[0]);stage.querySelector('.lapwrap').prepend(t);sfx.fanfare();confetti(30)}}}
 function doorPage(d){
- const A=ADVENT[d];setTop(`🎄 ${d+1} December`);$('#mapB').style.visibility=S.buddy?'visible':'hidden';stage.className='lap';setBg(null);
+ const A=ADVENT[d];setTop(`🎄 ${d+1} December`);$('#mapB').style.visibility=S.buddy?'visible':'hidden';stage.className='lap';setBg(null);document.body.classList.add('inlap');
  const where=A.at||(A.c&&countryAt(A.c));
  const head=A.c?flagImg(A.c,'flg lapflag'):uiPic(A.icon,'lapicon');
  const greet=A.g?`<button class="greet" data-say="${(A.g.say||A.g.t).replace(/"/g,'&quot;')}" data-l="${A.g.lang}">🔊 ${A.g.t}</button>`:'';
  const greets=A.greets?`<div class="greets">${A.greets.map(([l,t,s])=>`<button class="greet" data-say="${(s||t).replace(/"/g,'&quot;')}" data-l="${l}">🔊 ${t}</button>`).join('')}</div>`:'';
- stage.innerHTML=`<div class="lapbg"></div>
+ stage.innerHTML=`
   <div class="lapwrap"><div class="adcard"><div class="adhead">${head}<h2>${A.n}</h2></div>
    <div class="adorn">${uiPic(A.o,'adorn-img')}</div>
    <p class="adtext">${A.t}</p><button class="ibtn say" aria-label="Read it to me">🔊</button>
@@ -1051,7 +1051,7 @@ function fitScreen(){const W=innerWidth,H=innerHeight;let s=1;const b=document.b
 addEventListener('resize',()=>requestAnimationFrame(fitScreen));addEventListener('orientationchange',()=>setTimeout(fitScreen,200));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{stopSpeech()}catch(e){}try{speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}setTimeout(keepAlive,300)}});
 addEventListener('pageshow',()=>{try{stopSpeech()}catch(e){}});
-(function boot(){fitScreen();S.bonus='off';if(!S.voiceV3){S.voice=false;S.voiceV3=1;save()}
+(function boot(){fitScreen();{const s=document.createElement('div');s.id='lapsky';document.body.prepend(s)}S.bonus='off';if(!S.voiceV3){S.voice=false;S.voiceV3=1;save()}
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
  const today=new Date().toISOString().slice(0,10);if(!S.days.includes(today)){S.days.push(today);if(S.days.length>60)S.days=S.days.slice(-60);save()}
  if(S.days.length>=3)give('days3');

@@ -731,10 +731,13 @@ button,.bal,.gcard,.opt,.tile2,.sh{-webkit-touch-callout:none;-webkit-user-selec
 .wo.on{box-shadow:0 0 0 4px #5b48e8,0 4px 0 rgba(0,0,0,.1)}
 @media (min-width:700px) and (min-height:700px){.scene{min-height:260px}.scene .sc-me{height:300px}.scene .sc-b img,.scene .sc-a{height:180px}.scene .sc-p img{width:120px}.choice img{width:100px;height:100px}.wo img{height:170px}.wgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
 /* ===== v2.7: Lapland advent ===== */
-#stage.lap{background-color:#1b2a5c;background-size:cover;background-position:center top}
+#stage.lap{background:transparent!important}
 .laptoast{align-self:center;animation:ornIn .8s cubic-bezier(.3,1.6,.5,1)}
 .laptoast .chip{font-size:1.1rem;background:#fff}
-.lapbg{position:fixed;inset:0;z-index:0;pointer-events:none;background:#1b2a5c url(art/bg-lapland.jpg) center bottom/cover no-repeat}
+#lapsky{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;background:#1b2a5c url(art/bg-lapland.jpg) center bottom/cover no-repeat}
+body.inlap #lapsky{display:block}
+body.inlap #top,body.inlap #stage{position:relative;z-index:1}
+body.inlap #top{background:rgba(255,255,255,.88)}
 .snowfall i{position:absolute;top:-10px;width:8px;height:8px;border-radius:50%;background:#fff;opacity:.85;animation:snowfall linear infinite}
 .snowfall i:nth-child(3n){width:5px;height:5px;opacity:.6}
 @keyframes snowfall{to{transform:translate(30px,calc(110*var(--vh)))}}
