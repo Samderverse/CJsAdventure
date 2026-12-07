@@ -730,6 +730,47 @@ button,.bal,.gcard,.opt,.tile2,.sh{-webkit-touch-callout:none;-webkit-user-selec
 .wo.locked img{filter:grayscale(1) brightness(1.15);opacity:.35}
 .wo.on{box-shadow:0 0 0 4px #5b48e8,0 4px 0 rgba(0,0,0,.1)}
 @media (min-width:700px) and (min-height:700px){.scene{min-height:260px}.scene .sc-me{height:300px}.scene .sc-b img,.scene .sc-a{height:180px}.scene .sc-p img{width:120px}.choice img{width:100px;height:100px}.wo img{height:170px}.wgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+/* ===== v2.7: Lapland advent ===== */
+#stage.lap{background:linear-gradient(#1b2a5c,#3a4f9a 55%,#cfe3ff)}
+.snowfall{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snowfall i{position:absolute;top:-10px;width:8px;height:8px;border-radius:50%;background:#fff;opacity:.85;animation:snowfall linear infinite}
+.snowfall i:nth-child(3n){width:5px;height:5px;opacity:.6}
+@keyframes snowfall{to{transform:translate(30px,calc(110*var(--vh)))}}
+.lapwrap{position:relative;z-index:1;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding-bottom:24px}
+.sleeps{align-self:center;background:#fff;border-radius:999px;padding:6px 18px;font-weight:800;font-size:1.15rem;color:#b3261e;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.sleeps b{font-size:1.5rem}
+.xtree{position:relative;width:min(300px,70vw);aspect-ratio:1;margin:0 auto}
+.xtree .xtreeimg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.orn{position:absolute;transform:translate(-50%,-50%);width:13%;aspect-ratio:1}
+.orn img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.orn.topstar{left:50%;top:6%;width:22%}
+.orn.new{animation:ornIn 1s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ornIn{from{transform:translate(-50%,-260%) scale(2.2);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.doors25{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:10px;background:rgba(255,255,255,.14);border-radius:22px}
+.adoor{position:relative;aspect-ratio:1;border:none;border-radius:14px;font:800 1.4rem 'Baloo 2','Andika',sans-serif;color:#fff;background:linear-gradient(#c62828,#8e1b1b);box-shadow:0 4px 0 #5b1010,inset 0 0 0 3px rgba(255,215,0,.6);display:flex;align-items:center;justify-content:center;transition:transform .5s}
+.adoor b{position:relative;z-index:1;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.adoor:nth-child(3n){background:linear-gradient(#2e7d32,#1b5e20);box-shadow:0 4px 0 #0d3b10,inset 0 0 0 3px rgba(255,215,0,.6)}
+.adoor:nth-child(4n){background:linear-gradient(#1565c0,#0d3c7a);box-shadow:0 4px 0 #082650,inset 0 0 0 3px rgba(255,215,0,.6)}
+.adoor.today,.adoor.ready{animation:doorGlow 1.4s ease-in-out infinite}
+@keyframes doorGlow{0%,100%{box-shadow:0 4px 0 rgba(0,0,0,.35),0 0 0 3px #ffd54f}50%{box-shadow:0 4px 0 rgba(0,0,0,.35),0 0 18px 6px #ffd54f}}
+.adoor.today{transform:scale(1.06)}
+.adoor.locked{background:linear-gradient(#e8f1fb,#c7d8ee)!important;color:#8aa2c2;box-shadow:0 4px 0 #9fb4d0!important}
+.adoor.done{background:#fff!important;box-shadow:0 4px 0 #c9c1f5!important}
+.adoor.done img{position:absolute;inset:12%;width:76%;height:76%;object-fit:contain;opacity:.9}
+.adoor.done b{color:#2a2350;text-shadow:none;align-self:flex-end;font-size:.9rem}
+.adoor.opening{transform:perspective(400px) rotateY(-80deg);transform-origin:left center}
+.laptip{text-align:center;color:#fff;font-weight:700;margin:0;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.adcard{background:#fff;border-radius:28px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 6px 0 rgba(0,0,0,.15);position:relative}
+.adhead{display:flex;align-items:center;gap:12px;padding:0 44px}.adhead h2{margin:0;font-size:1.8rem;color:#b3261e}
+.lapflag{width:80px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}.lapicon{width:70px;height:70px}
+.adorn .adorn-img{width:110px;height:110px;animation:float 2.4s ease-in-out infinite}
+.adtext{margin:0;text-align:center;font-size:clamp(1.3rem,calc(5.4*var(--vw)),1.9rem);font-weight:700;line-height:1.35;color:#2a2350}
+.adcard .say{position:absolute;top:12px;right:12px}
+.greet{border:none;background:#fff3c4;border-radius:999px;padding:8px 18px;font:800 1.2rem 'Andika',sans-serif;color:#7a4b00;box-shadow:0 3px 0 #e0c060}
+.greets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sp-lap{background:linear-gradient(#c62828,#8e1b1b);color:#fff;margin-top:10px}
+.pill.lapB{font-size:1.4rem}
+@media (min-width:700px) and (min-height:700px){.xtree{width:380px}.adoor{font-size:1.8rem}.adorn .adorn-img{width:150px;height:150px}.lapflag{width:110px}}
 </style>
 </head>
 <body>

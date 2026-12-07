@@ -160,7 +160,7 @@ function sqNext(){
  let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(job.t);SQ.cur=null;duck(false);setTimeout(keepAlive,350);setTimeout(keepAlive,900);
   setTimeout(()=>{SQ.keep=SQ.keep.filter(u=>u!==job.u)},1000);if(job.last)job.res();sqNext()};
  try{const u=new SpeechSynthesisUtterance(job.text);const v=voiceFor(job.code);
-  if(v)u.voice=v;u.lang=v?v.lang:({fr:'fr-FR',es:'es-ES',en:'en-GB',ie:'en-IE'}[job.code]);
+  if(v)u.voice=v;u.lang=v?v.lang:({fr:'fr-FR',es:'es-ES',en:'en-GB',ie:'en-IE'}[job.code]||job.code);
   u.rate=Math.max(.45,Math.min(1.2,S.rate*(job.rate||1)));u.pitch=1.05;u.volume=1;
   u.onend=fin;u.onerror=fin;job.u=u;SQ.keep.push(u);
   job.t=setTimeout(fin,4000+job.text.length*160/(job.rate||1));
@@ -252,10 +252,10 @@ function give(id){if(!S.badges.includes(id)){S.badges.push(id);save();return tru
 /* ============ TOP BAR ============ */
 function setTop(title,{map=false,dots:d=''}={}){
  $('#top').innerHTML=map
-  ?`<button class="ibtn bud" id="budB" aria-label="Buddy">${buddyPic()}</button><div class="t">${title}</div><button class="pill wardB" id="wardB" aria-label="Dress up">${caoimhePic('wb-ic')}</button><button class="pill" id="bookB">📒</button><button class="pill" id="starB">⭐ ${totalStars()}</button>`
+  ?`<button class="ibtn bud" id="budB" aria-label="Buddy">${buddyPic()}</button><div class="t">${title}</div>${inSeason()?'<button class="pill lapB" id="lapB" aria-label="Lapland">🎄</button>':''}<button class="pill wardB" id="wardB" aria-label="Dress up">${caoimhePic('wb-ic')}</button><button class="pill" id="bookB">📒</button><button class="pill" id="starB">⭐ ${totalStars()}</button>`
   :`<button class="ibtn" id="mapB" aria-label="Map">🗺️</button><div class="t">${title}${d}</div><button class="pill" id="starB">⭐ ${totalStars()}</button>`;
  const m=$('#mapB');if(m){if(inPlay)holdToLeave(m);else m.onclick=()=>{sfx.tap();go(mapScreen)}}
- const bk=$('#bookB');if(bk)bk.onclick=()=>{sfx.tap();go(book)};const wb=$('#wardB');if(wb)wb.onclick=()=>{sfx.tap();go(wardrobe)};
+ const bk=$('#bookB');if(bk)bk.onclick=()=>{sfx.tap();go(book)};const wb=$('#wardB');if(wb)wb.onclick=()=>{sfx.tap();go(wardrobe)};const lpb=$('#lapB');if(lpb)lpb.onclick=()=>{sfx.tap();go(lapland)};
  const bb=$('#budB');if(bb)bb.onclick=()=>{sfx.giggle();go(book,'buddies')};
  $('#starB').onclick=()=>{sfx.tap();go(book)}}
 
@@ -538,6 +538,49 @@ function bounceGame(lvl){
  const key=e=>{if(e.key==='ArrowLeft')move(lane-1);if(e.key==='ArrowRight')move(lane+1)};addEventListener('keydown',key);
  cleanups.push(()=>{cancelAnimationFrame(raf);removeEventListener('keydown',key)});
  raf=requestAnimationFrame(frame);later(newRound,700)}
+
+/* ============ LAPLAND: CHRISTMAS COUNTDOWN (1 to 25 December only) ============ */
+const ADV_TEST=(()=>{try{const m=location.search.match(/advent=(\d+)/);return m?+m[1]:0}catch(e){return 0}})();
+function adventDay(){if(ADV_TEST)return ADV_TEST;const d=new Date();return d.getMonth()===11&&d.getDate()<=25?d.getDate():0}
+const inSeason=()=>adventDay()>0;
+/* where each day's decoration hangs on the tree (x%, y%), and the order of the doors */
+const TREE_SLOTS=(()=>{const s=[],rows=[[30,2],[42,3],[54,4],[66,5],[78,5],[88,5]];rows.forEach(([y,n])=>{const w=(y-18)*.9;for(let i=0;i<n;i++)s.push([50-w/2+(n===1?w/2:w*i/(n-1)),y])});return s})();
+const SLOT_OF=[11,3,16,7,20,0,13,5,22,9,2,18,14,1,19,6,23,10,4,15,8,21,12,17];
+const DOOR_ORDER=[17,4,22,9,1,12,24,6,14,19,3,10,0,15,8,21,13,5,23,2,11,18,7,16,20];
+const advOpen=()=>S.advent||(S.advent=[]);
+function lapland(fresh){
+ const day=adventDay();if(!day){go(S.buddy?mapScreen:chooseBuddy);return}
+ setTop('🎄 Lapland');$('#mapB').style.visibility=S.buddy?'visible':'hidden';stage.className='lap';setBg(null);
+ const opened=advOpen(),left=25-day;
+ const tree=`<div class="xtree">${uiPic('xmastree','xtreeimg')}${opened.filter(d=>d<24).map(d=>{const [x,y]=TREE_SLOTS[SLOT_OF[d]];return `<span class="orn ${d===fresh?'new':''}" style="left:${x}%;top:${y}%">${uiPic(ADVENT[d].o)}</span>`}).join('')}${opened.includes(24)?`<span class="orn topstar ${fresh===24?'new':''}">${uiPic('glowstar')}</span>`:''}</div>`;
+ stage.innerHTML=`<div class="snowfall">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${-(i*0.7)%9}s;animation-duration:${7+(i%5)}s"></i>`).join('')}</div>
+  <div class="lapwrap"><div class="sleeps">${left?`🎅 <b>${left}</b> ${left===1?'sleep':'sleeps'} until Christmas!`:'🎄 <b>Happy Christmas!</b>'}</div>${tree}
+  <div class="doors25">${DOOR_ORDER.map(d=>{const st=opened.includes(d)?'done':d<day?'ready':d===day-1?'today':'locked';
+   return `<button class="adoor ${st}" data-d="${d}">${st==='done'?uiPic(ADVENT[d].o):''}<b>${d+1}</b></button>`}).join('')}</div>
+  <p class="laptip">${opened.length<day?'Tap a glowing door to open it!':left?'Come back tomorrow for the next door!':'You opened every door. Happy Christmas!'}</p>
+  ${S.buddy?'':'<div class="row"><button class="btn ok togame">▶ Go to the game</button></div>'}</div>`;
+ stage.querySelectorAll('.adoor').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;
+  if(b.classList.contains('locked')){sfx.oops();b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);stage.querySelector('.laptip').textContent=`Door ${d+1} opens on ${d+1} December. Not yet!`;return}
+  sfx.tap();if(b.classList.contains('done'))return doorPage(d);
+  b.classList.add('opening');sfx.giggle();setTimeout(()=>doorPage(d),550)});
+ const tg=stage.querySelector('.togame');if(tg)tg.onclick=()=>{sfx.tap();go(chooseBuddy)};
+ if(fresh!=null){sfx.ding();confetti(16)}}
+function doorPage(d){
+ const A=ADVENT[d];setTop(`🎄 ${d+1} December`);$('#mapB').style.visibility=S.buddy?'visible':'hidden';stage.className='lap';setBg(null);
+ const where=A.at||(A.c&&countryAt(A.c));
+ const head=A.c?flagImg(A.c,'flg lapflag'):uiPic(A.icon,'lapicon');
+ const greet=A.g?`<button class="greet" data-say="${(A.g.say||A.g.t).replace(/"/g,'&quot;')}" data-l="${A.g.lang}">🔊 ${A.g.t}</button>`:'';
+ const greets=A.greets?`<div class="greets">${A.greets.map(([l,t,s])=>`<button class="greet" data-say="${(s||t).replace(/"/g,'&quot;')}" data-l="${l}">🔊 ${t}</button>`).join('')}</div>`:'';
+ stage.innerHTML=`<div class="snowfall">${Array.from({length:20},(_,i)=>`<i style="left:${(i*41)%100}%;animation-delay:${-(i*0.9)%9}s;animation-duration:${7+(i%5)}s"></i>`).join('')}</div>
+  <div class="lapwrap"><div class="adcard"><div class="adhead">${head}<h2>${A.n}</h2></div>
+   <div class="adorn">${uiPic(A.o,'adorn-img')}</div>
+   <p class="adtext">${A.t}</p><button class="ibtn say" aria-label="Read it to me">🔊</button>
+   ${greet}${greets}${where&&hasGlobe()?'<div class="whereBox"><div class="globeBox mini"></div></div>':''}</div>
+   <div class="row"><button class="btn ok btnlg hang">🎄 ${advOpen().includes(d)?'Back to the tree':'Hang it on the tree'}</button></div></div>`;
+ stage.querySelector('.say').onclick=()=>say(A.t);
+ stage.querySelectorAll('.greet').forEach(b=>b.onclick=()=>{sfx.tap();speak(b.dataset.say,b.dataset.l)});
+ const wb=stage.querySelector('.whereBox .globeBox');if(wb){const g=makeGlobe(wb,{size:180,spin:false,interactive:false,labels:false,zoom:1.6});if(A.at){g.rotateTo(A.at,1200)}else g.show(A.c)}
+ stage.querySelector('.hang').onclick=()=>{sfx.tap();const o=advOpen();const isNew=!o.includes(d);if(isNew){o.push(d);save()}lapland(isNew?d:null)}}
 
 /* ============ CAOIMHE'S WARDROBE ============ */
 const OUTFIT=Object.fromEntries(OUTFITS.map(o=>[o.id,o]));
@@ -988,13 +1031,15 @@ function preloadAll(onProgress){
   .then(()=>{window._keepImgs=keep})}
 function startScreen(){
  const sp=document.createElement('div');sp.id='splash';
- sp.innerHTML=`<div class="spin">${imgTag('art/caoimhe.png','img/passport.webp','sp-pass')}<h1>${NAME}'s<br>Adventure</h1><p class="sp-sub">Packing your suitcase…</p><div class="sp-bar"><i></i></div><button class="btn ok sp-go" hidden>▶ Tap to start</button></div>${!isInstalled()&&matchMedia('(pointer:coarse)').matches?'<p class="sp-note">Grown-ups: add this game to your home screen so her stars are kept safe.</p>':''}`;
+ sp.innerHTML=`<div class="spin">${imgTag('art/caoimhe.png','img/passport.webp','sp-pass')}<h1>${NAME}'s<br>Adventure</h1><p class="sp-sub">Packing your suitcase…</p><div class="sp-bar"><i></i></div><button class="btn ok sp-go" hidden>▶ Tap to start</button>${inSeason()?'<button class="btn sp-lap" hidden>🎄 Lapland</button>':''}</div>${!isInstalled()&&matchMedia('(pointer:coarse)').matches?'<p class="sp-note">Grown-ups: add this game to your home screen so her stars are kept safe.</p>':''}`;
  document.body.appendChild(sp);
  const bar=sp.querySelector('.sp-bar i'),go2=sp.querySelector('.sp-go'),sub=sp.querySelector('.sp-sub');
- let shown=false;const show=()=>{if(shown)return;shown=true;bar.style.width='100%';sub.textContent=S.buddy?`Welcome back, ${NAME}!`:'Ready for an adventure?';go2.hidden=false;sp.querySelector('.sp-bar').classList.add('done')};
+ let shown=false;const show=()=>{if(shown)return;shown=true;bar.style.width='100%';sub.textContent=S.buddy?`Welcome back, ${NAME}!`:'Ready for an adventure?';go2.hidden=false;const lb=sp.querySelector('.sp-lap');if(lb)lb.hidden=false;sp.querySelector('.sp-bar').classList.add('done')};
  preloadAll(p=>{bar.style.width=Math.round(p*100)+'%'}).then(show);setTimeout(show,20000);
  go2.onclick=()=>{ac();try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
-  startMusic();sfx.fanfare();sp.classList.add('out');setTimeout(()=>sp.remove(),450);go(S.buddy?mapScreen:chooseBuddy)}}
+  startMusic();sfx.fanfare();sp.classList.add('out');setTimeout(()=>sp.remove(),450);go(S.buddy?mapScreen:chooseBuddy)};
+ const lb=sp.querySelector('.sp-lap');if(lb)lb.onclick=()=>{ac();try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
+  startMusic();sfx.ding();sp.classList.add('out');setTimeout(()=>sp.remove(),450);go(lapland)}}
 
 /* ============ BOOT ============ */
 addEventListener('popstate',()=>{if(popSkip){popSkip=false;return}const o=document.querySelector('.overlay');if(o){o.remove();try{history.pushState({sub:1},'')}catch(e){}return}go(S.buddy?mapScreen:chooseBuddy)});
