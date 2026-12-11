@@ -256,7 +256,7 @@ const BUDDIES=[{id:'fox',img:'fox'},{id:'penguin',img:'penguin'},{id:'cat',img:'
 /* ---------- YOUR ART ----------
    Pictures you've added to art/. When you upload a new one (for example
    art/words/dog.png), add it here so it shows straight away. */
-const ART_FILES=["art/aidan-happy.png","art/outfit-santa.png","art/outfit-jumper.png","art/outfit-snowqueen.png","art/outfit-christmasday.png","art/bg-lapland.jpg","art/outfit-explorer.png","art/outfit-astronaut.png","art/outfit-stage.png","art/outfit-pirate.png","art/outfit-chef.png","art/outfit-winter.png","art/outfit-pyjamas.png","art/outfit-superhero.png","art/outfit-rainbow.png",
+const ART_FILES=["art/aidan-happy.png","art/bg-room.jpg","art/bg-shop.jpg","art/bg-daily.jpg","art/outfit-champion.png","art/outfit-goldqueen.png","art/outfit-goldstar.png","art/outfit-santa.png","art/outfit-jumper.png","art/outfit-snowqueen.png","art/outfit-christmasday.png","art/bg-lapland.jpg","art/outfit-explorer.png","art/outfit-astronaut.png","art/outfit-stage.png","art/outfit-pirate.png","art/outfit-chef.png","art/outfit-winter.png","art/outfit-pyjamas.png","art/outfit-superhero.png","art/outfit-rainbow.png",
  "art/aidan-sleep.png",
  "art/aidan.png",
  "art/buddy-cat.png",
@@ -547,6 +547,9 @@ const OUTFITS=[
  {id:'pyjamas',t:'Pyjamas',art:'art/outfit-pyjamas.png',how:"Finish all 3 levels of Aidan's House"},
  {id:'superhero',t:'Superhero',art:'art/outfit-superhero.png',how:'Collect 40 stars'},
  {id:'rainbow',t:'Rainbow party dress',art:'art/outfit-rainbow.png',how:'Collect 70 stars'},
+ {id:'champion',t:'Gold champion',art:'art/outfit-champion.png',how:'Win 3 gold trophies',gold:3},
+ {id:'goldqueen',t:'Golden princess',art:'art/outfit-goldqueen.png',how:'Win 6 gold trophies',gold:6},
+ {id:'goldstar',t:'Golden superstar',art:'art/outfit-goldstar.png',how:'Win every gold trophy',gold:'all'},
  {id:'santa',t:"Santa's helper",art:'art/outfit-santa.png',how:'Open 5 doors in Lapland',xmas:5},
  {id:'jumper',t:'Christmas jumper',art:'art/outfit-jumper.png',how:'Open 12 doors in Lapland',xmas:12},
  {id:'snowqueen',t:'Snow princess',art:'art/outfit-snowqueen.png',how:'Open 20 doors in Lapland',xmas:20},

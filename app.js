@@ -241,10 +241,10 @@ const cafeProg=L=>S.prog['cafe-'+L]||[0,0,0];
 const prog=id=>id==='cafe'?[0,1,2].map(l=>Math.max(...CAFE_LANGS.map(L=>cafeProg(L)[l]))):S.prog[id]||[0,0,0];
 const placeOpen=i=>{if(S.unlockAll||i===0)return true;let j=i-1;if(PLACES[j].side&&j>0)j--;return prog(PLACES[j].id)[0]>0};
 const goldOf=k=>(S.gold||{})[k]||0;
-const goldOpen=(id,L)=>{if(id==='cafe')return L?(S.unlockAll||cafeProg(L).every(x=>x)):CAFE_LANGS.some(l=>goldOpen('cafe',l));const p=PLACE[id];return !!p&&!p.side&&(S.unlockAll||prog(id).every(x=>x))};
+const goldOpen=(id,L)=>{if(id==='cafe')return L?(S.unlockAll||cafeProg(L).every(x=>x)):CAFE_LANGS.some(l=>goldOpen('cafe',l));const p=PLACE[id];return !!p&&id!=='story'&&(S.unlockAll||prog(id).every(x=>x))};
 const goldStars=id=>id==='cafe'?Math.max(...CAFE_LANGS.map(L=>goldOf('cafe-'+L))):goldOf(id);
 const goldCount=()=>Object.values(S.gold||{}).filter(x=>x).length;
-const GOLD_MAX=PLACES.filter(p=>!p.side&&p.id!=='cafe').length+CAFE_LANGS.length;
+const GOLD_MAX=PLACES.filter(p=>p.id!=='story'&&p.id!=='cafe').length+CAFE_LANGS.length;
 const lvLbl=l=>l===3?'🏆':l+1;
 const levelOpen=(id,l)=>l===3?goldOpen(id):S.unlockAll||l===0||prog(id)[l-1]>0;
 const sum=a=>a.reduce((x,y)=>x+y,0);
@@ -313,7 +313,17 @@ function mapScreen(){
   setTimeout(()=>{gb.classList.add('gone');setTimeout(()=>gb.remove(),600)},3200)};
  const g=$('#gear');let ht;g.onpointerdown=()=>{g.classList.add('holding');ht=setTimeout(()=>{g.classList.remove('holding');grownups()},1500)};
  g.onpointerup=g.onpointerleave=g.onpointercancel=()=>{clearTimeout(ht);g.classList.remove('holding')};
- requestAnimationFrame(()=>{const nd=stage.querySelector('.node.next');if(nd)stage.scrollTop=Math.max(0,nd.offsetTop-stage.clientHeight/2+40)})}
+ requestAnimationFrame(()=>{const nd=stage.querySelector('.node.next');if(nd)stage.scrollTop=Math.max(0,nd.offsetTop-stage.clientHeight/2+40)})
+ if(S.buddy&&!S.seenV3)later(whatsNew,700)}
+/* shown once, the first time she opens the map after the update */
+function whatsNew(){S.seenV3=1;save();sfx.fanfare();
+ const o=overlay(`<h2>✨ Something new!</h2><div class="wnew">
+  <div><span class="wi">🏆</span><p><b>Gold levels</b><br>Finish a place to open its gold level. Win trophies!</p></div>
+  <div>${caoimhePic('wcao')}<p><b>Your own room</b><br>You have <b>${fmtP(S.pennies||0)}</b> to spend in the shop!</p></div>
+  <div>${uiPic('medal','wimg')}<p><b>Daily challenge</b><br>Five quick questions every day.</p></div></div>
+  <div class="row"><button class="btn ok roomGo">🏠 Go to my room</button><button class="btn ghost" data-x>Later</button></div>`,'wnsheet');
+ autoSay('Something new! Gold levels, your own room, and a daily challenge!');
+ o.querySelector('.roomGo').onclick=()=>{sfx.tap();close(o);go(myRoom)};o.querySelector('[data-x]').onclick=()=>{sfx.tap();close(o)}}
 
 /* ============ A STOP: 6 challenges or a mini-game ============ */
 let stop=null;
@@ -599,7 +609,7 @@ function doorPage(d){
 /* ============ CAOIMHE'S WARDROBE ============ */
 const OUTFIT=Object.fromEntries(OUTFITS.map(o=>[o.id,o]));
 const storyEnds=id=>(S.storyEnds||{})[id]||[];
-function outfitOpen(id){const o=OUTFIT[id];if(o&&o.xmas)return o.xmas===25?advOpen().includes(24):advOpen().length>=o.xmas;switch(id){
+function outfitOpen(id){const o=OUTFIT[id];if(o&&o.gold)return goldCount()>=(o.gold==='all'?GOLD_MAX:o.gold);if(o&&o.xmas)return o.xmas===25?advOpen().includes(24):advOpen().length>=o.xmas;switch(id){
  case 'everyday':return true;
  case 'explorer':return storyEnds('teddy').includes('eB');
  case 'astronaut':return storyEnds('passport').includes('eD');
@@ -614,7 +624,11 @@ function outfitOpen(id){const o=OUTFIT[id];if(o&&o.xmas)return o.xmas===25?advOp
 function newOutfits(){const seen=S.outfitsSeen||(S.outfitsSeen=['everyday']);const n=OUTFITS.filter(o=>!seen.includes(o.id)&&outfitOpen(o.id));n.forEach(o=>seen.push(o.id));if(n.length)save();return n}
 const curOutfit=()=>OUTFIT[S.outfit]&&outfitOpen(S.outfit)?OUTFIT[S.outfit]:OUTFIT.everyday;
 const caoimhePic=(cls='',o)=>`<img src="${(o||curOutfit()).art}" class="cao ${cls}" alt="Caoimhe" draggable="false">`;
-const outfitChip=o=>`<span class="chip outfitc"><img src="${o.art}" alt="">New outfit: ${o.t}!</span>`;
+const outfitChip=o=>`<button class="chip outfitc tapc" data-go="wardrobe" data-o="${o.id}"><img src="${o.art}" alt="">New outfit: ${o.t}! <b class="go">Wear it ➜</b></button>`;
+/* when there's something new she can afford, say so once and take her to the shop */
+const affordN=()=>[...ROOM_ITEMS,...HATS].filter(i=>!owned().includes(i.id)&&i.p<=(S.pennies||0)).length;
+function shopChip(){const n=affordN();if(n>(S.affordSeen||0)){S.affordSeen=n;save();return `<button class="chip tapc shopc" data-go="shop">${uiPic('r-shop')}You can buy something new! <b class="go">Shop ➜</b></button>`}if(n<(S.affordSeen||0)){S.affordSeen=n;save()}return ''}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.tapc');if(!b)return;sfx.tap();const g=b.dataset.go;if(g==='wardrobe'){if(b.dataset.o&&outfitOpen(b.dataset.o)){S.outfit=b.dataset.o;save()}go(wardrobe)}else if(g==='shop')go(shop);else if(g==='gold')go(playStop,b.dataset.pid,3,b.dataset.lang||undefined)});
 function wardrobe(){
  setTop('👗 Dress up');stage.className='';setBg('stage');const cur=curOutfit();
  stage.innerHTML=`<div class="wardrobe"><div class="wprev">${caoimhePic('wbig')}<b>${cur.t}</b></div>
@@ -747,7 +761,7 @@ function finishStop(){inPlay=false;
  const earn=[0,2,3,5][stars]+(G?5:0);S.pennies=(S.pennies||0)+earn;save();
  const after=totalStars(),chips=[];
  if(G&&firstTime)chips.push(`<span class="chip goldc">🏆 Gold trophy!</span>`);
- if(!G&&!goldWas&&goldOpen(pid,gL))chips.push(`<span class="chip goldc">🏆 Gold level is open!</span>`);
+ if(!G&&!goldWas&&goldOpen(pid,gL))chips.push(pid==='harbour'?`<span class="chip goldc">🏆 Gold level is open!</span>`:`<button class="chip goldc tapc" data-go="gold" data-pid="${pid}" data-lang="${gL||''}">🏆 Gold level is open! <b class="go">Try it ➜</b></button>`);
  if(newSticker)chips.push(`<span class="chip">${uiPic(P.stickers[lvl])}New sticker!</span>`);
  if(nextIdx<PLACES.length&&!wasOpen&&placeOpen(nextIdx))chips.push(`<span class="chip">🔓 ${PLACES[nextIdx].t} is open!</span>`);
  if(lvl<2&&firstTime)chips.push(`<span class="chip">🔓 Level ${lvl+2} is open!</span>`);
@@ -756,7 +770,7 @@ function finishStop(){inPlay=false;
  const nb=[];const g=id=>{if(give(id))nb.push(BADGES.find(b=>b.id===id))};
  g('first');if(stars===3)g('perfect');if(pid==='cafe'&&CAFE_LANGS.every(L=>cafeProg(L)[0]))g('cafe3');if(after>=20)g('s20');if(after>=40)g('s40');if(after>=BASE_MAX)g('s72');if(pr.every(s=>s))g('p-'+pid);
  if(G){g('g1');if(goldCount()>=5)g('g5');if(goldCount()>=GOLD_MAX)g('gall')}
- chips.push(`<span class="chip coinc">${uiPic('r-coin2')}+${earn}p</span>`);
+ chips.push(`<span class="chip coinc">${uiPic('r-coin2')}+${earn}p</span>`);const sc=shopChip();if(sc)chips.push(sc);
  nb.forEach(b=>chips.push(`<span class="chip badge">${b.e} ${b.t}</span>`));newOutfits().forEach(o=>chips.push(outfitChip(o)));
  const bonus='';
  setTop(P.t);stage.className='';setBg(P.bg);
@@ -936,8 +950,8 @@ function myRoom(){
  stage.querySelector('.dressB').onclick=()=>{sfx.tap();go(wardrobe)}}
 
 function shop(tab='room'){
- setTop('🛍️ Shop');stage.className='';setBg('market');
- const list=tab==='room'?ROOM_ITEMS:HATS;
+ setTop('🛍️ Shop');stage.className='';setBg('shop');
+ const list=tab==='room'?ROOM_ITEMS:HATS;S.affordSeen=affordN();save();
  stage.innerHTML=`<div class="shop"><div class="shead">${purseH()}<div class="tabs stabs"><button data-t="room" class="${tab==='room'?'on':''}">🏠 My room</button><button data-t="hats" class="${tab==='hats'?'on':''}">🎩 ${buddyName()}'s hats</button></div></div>
   ${tab==='hats'?`<div class="hatprev">${buddyDressed('big')}${S.hat?'<button class="btn ghost small hatoff">Take it off</button>':''}</div>`:'<p class="note c stip">Earn pennies by playing. Tap something to buy it!</p>'}
   <div class="sgrid">${list.map(i=>{const have=owned().includes(i.id),can=i.p<=(S.pennies||0);return `<button class="sitem ${have?'have':can?'can':'dear'} ${tab==='hats'&&S.hat===i.id?'on':''}" data-id="${i.id}"><img src="img/r-${i.id}.webp" alt="" draggable="false"><b>${i.t}</b><span class="ptag">${have?(tab==='hats'?(S.hat===i.id?'Wearing':'Wear it'):'✓ Yours'):fmtP(i.p)}</span></button>`}).join('')}</div>
@@ -977,7 +991,7 @@ const weekDays=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7))
 const dailyD=()=>{const D=S.daily||(S.daily={});D.done=D.done||[];D.weeks=D.weeks||[];return D};
 const dailyDone=()=>dailyD().done.includes(dayKey());
 function dailyGame(){
- stop={pid:'daily',lvl:0,miss:0,words:[],lang:S.cafeLang||'fr',cont:null};setBg('sky');stage.className='';
+ stop={pid:'daily',lvl:0,miss:0,words:[],lang:S.cafeLang||'fr',cont:null};setBg('daily');stage.className='';
  const srcs=shuffle(['farm','market','safari','harbour','treasure']),total=5;let q=0;
  const lvFor=id=>{const pr=prog(id);let l=0;pr.forEach((s,i)=>{if(s)l=i});if(Math.random()<.4){if(l<2&&pr[l])l++;else if(l===2&&goldOpen(id))l=3}return l};
  function next(){if(q>=total)return finishDaily();const id=srcs[q],C=GEN[id](lvFor(id))(ri(1,5));C.sk=C.sk||LT;showChallenge(C,q,total,()=>{q++;next()})}
@@ -986,8 +1000,8 @@ function finishDaily(){inPlay=false;const D=dailyD(),first=!D.done.includes(dayK
  if(first){D.done.push(dayKey());S.pennies=(S.pennies||0)+10;chips.push(`<span class="chip coinc">${uiPic('r-coin2')}+10p</span>`)}
  const wk=weekDays(),n=wk.filter(k=>D.done.includes(k)).length;let newWeek=false;
  if(n>=5&&!D.weeks.includes(wk[0])){D.weeks.push(wk[0]);newWeek=true;chips.push(`<span class="chip">${uiPic(WEEK_STICKERS[(D.weeks.length-1)%WEEK_STICKERS.length])}Super week sticker!</span>`)}
- const nb=[];const g=id=>{if(give(id))nb.push(BADGES.find(b=>b.id===id))};if(D.done.length>=7)g('daily7');if(newWeek)g('week1');nb.forEach(b=>chips.push(`<span class="chip badge">${b.e} ${b.t}</span>`));save();
- setTop('⭐ Daily challenge');stage.className='';
+ {const sc=shopChip();if(sc)chips.push(sc)}const nb=[];const g=id=>{if(give(id))nb.push(BADGES.find(b=>b.id===id))};if(D.done.length>=7)g('daily7');if(newWeek)g('week1');nb.forEach(b=>chips.push(`<span class="chip badge">${b.e} ${b.t}</span>`));save();
+ setTop('⭐ Daily challenge');stage.className='';setBg('daily');
  stage.innerHTML=`<div class="results"><div class="bigstars"><span class="on">⭐</span></div><h1>Challenge done!</h1>
   <div class="week">${['M','T','W','T','F','S','S'].map((d,i)=>`<div class="wd ${D.done.includes(wk[i])?'on':''} ${wk[i]===dayKey()?'today':''}"><i>${D.done.includes(wk[i])?'⭐':''}</i><small>${d}</small></div>`).join('')}</div>
   <p class="lead">${n>=5?'Super week! Well done!':`Do ${5-n} more ${5-n===1?'day':'days'} this week for a special sticker!`}</p>
@@ -1013,7 +1027,7 @@ function book(tab='stickers'){
  const tabs=[['stickers','Stickers'],['passport','Passport'],['badges','Badges'],['buddies','Buddies'],['words','Words'],['art','Drawings']];
  let body='';
  if(tab==='stickers')body=`<h3 class="bh">${uiPic('gift','bi')} Surprise stickers <small class="cnt">${(S.gifts||[]).length}</small></h3><div class="stk">${(S.gifts||[]).length?S.gifts.map(id=>`<div class="sticker">${uiPic(id)}</div>`).join(''):''}<div class="sticker off"><span class="qm">🎁</span><small>One a day!</small></div></div>`+PLACES.map(p=>`<h3 class="bh">${uiPic(p.icon,'bi')} ${p.t}</h3><div class="stk">${p.stickers.map((s,l)=>{const got=S.stickers.includes(`${p.id}-${l}`);return `<div class="sticker ${got?'':'off'}">${uiPic(s)}<small>Level ${l+1}</small></div>`}).join('')}</div>`).join('');
- if(tab==='stickers'){const gp=PLACES.filter(p=>!p.side&&p.id!=='cafe').map(p=>[p.id,p.t,p.icon]).concat(CAFE_LANGS.map(L=>['cafe-'+L,'Café: '+LANGS[L].en,'ice-cream']));
+ if(tab==='stickers'){const gp=PLACES.filter(p=>p.id!=='story'&&p.id!=='cafe').map(p=>[p.id,p.t,p.icon]).concat(CAFE_LANGS.map(L=>['cafe-'+L,'Café: '+LANGS[L].en,'ice-cream']));
   body=`<h3 class="bh">🏆 Gold trophies <small class="cnt">${goldCount()} of ${GOLD_MAX}</small></h3><div class="stk">${gp.map(([k,t,ic])=>`<div class="sticker ${goldOf(k)?'gold':'off'}">${goldOf(k)?'<span class="gt">🏆</span>':uiPic(ic)}<small>${t}</small></div>`).join('')}</div>`+
   `<h3 class="bh">${uiPic('medal','bi')} Super week stickers <small class="cnt">${dailyD().weeks.length}</small></h3><div class="stk">${dailyD().weeks.map((w,i)=>`<div class="sticker">${uiPic(WEEK_STICKERS[i%WEEK_STICKERS.length])}</div>`).join('')}<div class="sticker off"><span class="qm">⭐</span><small>5 daily challenges in a week</small></div></div>`+body}
  if(tab==='stickers')body+=`<h3 class="bh">${uiPic('book','bi')} Story endings</h3>`+STORIES.map(st=>{const ends=Object.entries(st.pages).filter(([k,p])=>p.end);return `<div class="stk">${ends.map(([k,p])=>{const got=storyEnds(st.id).includes(k);return `<div class="sticker ${got?'':'off'}">${uiPic(p.sticker)}<small>${got?p.end:'?'}</small></div>`}).join('')}</div>`}).join('');
@@ -1148,7 +1162,7 @@ function progressScreen(){
 /* ============ START SCREEN ============ */
 function preloadAll(onProgress){
  const b=buddyObj();
- const list=[...IMG_FILES.map(i=>`img/${i}.webp`),'art/caoimhe.png',...OUTFITS.map(o=>o.art),'art/bg-sky.jpg','art/bg-lapland.jpg','art/aidan.png','art/aidan-happy.png','art/aidan-sleep.png',`art/buddy-${b.id}.png`,...PLACES.map(p=>`art/bg-${p.bg}.jpg`),...FLAG_FILES.map(f=>`flags/${f}.svg`),...SHOP_FILES.map(f=>`img/${f}.webp`)];
+ const list=[...IMG_FILES.map(i=>`img/${i}.webp`),'art/caoimhe.png',...OUTFITS.map(o=>o.art),'art/bg-sky.jpg','art/bg-lapland.jpg','art/bg-room.jpg','art/bg-shop.jpg','art/bg-daily.jpg','art/aidan.png','art/aidan-happy.png','art/aidan-sleep.png',`art/buddy-${b.id}.png`,...PLACES.map(p=>`art/bg-${p.bg}.jpg`),...FLAG_FILES.map(f=>`flags/${f}.svg`),...SHOP_FILES.map(f=>`img/${f}.webp`)];
  let n=0;const keep=[];
  return Promise.all(list.map(u=>new Promise(res=>{const im=new Image();keep.push(im);let t;
   const fin=()=>{clearTimeout(t);n++;onProgress(n/list.length);res()};
