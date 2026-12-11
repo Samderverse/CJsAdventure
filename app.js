@@ -286,7 +286,8 @@ function mapScreen(){
  setTop(`${NAME}'s Adventure`,{map:true});stage.className='mapwrap';
  const big=matchMedia('(min-width:700px) and (min-height:700px)').matches,n=PLACES.length,gap=big?215:168,top=big?110:90,H=top+n*gap+170;
  const pos=PLACES.map((p,i)=>({x:i%2?70:30,y:top+i*gap}));
- let next=PLACES.findIndex((p,i)=>placeOpen(i)&&!prog(p.id)[0]);if(next<0)next=PLACES.findIndex((p,i)=>placeOpen(i)&&prog(p.id).some(s=>!s));if(next<0)next=PLACES.findIndex((p,i)=>placeOpen(i)&&p.id!=='cafe'&&goldOpen(p.id)&&!goldStars(p.id));if(next<0)next=n-1;
+ let next=PLACES.findIndex((p,i)=>placeOpen(i)&&!prog(p.id)[0]);if(next<0)next=PLACES.findIndex((p,i)=>placeOpen(i)&&prog(p.id).some(s=>!s));if(next<0)next=PLACES.findIndex((p,i)=>placeOpen(i)&&(p.id==='cafe'?CAFE_LANGS.some(L=>goldOpen('cafe',L)&&!goldOf('cafe-'+L)):goldOpen(p.id)&&!goldStars(p.id)));
+ if(next<0&&CAFE_LANGS.some(L=>cafeProg(L).some(x=>!x)||goldOpen('cafe',L)&&!goldOf('cafe-'+L)))next=PLACES.findIndex(p=>p.id==='cafe');if(next<0)next=n-1;
  let path=`M ${pos[0].x} ${pos[0].y}`;for(let i=1;i<n;i++){const a=pos[i-1],b=pos[i];path+=` C ${a.x} ${a.y+gap*.55}, ${b.x} ${b.y-gap*.55}, ${b.x} ${b.y}`}
  const langBar='';
  stage.innerHTML=langBar+`<div class="map" style="height:${H}px">
@@ -571,7 +572,8 @@ const inSeason=()=>adventDay()>0;
 const TREE_SLOTS=(()=>{const s=[],rows=[[30,2],[42,3],[54,4],[66,5],[78,5],[88,5]];rows.forEach(([y,n])=>{const w=(y-18)*.9;for(let i=0;i<n;i++)s.push([50-w/2+(n===1?w/2:w*i/(n-1)),y])});return s})();
 const SLOT_OF=[11,3,16,7,20,0,13,5,22,9,2,18,14,1,19,6,23,10,4,15,8,21,12,17];
 const DOOR_ORDER=[17,4,22,9,1,12,24,6,14,19,3,10,0,15,8,21,13,5,23,2,11,18,7,16,20];
-const advOpen=()=>S.advent||(S.advent=[]);
+/* doors are per year: next December starts fresh (outfits already won are kept) */
+const advOpen=()=>{const y=new Date().getFullYear();if(S.advYear==null)S.advYear=y;else if(S.advYear!==y&&inSeason()){S.advYear=y;S.advent=[]}return S.advent||(S.advent=[])};
 function lapland(fresh){
  const day=adventDay();if(!day){go(S.buddy?mapScreen:chooseBuddy);return}
  setTop('🎄 Lapland');$('#mapB').style.visibility=S.buddy?'visible':'hidden';stage.className='lap';setBg(null);document.body.classList.add('inlap');
@@ -586,7 +588,7 @@ function lapland(fresh){
  stage.querySelectorAll('.adoor').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;
   if(b.classList.contains('locked')){sfx.oops();b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);stage.querySelector('.laptip').textContent=`Door ${d+1} opens on ${d+1} December. Not yet!`;return}
   sfx.tap();if(b.classList.contains('done'))return doorPage(d);
-  b.classList.add('opening');sfx.giggle();setTimeout(()=>doorPage(d),550)});
+  b.classList.add('opening');sfx.giggle();later(()=>doorPage(d),550)});
  const tg=stage.querySelector('.togame');if(tg)tg.onclick=()=>{sfx.tap();go(chooseBuddy)};
  if(fresh!=null){sfx.ding();confetti(16);const no=newOutfits();if(no.length){const t=document.createElement('div');t.className='laptoast';t.innerHTML=outfitChip(no[0]);stage.querySelector('.lapwrap').prepend(t);sfx.fanfare();confetti(30)}}}
 function doorPage(d){
@@ -609,7 +611,7 @@ function doorPage(d){
 /* ============ CAOIMHE'S WARDROBE ============ */
 const OUTFIT=Object.fromEntries(OUTFITS.map(o=>[o.id,o]));
 const storyEnds=id=>(S.storyEnds||{})[id]||[];
-function outfitOpen(id){const o=OUTFIT[id];if(o&&o.gold)return goldCount()>=(o.gold==='all'?GOLD_MAX:o.gold);if(o&&o.xmas)return o.xmas===25?advOpen().includes(24):advOpen().length>=o.xmas;switch(id){
+function outfitOpen(id){const o=OUTFIT[id];if(o&&o.xmas&&(S.outfitsSeen||[]).includes(id))return true;if(o&&o.gold)return goldCount()>=(o.gold==='all'?GOLD_MAX:o.gold);if(o&&o.xmas)return o.xmas===25?advOpen().includes(24):advOpen().length>=o.xmas;switch(id){
  case 'everyday':return true;
  case 'explorer':return storyEnds('teddy').includes('eB');
  case 'astronaut':return storyEnds('passport').includes('eD');
@@ -627,7 +629,7 @@ const caoimhePic=(cls='',o)=>`<img src="${(o||curOutfit()).art}" class="cao ${cl
 const outfitChip=o=>`<button class="chip outfitc tapc" data-go="wardrobe" data-o="${o.id}"><img src="${o.art}" alt="">New outfit: ${o.t}! <b class="go">Wear it ➜</b></button>`;
 /* when there's something new she can afford, say so once and take her to the shop */
 const affordN=()=>[...ROOM_ITEMS,...HATS].filter(i=>!owned().includes(i.id)&&i.p<=(S.pennies||0)).length;
-function shopChip(){const n=affordN();if(n>(S.affordSeen||0)){S.affordSeen=n;save();return `<button class="chip tapc shopc" data-go="shop">${uiPic('r-shop')}You can buy something new! <b class="go">Shop ➜</b></button>`}if(n<(S.affordSeen||0)){S.affordSeen=n;save()}return ''}
+function shopChip(){const n=affordN();if(n>(S.affordSeen||0)&&S.shopNudge!==dayKey()&&S.shopVisit!==dayKey()){S.affordSeen=n;S.shopNudge=dayKey();save();return `<button class="chip tapc shopc" data-go="shop">${uiPic('r-shop')}You can buy something new! <b class="go">Shop ➜</b></button>`}if(n<(S.affordSeen||0)){S.affordSeen=n;save()}return ''}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.tapc');if(!b)return;sfx.tap();const g=b.dataset.go;if(g==='wardrobe'){if(b.dataset.o&&outfitOpen(b.dataset.o)){S.outfit=b.dataset.o;save()}go(wardrobe)}else if(g==='shop')go(shop);else if(g==='gold')go(playStop,b.dataset.pid,3,b.dataset.lang||undefined)});
 function wardrobe(){
  setTop('👗 Dress up');stage.className='';setBg('stage');const cur=curOutfit();
@@ -689,6 +691,7 @@ function storyGame(lvl){
   const stick=`story-${st.id}-${id}`,chips=[];if(!S.stickers.includes(stick)){S.stickers.push(stick);chips.push(`<span class="chip">${uiPic(p.sticker)}New sticker!</span>`)}
   if(found>=N&&give('st-'+st.id)){const b=BADGES.find(x=>x.id==='st-'+st.id);chips.push(`<span class="chip badge">${b.e} ${b.t}</span>`)}
   const after=totalStars();BUDDIES.forEach(b=>{const need=BUDDY_STARS[b.id];if(before<need&&after>=need)chips.push(`<span class="chip">${imgTag(`art/buddy-${b.id}.png`,`img/${b.img}.webp`)}New buddy!</span>`)});
+  if(isNew){S.pennies=(S.pennies||0)+3;chips.push(`<span class="chip coinc">${uiPic('r-coin2')}+3p</span>`);const sc=shopChip();if(sc)chips.push(sc)}
   newOutfits().forEach(o=>chips.push(outfitChip(o)));save();
   const text=fillB(p.text),left=N-found;
   stage.innerHTML=`<div class="story ending"><div class="scene">${(p.cast||[]).map(castPic).join('')}${(p.props||[]).map(x=>`<span class="sc-p">${uiPic(x)}</span>`).join('')}</div>
@@ -721,7 +724,7 @@ function guessGame(lvl){
   stage.querySelectorAll('.gqb').forEach(b=>b.onclick=()=>{if(b.disabled)return;const q=GUESS_QS.find(x=>x.id===b.dataset.q),yes=q.t(secret);asked++;b.disabled=true;b.classList.remove('glow');b.classList.add(yes?'yes':'no');sfx.tap();
    ans.innerHTML=`<span class="${yes?'y':'n'}">${q.e} ${q.q} <b>${yes?'Yes!':'No!'}</b></span>`;sayIt=()=>say(`${q.q} ${yes?'Yes!':'No!'}`);autoSay(yes?'Yes!':'No!');
    board.forEach(a=>{if(q.t(a)!==yes)live.delete(a.id)});setTimeout(flip,450);if(asked>=maxQ){stage.querySelectorAll('.gqb').forEach(x=>x.disabled=true);const tp=stage.querySelector('.gtip');if(tp)tp.innerHTML='No more questions! Which animal is it?'}else if(maxQ<99){const tp=stage.querySelector('.gtip');if(tp)tp.innerHTML=`<b>${maxQ-asked}</b> question${maxQ-asked===1?'':'s'} left`}
-   if(live.size===1)setTimeout(()=>{ans.innerHTML+=`<small class="gnudge">Only one left. Tap it!</small>`},700)});
+   if(live.size===1)later(()=>{if(!stage.querySelector('.gcard.right')&&!ans.querySelector('.gnudge'))ans.insertAdjacentHTML('beforeend',`<small class="gnudge">Only one left. Tap it!</small>`)},700)});
   stage.querySelector('.hint').onclick=e=>{const h=e.currentTarget;sfx.tap();
    /* suggest the question that splits the animals left most evenly */
    const left=board.filter(a=>live.has(a.id));let best=null,bs=99;
@@ -765,10 +768,10 @@ function finishStop(){inPlay=false;
  if(newSticker)chips.push(`<span class="chip">${uiPic(P.stickers[lvl])}New sticker!</span>`);
  if(nextIdx<PLACES.length&&!wasOpen&&placeOpen(nextIdx))chips.push(`<span class="chip">🔓 ${PLACES[nextIdx].t} is open!</span>`);
  if(lvl<2&&firstTime)chips.push(`<span class="chip">🔓 Level ${lvl+2} is open!</span>`);
- if(pid==='cafe'&&firstTime)chips.push(`<span class="chip stamp">${langFlag(stop.lang)} Passport stamp!</span>`);
+ if(pid==='cafe'&&firstTime&&!G)chips.push(`<span class="chip stamp">${langFlag(stop.lang)} Passport stamp!</span>`);
  BUDDIES.forEach(b=>{const need=BUDDY_STARS[b.id];if(before<need&&after>=need)chips.push(`<span class="chip">${imgTag(`art/buddy-${b.id}.png`,`img/${b.img}.webp`)}New buddy!</span>`)});
  const nb=[];const g=id=>{if(give(id))nb.push(BADGES.find(b=>b.id===id))};
- g('first');if(stars===3)g('perfect');if(pid==='cafe'&&CAFE_LANGS.every(L=>cafeProg(L)[0]))g('cafe3');if(after>=20)g('s20');if(after>=40)g('s40');if(after>=BASE_MAX)g('s72');if(pr.every(s=>s))g('p-'+pid);
+ g('first');if(stars===3)g('perfect');if(pid==='cafe'&&CAFE_LANGS.every(L=>cafeProg(L)[0]))g('cafe3');if(after>=20)g('s20');if(after>=40)g('s40');if(after>=BASE_MAX)g('s72');if(pid==='cafe'?CAFE_LANGS.every(L=>cafeProg(L).every(s=>s)):pr.every(s=>s))g('p-'+pid);
  if(G){g('g1');if(goldCount()>=5)g('g5');if(goldCount()>=GOLD_MAX)g('gall')}
  chips.push(`<span class="chip coinc">${uiPic('r-coin2')}+${earn}p</span>`);const sc=shopChip();if(sc)chips.push(sc);
  nb.forEach(b=>chips.push(`<span class="chip badge">${b.e} ${b.t}</span>`));newOutfits().forEach(o=>chips.push(outfitChip(o)));
@@ -951,7 +954,7 @@ function myRoom(){
 
 function shop(tab='room'){
  setTop('🛍️ Shop');stage.className='';setBg('shop');
- const list=tab==='room'?ROOM_ITEMS:HATS;S.affordSeen=affordN();save();
+ const list=tab==='room'?ROOM_ITEMS:HATS;S.affordSeen=affordN();S.shopVisit=dayKey();save();
  stage.innerHTML=`<div class="shop"><div class="shead">${purseH()}<div class="tabs stabs"><button data-t="room" class="${tab==='room'?'on':''}">🏠 My room</button><button data-t="hats" class="${tab==='hats'?'on':''}">🎩 ${buddyName()}'s hats</button></div></div>
   ${tab==='hats'?`<div class="hatprev">${buddyDressed('big')}${S.hat?'<button class="btn ghost small hatoff">Take it off</button>':''}</div>`:'<p class="note c stip">Earn pennies by playing. Tap something to buy it!</p>'}
   <div class="sgrid">${list.map(i=>{const have=owned().includes(i.id),can=i.p<=(S.pennies||0);return `<button class="sitem ${have?'have':can?'can':'dear'} ${tab==='hats'&&S.hat===i.id?'on':''}" data-id="${i.id}"><img src="img/r-${i.id}.webp" alt="" draggable="false"><b>${i.t}</b><span class="ptag">${have?(tab==='hats'?(S.hat===i.id?'Wearing':'Wear it'):'✓ Yours'):fmtP(i.p)}</span></button>`}).join('')}</div>
@@ -972,7 +975,7 @@ function pay(it,tab){
   <div class="paycoins">${CV.map(v=>`<button class="pc" data-v="${v}">${coinH(coin(v))}</button>`).join('')}</div>
   <div class="row"><button class="ibtn payhint" aria-label="Hint">💡</button><button class="btn ghost small" data-x>Not now</button></div></div>`,'paysheet');
  const tray=o.querySelector('.paytray'),totEl=o.querySelector('.paytot'),tot=()=>sum(paid);
- say(`It costs ${price>=100?'one pound':price+'p'}. Tap the coins to pay.`);
+ autoSay(`It costs ${price>=100?'one pound':price+'p'}. Tap the coins to pay.`);
  const draw=()=>{tray.innerHTML=paid.length?paid.map((v,i)=>`<button class="pt" data-i="${i}">${coinH(coin(v))}</button>`).join(''):'<small>Tap the coins below to pay</small>';
   totEl.innerHTML=`Paid <b>${fmtP(tot())}</b> of ${fmtP(price)}`;tray.querySelectorAll('.pt').forEach(b=>b.onclick=()=>{paid.splice(+b.dataset.i,1);sfx.tap();draw()})};draw();
  o.querySelector('.payhint').onclick=()=>{sfx.tap();const v=CV.find(x=>x<=price-tot());o.querySelectorAll('.pc').forEach(b=>b.classList.toggle('glow',+b.dataset.v===v))};
@@ -982,7 +985,7 @@ function pay(it,tab){
   if(tot()===price){record('pay',null,true);S.pennies-=price;owned().push(it.id);if(tab==='hats')S.hat=it.id;else roomPos(it.id);give('shop1');if(owned().filter(i=>RI[i]).length>=10)give('shop10');save();
    sfx.ding();setTimeout(()=>sfx.fanfare(),200);confetti(30);
    o.querySelector('.pay').innerHTML=`<img class="payimg pop" src="img/r-${it.id}.webp" alt=""><h2>It's yours!</h2><p class="lead c">${tab==='hats'?`${buddyName()} is wearing it!`:'It is in your room now. Drag it wherever you like!'}</p>`;
-   autoSay("It's yours!");setTimeout(()=>{close(o);go(tab==='hats'?shop:myRoom,...(tab==='hats'?['hats']:[]))},2000)}});
+   autoSay("It's yours!");later(()=>{close(o);go(tab==='hats'?shop:myRoom,...(tab==='hats'?['hats']:[]))},2000)}});
  o.querySelector('[data-x]').onclick=()=>{sfx.tap();close(o)}}
 
 /* ============ DAILY CHALLENGE (5 mixed questions a day, a sticker for a good week) ============ */
@@ -1128,7 +1131,7 @@ async function makeCode(){const d=Object.assign({},S);delete d.drawings;delete d
  try{if(window.CompressionStream)return 'CJ2-'+b64(await pipe(raw,CompressionStream))}catch(e){}return 'CJ1-'+b64(raw)}
 async function readCode(t){try{t=String(t).replace(/\s+/g,'');const m=t.match(/CJ([12])-([A-Za-z0-9+/=]+)/);if(!m)return null;let u8=unb64(m[2]);
  if(m[1]==='2')u8=await pipe(u8,DecompressionStream);const d=JSON.parse(new TextDecoder().decode(u8));return d&&typeof d==='object'&&d.prog?d:null}catch(e){return null}}
-const starsIn=d=>Object.values(d.prog||{}).flat().reduce((a,b)=>a+(b||0),0);
+const starsIn=d=>Object.values(d.prog||{}).flat().concat(Object.values(d.gold||{})).reduce((a,b)=>a+(b||0),0);
 
 /* ============ GROWN-UPS: HOW SHE'S DOING ============ */
 const SKILLS={
