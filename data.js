@@ -583,3 +583,51 @@ const ADVENT=[
  {c:'fi',n:'Christmas Eve',at:[26,67],t:'Tonight Santa sets off from Lapland with his reindeer! Remember to leave out a carrot for them.',g:{t:'Hyvää joulua!',lang:'fi'},o:'reindeer'},
  {n:'Christmas Day',icon:'xmastree',t:'Happy Christmas! Today we celebrate the birth of baby Jesus in Bethlehem.',g:{t:'Happy Christmas!',lang:'en'},o:'glowstar',top:true,greets:[['fr','Joyeux Noël!'],['es','¡Feliz Navidad!'],['en','Nollaig Shona!','Null-ig Hunna'],['de','Frohe Weihnachten!'],['it','Buon Natale!']]}
 ];
+
+/* ---------- GOLD LEVELS (level 4: unlocked after finishing levels 1 to 3) ---------- */
+/* RWI Orange and early Yellow words with pictures */
+PHON.gold=['star','shark','car','fork','corn','horse','bird','girl','shirt','turtle','cloud','mouth','house','boy','coin','chair','rain','train','snail','boat','goat','snow','crown','whale','snake','cake','kite','bone','sweet','spoon','light','night','letter','rocket','spider','teddy'];
+/* the ones whose sounds split cleanly (for counting, building and missing sounds) */
+PHON.goldSafe=['star','shark','car','fork','corn','bird','girl','shirt','cloud','mouth','boy','coin','chair','rain','train','snail','boat','goat','snow','crown','spoon','light','night','sweet'];
+const TRICKY2=['once','could','would','should','who','why','any','many','what','want','water','two','four','eight','walk','talk','because','laughed','their','people'];
+const SENTENCES2=[
+ {s:'The shark swam fast in the deep sea.',a:'shark'},{s:'A goat ate my coat on the farm.',a:'goat'},{s:'I can see a star shine in the night.',a:'star'},
+ {s:'The snail left a trail on the path.',a:'snail'},{s:'We got on the train in the rain.',a:'train'},{s:'The boy found a coin in the sand.',a:'coin'},
+ {s:'A bird sat on the branch and sang.',a:'bird'},{s:'Mummy put a crown on my head.',a:'crown'},{s:'The cloud went dark and grey.',a:'cloud'},
+ {s:'Can you sit on the big red chair?',a:'chair'},{s:'The whale made a huge splash!',a:'whale'},{s:'Daddy flew my kite up high.',a:'kite'}
+];
+TRAMP.set4=[['ai','rain'],['ai','snail'],['ai','train'],['oa','boat'],['oa','goat'],['oi','coin'],['ow','crown'],['ee','sweet'],['ar','shark'],['or','horse'],['ur','turtle'],['er','letter'],['a-e','whale'],['a-e','snake'],['i-e','kite'],['o-e','bone'],['ou','house'],['igh','light']];
+TRAMP.pool4=['ai','oa','oi','ow','ee','ar','or','ur','er','a-e','i-e','o-e','ou','igh','air','aw'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+BADGES.push(
+ {id:'g1',e:'🏆',t:'Gold Trophy',d:'Finished a gold level'},
+ {id:'g5',e:'🥇',t:'Gold Collector',d:'5 gold trophies'},
+ {id:'gall',e:'👑',t:'Golden Champion',d:'Every gold trophy'},
+ {id:'shop1',e:'🛍️',t:'First Buy',d:'Bought something in the shop'},
+ {id:'shop10',e:'🏠',t:'Cosy Room',d:'10 things in your room'},
+ {id:'daily7',e:'📅',t:'Daily Star',d:'7 daily challenges'},
+ {id:'week1',e:'🗓️',t:'Super Week',d:'5 daily challenges in one week'}
+);
+
+/* ---------- THE SHOP AND CAOIMHE'S ROOM ----------
+   p = price in pence · k: w = goes on the wall, f = on the floor · s = size */
+const ROOM_ITEMS=[
+ {id:'tulip',t:'Tulips',p:5,k:'f',s:9},{id:'puzzle',t:'Jigsaw',p:5,k:'f',s:9},{id:'yoyo',t:'Yo-yo',p:6,k:'f',s:8},{id:'football',t:'Football',p:6,k:'f',s:9},
+ {id:'books',t:'Books',p:7,k:'f',s:11},{id:'sunflower',t:'Sunflower',p:8,k:'f',s:11},{id:'cactus',t:'Cactus',p:8,k:'f',s:10},{id:'butterfly',t:'Butterfly',p:9,k:'w',s:9},
+ {id:'picture',t:'Painting',p:10,k:'w',s:15},{id:'moon',t:'Moon light',p:11,k:'w',s:11},{id:'mushroom',t:'Toadstool',p:11,k:'f',s:10},{id:'chair',t:'Chair',p:12,k:'f',s:15},
+ {id:'dolls',t:'Nesting dolls',p:13,k:'f',s:11},{id:'mclock',t:'Clock',p:14,k:'w',s:12},{id:'mirror',t:'Mirror',p:15,k:'w',s:14},{id:'backpack',t:'School bag',p:16,k:'f',s:12},
+ {id:'cherry',t:'Blossom',p:17,k:'w',s:11},{id:'wand',t:'Magic wand',p:19,k:'f',s:11},{id:'ballet',t:'Ballet shoes',p:21,k:'f',s:12},{id:'crystal',t:'Crystal ball',p:23,k:'f',s:11},
+ {id:'guitar',t:'Guitar',p:24,k:'f',s:15},{id:'rainbow',t:'Rainbow',p:25,k:'w',s:20},{id:'goldfish',t:'Goldfish',p:26,k:'f',s:12},{id:'skate',t:'Roller skate',p:27,k:'f',s:12},
+ {id:'planet',t:'Planet',p:29,k:'w',s:14},{id:'bed',t:'Bed',p:30,k:'f',s:30},{id:'piano',t:'Keyboard',p:32,k:'f',s:20},{id:'hamster',t:'Hamster',p:34,k:'f',s:11},
+ {id:'disco',t:'Disco ball',p:35,k:'w',s:13},{id:'scooter',t:'Scooter',p:38,k:'f',s:16},{id:'sofa',t:'Sofa',p:40,k:'f',s:28},{id:'telescope',t:'Telescope',p:42,k:'f',s:16},
+ {id:'hedgehog',t:'Hedgehog',p:44,k:'f',s:12},{id:'tv',t:'TV',p:45,k:'f',s:20},{id:'tortoise',t:'Tortoise',p:47,k:'f',s:13},{id:'carousel',t:'Carousel',p:48,k:'f',s:18},
+ {id:'tub',t:'Bubble bath',p:50,k:'f',s:24},{id:'bunny',t:'Bunny',p:52,k:'f',s:14},{id:'ufo',t:'Flying saucer',p:55,k:'w',s:16},{id:'tent',t:'Play tent',p:56,k:'f',s:26},
+ {id:'flamingo',t:'Flamingo',p:58,k:'f',s:14},{id:'castle',t:'Toy castle',p:60,k:'f',s:22},{id:'otter',t:'Otter',p:62,k:'f',s:14},{id:'kitten',t:'Kitten',p:65,k:'f',s:15},
+ {id:'sloth',t:'Sloth',p:70,k:'w',s:15},{id:'puppy',t:'Puppy',p:75,k:'f',s:17},{id:'trex',t:'Dinosaur',p:85,k:'f',s:22},{id:'unicorn',t:'Unicorn',p:100,k:'f',s:22}
+];
+const PETS=['goldfish','hamster','hedgehog','tortoise','bunny','flamingo','otter','kitten','sloth','puppy','trex','unicorn'];
+const HATS=[{id:'bow',t:'Bow',p:10},{id:'shades',t:'Sunglasses',p:12},{id:'cap',t:'Cap',p:15},{id:'sunhat',t:'Sun hat',p:18},{id:'tophat',t:'Top hat',p:20},{id:'grad',t:'Clever cap',p:25},{id:'crown',t:'Crown',p:30}];
+/* where each buddy's head is in its picture (x%, top of head y%, head width %, eyes y%) so hats sit right */
+const BUDDY_HEAD={fox:[57,11,36,23],cat:[50,13,46,23],penguin:[50,7,52,31],rabbit:[48,26,48,36],panda:[46,9,62,28],koala:[47,12,56,24],dog:[52,9,48,21],unicorn:[55,13,44,29]};
+const WEEK_STICKERS=['medal','glowstar','shootingstar','rocket','crown','sparkles','heart','star','trophy','balloon'];
+const SHOP_FILES=[...ROOM_ITEMS.map(i=>'r-'+i.id),...HATS.map(h=>'r-'+h.id),'r-toybox','r-shop','r-coin2'];
